@@ -118,8 +118,27 @@ RecastBuilder out/nav/MapoGu-east.obj
 
 두 600m 타일의 생성 파일을 Detour에서 다시 열었습니다. 보행로 폴리곤 1,884개와
 횡단보도 폴리곤 304개를 확인했으며, 보행로 폴리곤 249개가 횡단보도에 연결됩니다.
-구 전체에서 기본 Recast 타일이 조밀한 구역의 폴리곤 한도에 걸리면
-`--recast-tile-cells 192`로 38.4m 타일 설정을 생성하고 `.gset`을 RecastBuilder에 전달합니다.
+기본 51.2m 설정은 구 전체 빌드에서 폴리곤 한도 오류 54개가 난 뒤 Recast의
+세부 메시 생성에서 종료됐습니다. 38.4m 시험에서도 같은 위치에서 종료됐습니다.
+35.2m 타일, monotone 파티션, 1.2m 세부
+표본 간격과 20mm 표고 허용오차를 적용해 구 전체를 생성했습니다. Detour에서
+타일 13,983개, 보행로 폴리곤 35,892개, 횡단보도 폴리곤 1,514개를 읽었습니다.
+보행로가 있는 600m 타일은 76개였습니다. 두 횡단보도 폴리곤을 이용해 양쪽
+보행로를 연결하는 9.878m 경로도 확인했습니다.
+
+```bash
+python scripts/seoul/export-mapo-navigation.py --district out/mapo --output out/nav/MapoGu.obj \
+  --recast-tile-cells 176 --recast-monotone --recast-detail-spacing-m 1.2 --recast-detail-error-m .02
+RecastBuilder out/nav/MapoGu.gset
+recast=/path/to/carla-recastnavigation
+c++ -O2 -std=c++17 -I "$recast/Detour/Include" \
+  scripts/seoul/audit-mapo-navigation.cpp "$recast"/Detour/Source/*.cpp -o out/audit-mapo-navigation
+out/audit-mapo-navigation out/nav/MapoGu.bin
+```
+
+전체 지도를 CARLA에 가져온 뒤 해당 지도 `Nav/` 폴더에 `MapoGu.bin`을 배치합니다.
+이 검증은 맵 파일과 Detour 경로에 대한 결과입니다. CARLA 보행자 액터의 자동 이동은
+패키징된 지도에서 검증합니다.
 
 ## 양화로 경로 검증
 
@@ -150,6 +169,12 @@ python scripts/seoul/repair-mapo-elevations.py --opendrive out/mapo/MapoGu.xodr 
 
 새 지도와 메시를 함께 만들려면 `build-mapo.py`의 `--existing-opendrive`에 이 보정
 파일을 지정합니다.
+
+양화로의 계획 경로에 길이 4.7m, 폭 1.92m인 차량 사각형을 놓고 건물 저면과
+수평 투영을 비교했습니다. 합정 방향과 홍대입구 방향의 재표본 965개와 760개에서
+겹친 경우는 0개였습니다. 마포구 전역의 도로와 건물 저면을 넓게 비교한 검사는
+수평 면적 겹침 23,329㎡를 찾았습니다. 이 교차부의 실제 차량 여유 공간은 고도를
+포함한 지도 검증에서 확인할 수 있습니다.
 
 ```bash
 python scripts/seoul/extract-mapo.py --input out/mapo.osm.gz --boundary data/mapo-boundary.geojson \
@@ -199,3 +224,13 @@ OSM 경계와 도로·건물 데이터는 © OpenStreetMap contributors, ODbL 1.
 원본 시설 파일은 위의 데이터 출처에서 준비할 수 있습니다.
 [OpenStreetMap 저작권과 출처 표시](https://www.openstreetmap.org/copyright) ·
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+
+## 지형 높이 자료 검토
+
+공개 Copernicus GLO-30의 마포구 해당 구간을 읽어 경계 안의 픽셀 31,589개를
+검증했습니다. 높이 범위는 2.45–106.49m였고 중앙값은 16.70m였습니다.
+이 수치표면모델에는 건물과 식생의 높이가 들어 있습니다. 지면 높이 후보로는
+국토지리정보원의 공개 수치표고모델도 확인했습니다. 이 자료는 IMG 형식으로 제공됩니다.
+실제 표고를 적용할 때는 메시 지면과 OpenDRIVE 주행 높이를 같은 기준으로 맞춰야 합니다.
+[Copernicus DEM 공개 자료](https://registry.opendata.aws/copernicus-dem/) ·
+[국토지리정보원 공개 수치표고모델](https://www.data.go.kr/data/15059920/fileData.do)

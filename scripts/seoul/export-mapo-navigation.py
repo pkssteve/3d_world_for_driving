@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import json
+import math
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -51,10 +52,12 @@ def write_obj(stream, district, tiles):
             "lower_bound_m": minimum.tolist(), "upper_bound_m": maximum.tolist()}
 
 
-def write_recast_settings(obj, settings, mesh, tile_cells):
+def write_recast_settings(obj, settings, mesh, tile_cells, partition=0, spacing=.6, error=.005):
     # CARLA RecastBuilder defaults for the agent, voxel size and polygon simplification.
-    defaults = (.2, .01, 1.8, .2, .3, 45, 8, 20, 12, 1.3, 6, 3, .5, 0)
-    values = (*defaults, *mesh["lower_bound_m"], *mesh["upper_bound_m"], tile_cells)
+    voxel_size, voxel_height = .2, .01
+    defaults = (voxel_size, voxel_height, 1.8, .2, .3, 45, 8, 20, 12, 1.3, 6)
+    detail = (spacing/voxel_size, error/voxel_height, partition)
+    values = (*defaults, *detail, *mesh["lower_bound_m"], *mesh["upper_bound_m"], tile_cells)
     with settings.open("x", encoding="utf-8") as output:
         output.write(f"f {obj.resolve()}\ns " + " ".join(map(str, values)) + "\n")
 
@@ -67,12 +70,24 @@ def main():
                         help="Optionally restrict the export to these 600 m tile IDs.")
     parser.add_argument("--recast-tile-cells", type=int,
                         help="Emit a .gset with this many 0.2 m cells per Recast tile edge.")
+    parser.add_argument("--recast-monotone", action="store_true", help="Use monotone Recast partitions.")
+    parser.add_argument("--recast-detail-spacing-m", type=float, default=None,
+                        help="Sample walkable-polygon detail at this spacing, in meters.")
+    parser.add_argument("--recast-detail-error-m", type=float, default=None,
+                        help="Allowed height variation while simplifying Recast detail, in meters.")
     args = parser.parse_args()
     if args.output.exists() or args.output.suffix != ".obj":
         parser.error("The output must be a new .obj file.")
     settings = args.output.with_suffix(".gset")
-    if args.recast_tile_cells is not None and (settings.exists() or not 64 <= args.recast_tile_cells <= 512):
+    tile_cells = 256 if args.recast_tile_cells is None else args.recast_tile_cells
+    custom_settings = args.recast_monotone or any(value is not None for value in
+                          (args.recast_tile_cells, args.recast_detail_spacing_m, args.recast_detail_error_m))
+    if custom_settings and (settings.exists() or not 64 <= tile_cells <= 512):
         parser.error("Choose 64–512 cells and a new .gset output path.")
+    spacing = .6 if args.recast_detail_spacing_m is None else args.recast_detail_spacing_m
+    error = .005 if args.recast_detail_error_m is None else args.recast_detail_error_m
+    if not (math.isfinite(spacing) and spacing >= .18 and math.isfinite(error) and error > 0):
+        parser.error("Choose at least 0.18 m detail spacing and a positive detail height tolerance.")
     manifest = json.loads((args.district / "manifest.json").read_text())
     by_id = {Path(tile["path"]).stem.removeprefix("tile_"): tile for tile in manifest["tiles"]}
     missing = set(args.tile) - by_id.keys()
@@ -84,8 +99,8 @@ def main():
         result = write_obj(temporary, args.district, tiles)
         temporary.flush()
         os.link(temporary.name, args.output)
-    if args.recast_tile_cells is not None:
-        write_recast_settings(args.output, settings, result, args.recast_tile_cells)
+    if custom_settings:
+        write_recast_settings(args.output, settings, result, tile_cells, int(args.recast_monotone), spacing, error)
     print(json.dumps(result))
 
 
