@@ -22,7 +22,7 @@ from _output import write_json
 
 
 SOURCE = "https://data.seoul.go.kr/dataList/OA-22241/F/1/datasetView.do"
-MAX_ARCHIVE_BYTES = 60 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 110 * 1024 * 1024
 
 
 def archive_bytes(path):
@@ -32,7 +32,7 @@ def archive_bytes(path):
         with Path(path).open("rb") as stream:
             source = stream.read(MAX_ARCHIVE_BYTES + 1)
     if len(source) > MAX_ARCHIVE_BYTES:
-        raise ValueError("The expected Seoul contour and spot-height archive is at most 60 MiB.")
+        raise ValueError("The expected Seoul contour and spot-height archive is at most 110 MiB.")
     return source
 
 

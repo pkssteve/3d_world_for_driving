@@ -327,6 +327,12 @@ OSM 경계와 도로·건물 데이터는 © OpenStreetMap contributors, ODbL 1.
 OpenDRIVE 높이에 적용하려면 교량과 지하도로의 상대 높이, 건물 저면 및 자료
 공백을 함께 검증해야 합니다. [서울시 등고선·표고점 자료](https://data.seoul.go.kr/dataList/OA-22241/F/1/datasetView.do)
 
+2023년 12월에 마지막으로 수정된 같은 목록의 이전 첨부 파일에는 구 주변 300m
+안의 등고선 401개와 표고점 2,859개가 있었습니다. 같은 기준의 유효 격자는
+159,169칸(66.57%)이었습니다. 양화로의 1,242m 순방향 경로에 네 꼭짓점의 표고가
+모두 있는 구간은 이전 첨부 파일에서 26m였고, 2025년 3월 수정본에서 94m였습니다.
+경로 전체에 적용할 때는 이 자료의 공백부터 보완해야 합니다.
+
 ```bash
 pip install 'scipy>=1.10,<2' 'pyshp>=2.3,<3'
 python scripts/seoul/build-mapo-terrain-reference.py --input inputs/seoul-contours.zip \
