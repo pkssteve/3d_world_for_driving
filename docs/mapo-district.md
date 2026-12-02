@@ -314,10 +314,28 @@ OSM 경계와 도로·건물 데이터는 © OpenStreetMap contributors, ODbL 1.
 
 ## 지형 높이 자료 검토
 
+서울시 OA-22241이 배포한 국토지리정보원 2023년 기준 1:5,000 수치지형도의
+등고선과 표고점을 읽었습니다. 원본 좌표계는 EPSG:5174입니다. 마포구 경계와
+주변 300m 안에서 등고선 327개와 표고점 2,486개를 사용했습니다. 입력점에서
+50m 이내이고 보간 삼각형의 가장 긴 변이 150m 이하일 때만 격자에 값을 넣었습니다.
+10m 격자의 구 안 239,100칸 중 150,817칸(63.08%)이 이 기준을 충족했습니다.
+유효 표고는 3.29~103.82m이며 나머지 칸은 비워 두었습니다.
+
+마포구 실측 표고점에서 391개를 빼고 다시 보간했습니다. 그중 표고를 예측할 수
+있었던 262개에서 중앙 절대 오차는 일정 표고 기준 8.24m에서 0.93m로 줄었고,
+95백분위 절대 오차는 47.94m에서 3.86m로 줄었습니다. 참조 격자를 GLB 지면과
+OpenDRIVE 높이에 적용하려면 교량과 지하도로의 상대 높이, 건물 저면 및 자료
+공백을 함께 검증해야 합니다. [서울시 등고선·표고점 자료](https://data.seoul.go.kr/dataList/OA-22241/F/1/datasetView.do)
+
+```bash
+pip install 'scipy>=1.10,<2' 'pyshp>=2.3,<3'
+python scripts/seoul/build-mapo-terrain-reference.py --input inputs/seoul-contours.zip \
+  --boundary data/mapo-boundary.geojson --output out/mapo-terrain-reference
+```
+
 공개 Copernicus GLO-30의 마포구 해당 구간을 읽어 경계 안의 픽셀 31,589개를
 검증했습니다. 높이 범위는 2.45–106.49m였고 중앙값은 16.70m였습니다.
 이 수치표면모델에는 건물과 식생의 높이가 들어 있습니다. 지면 높이 후보로는
 국토지리정보원의 공개 수치표고모델도 확인했습니다. 이 자료는 IMG 형식으로 제공됩니다.
-실제 표고를 적용할 때는 메시 지면과 OpenDRIVE 주행 높이를 같은 기준으로 맞춰야 합니다.
 [Copernicus DEM 공개 자료](https://registry.opendata.aws/copernicus-dem/) ·
 [국토지리정보원 공개 수치표고모델](https://www.data.go.kr/data/15059920/fileData.do)
