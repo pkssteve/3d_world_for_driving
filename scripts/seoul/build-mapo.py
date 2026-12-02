@@ -176,8 +176,12 @@ def opendrive_roads(path, counts):
         depth -= 1
 
 
-def make_roads(scene, roads, network, step):
+def make_roads(scene, roads, network, step, graded_step):
     for road in roads:
+        profiles = road.findall("elevationProfile/elevation")
+        graded = (any(float(row.get(coefficient, "0")) != 0 for row in profiles for coefficient in "bcd")
+                  or len({float(row.get("a", "0")) for row in profiles}) > 1)
+        sample_step = graded_step if graded else step
         sections = road.findall("lanes/laneSection")
         ends = [float(section.get("s")) for section in sections[1:]] + [float(road.get("length"))]
         road_id = int(road.get("id"))
@@ -185,7 +189,7 @@ def make_roads(scene, roads, network, step):
             start = float(section.get("s"))
             if end-start < .01:
                 continue
-            samples = np.linspace(start, end-.001, max(2, math.ceil((end-start)/step)+1))
+            samples = np.linspace(start, end-.001, max(2, math.ceil((end-start)/sample_step)+1))
             for lane in section.findall("left/lane") + section.findall("right/lane"):
                 if lane.get("type") != "driving":
                     continue
@@ -374,9 +378,13 @@ def main():
                             help="Use the OpenDRIVE from a previous build with the same source and frame.")
     parser.add_argument("--tile-m", type=float, default=600.)
     parser.add_argument("--road-step-m", type=float, default=3.)
+    parser.add_argument("--graded-road-step-m", type=float,
+                        help="Optional sampling step for OpenDRIVE roads with a changing elevation profile.")
     parser.add_argument("--road-collar-m", type=float, default=150.)
     args = parser.parse_args()
-    if not (200 <= args.tile_m <= 1500 and 1 <= args.road_step_m <= 5 and 0 <= args.road_collar_m <= 1000):
+    graded_step = args.road_step_m if args.graded_road_step_m is None else args.graded_road_step_m
+    if not (200 <= args.tile_m <= 1500 and 1 <= args.road_step_m <= 5 and 1 <= graded_step <= 5
+            and 0 <= args.road_collar_m <= 1000):
         parser.error("Choose 200–1500 m tiles, 1–5 m road samples, and a collar of at most 1000 m.")
     if args.output.exists():
         parser.error("Choose a new output directory.")
@@ -409,7 +417,7 @@ def main():
     road_counts = {"input_driving_ways": road_total, "road_segments_including_collar_and_junction_connections": 0,
                    "junctions_including_collar": 0, "waypoint_edges_including_collar": len(network.get_topology()),
                    "opendrive_signals_including_collar": 0}
-    make_roads(district, opendrive_roads(opendrive, road_counts), network, args.road_step_m)
+    make_roads(district, opendrive_roads(opendrive, road_counts), network, args.road_step_m, graded_step)
     if not road_counts["road_segments_including_collar_and_junction_connections"]:
         raise ValueError("OSM conversion produced no OpenDRIVE roads.")
     municipal = None
@@ -427,6 +435,7 @@ def main():
               "glb_coordinates": "meters, X east, Y up, Z south", "tile_size_m": args.tile_m,
               "coverage": "test window within Mapo-gu" if args.window else "Mapo-gu boundary",
               "road_sampling_m": args.road_step_m, "area_km2": region.area/1e6,
+              "graded_road_sampling_m": graded_step,
               "road_collar_m": args.road_collar_m,
               "network_converter": converter,
               "reused_opendrive": args.existing_opendrive is not None,
