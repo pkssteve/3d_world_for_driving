@@ -77,6 +77,7 @@ def sample_alignment(district, tile_index, samples, tile_m, distance_limit):
             if relative:
                 layers = read_glb(district / relative)
                 add_triangles(layers.get("RoadLine"), paint_triangles)
+                add_triangles(layers.get("CenterLineYellow"), paint_triangles)
                 add_triangles(layers.get("Road"), road_triangles)
     observations = points(samples)
     distances = np.full(len(samples), np.inf)

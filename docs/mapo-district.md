@@ -118,6 +118,27 @@ RecastBuilder out/nav/MapoGu-east.obj
 두 600m 타일의 생성 파일을 Detour에서 다시 열었습니다. 보행로 폴리곤 1,884개와
 횡단보도 폴리곤 304개를 확인했으며, 보행로 폴리곤 249개가 횡단보도에 연결됩니다.
 
+## 양화로 경로 검증
+
+합정에서 홍대입구까지 양화로를 포함하는 0.827㎢의 시험 구간을 만들었습니다.
+이 구간의 타일 7개와 도로망을 별도로 준비하면 차량 주행을 좁은 범위에서 검증할 수
+있습니다. CARLA 0.9.15 PythonAPI에 `carla-0.9.15-mapo-route-directions.patch`를
+적용하면 방향 정보가 없는 교차로 대안이 회전 각도 계산에서 빠집니다.
+시험 구간의 양방향 경로는 1,242m와 1,659m였고, 재표본으로 검사한 경로가 모두
+시험 경계 안에 있었습니다. CARLA가 반환한 지점 사이를 2.5m 이내로 재표본하고
+경로의 시작점과 끝점이 설정한 기준점에서 30m 안에 있는지 확인합니다.
+
+```bash
+python scripts/seoul/extract-mapo.py --input out/mapo.osm.gz --boundary data/mapo-boundary.geojson \
+  --window data/mapo-yanghwa-window.geojson --output out/yanghwa.osm.gz
+python scripts/seoul/build-mapo.py --osm out/yanghwa.osm.gz --boundary data/mapo-boundary.geojson \
+  --window data/mapo-yanghwa-window.geojson --netconvert "$(command -v netconvert)" --output out/yanghwa
+pip install networkx
+PYTHONPATH=/path/to/CARLA/PythonAPI/carla python scripts/seoul/audit-mapo-corridor.py \
+  --scene out/yanghwa --boundary data/mapo-boundary.geojson --window data/mapo-yanghwa-window.geojson \
+  --report out/yanghwa/corridor-audit.json
+```
+
 ## 서울시 실측 차선과 비교
 
 서울시 차선 지도 `A058_L_차선.zip`의 2021-08-09 공개 파일을 별도 기준으로
@@ -133,6 +154,21 @@ RecastBuilder out/nav/MapoGu-east.obj
 pip install 'pyshp>=2.3,<3'
 python scripts/seoul/audit-mapo-municipal-markings.py --district out/mapo --boundary data/mapo-boundary.geojson \
   --reference inputs/seoul-lanes.zip --report out/mapo/municipal-marking-audit.json
+```
+
+실측 중앙선을 별도 GLB 빌드에 반영할 수 있습니다. 도로 표면과 기존 차선에 맞는
+55개 구간에 노란 중앙선 1,590m를 적용했습니다. 확인 기준은 평면 도로 표본과의
+겹침률 99%, 기존 차선에서 0.9m 이내인 표본 비율 80%입니다. 고도가 겹치는 곳은
+건너뛰고, 실제 도로 메시 안에 페인트를 그립니다. 차선의 폭과 점선 길이는 시각화용
+대표 치수입니다. OpenDRIVE와 도로, 보행로 및 건물 메시를 재사용합니다.
+
+전체 실측 표본 가운데 차선에서 0.5m 이내인 표본은 24,941개에서 25,059개로
+늘었습니다. 1m 이내 표본은 48,214개에서 48,208개로 바뀌었습니다. 이 빌드의
+변화는 도로 표면과 맞는 일부 중앙선에 집중돼 있습니다.
+
+```bash
+python scripts/seoul/apply-mapo-surveyed-markings.py --district out/mapo --boundary data/mapo-boundary.geojson \
+  --reference inputs/seoul-lanes.zip --output out/mapo-surveyed
 ```
 
 OSM 경계와 도로·건물 데이터는 © OpenStreetMap contributors, ODbL 1.0입니다.

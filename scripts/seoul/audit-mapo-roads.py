@@ -73,12 +73,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--district",type=Path,required=True)
     parser.add_argument("--boundary",type=Path,required=True)
+    parser.add_argument("--window",type=Path,help="Optional GeoJSON test window used for this build.")
     parser.add_argument("--report",type=Path,required=True)
     parser.add_argument("--spacing-m",type=float,default=5.)
     args=parser.parse_args()
     if not .5 <= args.spacing_m <= 20.:
         parser.error("Use a sampling step between 0.5 and 20 meters.")
-    statistics = audit(args.district, local_boundary(args.boundary), args.spacing_m)
+    statistics = audit(args.district, local_boundary(args.boundary,args.window), args.spacing_m)
     write_json(args.report, statistics)
     print({key:value for key,value in statistics.items() if key!="tiles"})
 

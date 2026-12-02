@@ -3,15 +3,12 @@
 import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-import errno
 import gzip
 import json
 import math
-import os
 from pathlib import Path
 import re
 import runpy
-import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
@@ -24,7 +21,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import polygonize
 
 from _district_geo import OSM_ATTRIBUTION, OSM_LICENSE, ORIGIN_LAT, ORIGIN_LON, PROJECTION, local_boundary
-from _output import write_json
+from _output import reuse_file, write_json
 from _tile_mesh import empty_layers, parts, plane, write_glb
 
 
@@ -160,12 +157,7 @@ def road_network(root, driving, output, netconvert, existing):
         raise ValueError(f"Unexpected CARLA map origin {origin}.")
     target = output / "MapoGu.xodr"
     if existing:
-        try:
-            os.link(existing, target)
-        except OSError as error:
-            if error.errno != errno.EXDEV:
-                raise
-            shutil.copyfile(existing,target)
+        reuse_file(existing, target)
     else:
         target.write_text(xodr, encoding="utf-8")
     sumo = re.search(r"by Eclipse SUMO netconvert ([0-9.]+)", xodr[:4096])
@@ -355,6 +347,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--osm", type=Path, required=True)
     parser.add_argument("--boundary", type=Path, required=True)
+    parser.add_argument("--window", type=Path, help="Optional GeoJSON test window wholly inside Mapo-gu.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--source-metadata", type=Path)
     parser.add_argument("--facilities", type=Path,
@@ -374,7 +367,7 @@ def main():
         parser.error("Choose a new output directory.")
     # Use the same feature conventions and origin as the existing Sangam pilot.
     helpers = runpy.run_path(str(Path(__file__).with_name("build-pilot.py")))
-    region = local_boundary(args.boundary)
+    region = local_boundary(args.boundary,args.window)
     root = read_source(args.osm)
     ways, points = prepare_osm(root, helpers["tags"])
     args.output.mkdir(parents=True)
@@ -412,6 +405,7 @@ def main():
     report = {"map": "MapoGu", "projection": PROJECTION, "opendrive": "MapoGu.xodr",
               "origin_lon_lat": [ORIGIN_LON,ORIGIN_LAT], "map_coordinates": "meters, X east, Y south, Z up",
               "glb_coordinates": "meters, X east, Y up, Z south", "tile_size_m": args.tile_m,
+              "coverage": "test window within Mapo-gu" if args.window else "Mapo-gu boundary",
               "road_sampling_m": args.road_step_m, "area_km2": region.area/1e6,
               "road_collar_m": args.road_collar_m,
               "network_converter": converter,

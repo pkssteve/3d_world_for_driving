@@ -15,6 +15,7 @@ from shapely.geometry import Polygon
 COLORS = {
     "Ground": (.67, .67, .56), "Water": (.20, .49, .67), "Vegetation": (.24, .46, .27),
     "Road": (.23, .25, .27), "RoadLine": (.89, .88, .80), "Sidewalk": (.61, .58, .50),
+    "CenterLineYellow": (.95, .70, .12),
     "Crosswalk": (.90, .85, .74), "Rail": (.44, .37, .29), "Buildings": (.62, .69, .73),
     "Trees": (.27, .46, .25), "Poles": (.28, .30, .33), "TrafficLight": (.13, .15, .16),
     "MunicipalMounts": (.29, .34, .36), "MunicipalPedestrianSignals": (.12, .22, .28),

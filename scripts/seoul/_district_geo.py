@@ -30,6 +30,15 @@ def boundary(path):
     return geometry
 
 
-def local_boundary(path):
+def local_boundary(path, window=None):
     projection = Transformer.from_crs(4326, PROJECTION, always_xy=True)
-    return transform(projection.transform, boundary(path))
+    district = transform(projection.transform, boundary(path))
+    if window is None:
+        return district
+    clip = shape(json.loads(window.read_text(encoding="utf-8"))["geometry"])
+    if clip.geom_type not in ("Polygon", "MultiPolygon") or clip.is_empty or not clip.is_valid:
+        raise ValueError("Expected a valid geographic polygon for the test window.")
+    clip = transform(projection.transform, clip)
+    if not district.buffer(.01).covers(clip):
+        raise ValueError("The test window must lie inside the Mapo-gu district boundary.")
+    return district.intersection(clip)

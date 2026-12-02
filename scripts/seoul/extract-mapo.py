@@ -82,13 +82,14 @@ def main():
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="OSM XML, optionally with .gz compression.")
     parser.add_argument("--boundary", type=Path, required=True)
+    parser.add_argument("--window", type=Path, help="Optional GeoJSON test window wholly inside Mapo-gu.")
     parser.add_argument("--collar-m", type=float, default=150)
     args = parser.parse_args()
     if not 20 <= args.collar_m <= 1000:
         parser.error("Choose a collar between 20 and 1000 meters.")
     if args.output.exists() or args.output.with_suffix(args.output.suffix + ".json").exists():
         parser.error("The output and its metadata must have new names.")
-    coords = local_boundary(args.boundary).buffer(args.collar_m).envelope
+    coords = local_boundary(args.boundary,args.window).buffer(args.collar_m).envelope
     geo = Transformer.from_crs(PROJECTION, 4326, always_xy=True)
     bounds = transform(geo.transform, coords).bounds
     args.output.parent.mkdir(parents=True, exist_ok=True)

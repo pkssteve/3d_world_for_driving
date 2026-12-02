@@ -15,6 +15,7 @@ from mathutils import Vector
 CLASS_TAGS = {
     "Ground": "Terrain_Ground", "Water": "Terrain_Water", "Vegetation": "Grass_Park",
     "Road": "Road_Road", "RoadLine": "Road_Marking", "Sidewalk": "Road_Sidewalk",
+    "CenterLineYellow": "Road_Marking_Yellow",
     "Crosswalk": "Road_Marking", "Rail": "Terrain_Rail", "Buildings": "Sangam_Building",
     "Trees": "Grass_Tree", "Poles": "Sangam_Pole", "MunicipalMounts": "Sangam_Pole",
     "MunicipalPedestrianSignals": "Sangam_Pole",

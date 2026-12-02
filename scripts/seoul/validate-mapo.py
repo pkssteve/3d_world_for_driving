@@ -16,7 +16,7 @@ from _tile_mesh import read_glb, unique_triangles
 
 
 GROUND_LAYERS = {"Ground", "Water"}
-SURFACES = GROUND_LAYERS | {"Road", "RoadLine", "Crosswalk", "Sidewalk", "Vegetation", "Rail"}
+SURFACES = GROUND_LAYERS | {"Road", "RoadLine", "CenterLineYellow", "Crosswalk", "Sidewalk", "Vegetation", "Rail"}
 
 
 def validate_tile(path, expected):
@@ -110,11 +110,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--district", type=Path, required=True)
     parser.add_argument("--boundary", type=Path, required=True)
+    parser.add_argument("--window", type=Path, help="Optional GeoJSON test window used for this build.")
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--meshes-only", action="store_true", help="Check the GLB tiles without loading CARLA OpenDRIVE.")
     args = parser.parse_args()
     manifest = json.loads((args.district/"manifest.json").read_text())
-    county = local_boundary(args.boundary)
+    county = local_boundary(args.boundary,args.window)
     area = sum(tile["area_m2"] for tile in manifest["tiles"])
     if abs(area-county.area) > .01 or manifest["uncovered_or_excess_area_m2"] > .01 or manifest["overlap_area_m2"] > .01:
         raise ValueError("The declared tile partition does not cover Mapo-gu.")
