@@ -363,6 +363,50 @@ PYTHONPATH=/path/to/CARLA/PythonAPI/carla python scripts/seoul/smoke-mapo-signal
   --port 2710 --cache out/yanghwa-reference-cache --report out/yanghwa-signal-approach.json
 ```
 
+### 홍익 교차로의 신호와 두 차량 주행
+
+양화로에서 분리한 홍익 교차로 시험도에는 도로 23개, 연결로 15개와 신호 ID 24개가
+있습니다. 두 차량의 지정 경로는 서로 96.40°로 교차합니다. 최종 GLB에서 경로 표본
+149개를 비교해 도로 표면을 벗어난 표본 0개와 건물 외형에 겹친 표본 0개를 확인했습니다.
+
+원본 시험도의 첫 프레임에서 구분할 수 있는 신호 ID는 10개였습니다. CARLA 0.9.15는
+차량 신호기의 ID를 스냅샷의 32바이트 칸에 씁니다. 원본의 두 자리 접미사를
+가진 신호 ID 14개는 33바이트였으며, 처음 32바이트가 각각 기존 ID와 겹쳤습니다.
+별도 런타임 지도의 신호 ID와 컨트롤러 참조를 29바이트의 별칭으로 바꿨습니다.
+새로 연결한 뒤 첫 프레임부터 25번째 프레임까지 신호 24개를 고유 ID로 구분했고,
+24개 모두 원본과 같은 적용 차로를 보고했습니다. 교차로 그룹도 같은 24개 액터를 반환했습니다.
+[CARLA 신호 스냅샷 필드](https://github.com/carla-simulator/carla/blob/0.9.15/LibCarla/source/carla/sensor/data/ActorDynamicState.h#L96-L106) · [CARLA 신호 ID 직렬화](https://github.com/carla-simulator/carla/blob/0.9.15/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Sensor/WorldObserver.cpp#L119-L130)
+
+CARLA BasicAgent 기준 차량 두 대로 교차로 신호를 시험했습니다. 한 차량은 정지선
+4.211m 앞에서 1초 이상 정지했고, 그동안 9131번 도로의 신호기 8개가 모두 적색을
+보고했습니다. 다른 차량이 녹색인 9438번 도로에서 출발해 시험 시간 13.35초에
+교차로를 빠져나갔습니다. 다음 프레임에 9131번 도로를 녹색으로 바꿨고, 기다리던
+차량이 10.60초 뒤 출구 9442에 진입했습니다. 두 차의 중심 간 최소 수평 거리는
+13.612m였고 충돌 이벤트는 0건이었습니다. 대기 차량은 적색 정지 시 신호기의
+감지 영역 앞에 있었으며, 녹색으로 진입할 때 연결된 신호 ID를 보고했습니다.
+
+마포구 전체 지도에서도 같은 방식으로 신호 ID 926개 중 259개를 치환했습니다.
+별칭을 역으로 치환한 전체 XML을 비교해 도로 형상, 차로와 컨트롤러 연결이 일치하고,
+926개 신호의 별칭 또는 원본 ID가 모두 31바이트 이내임을 확인했습니다. 양화로
+156개 신호에서도 56개를 치환하고 같은 검사를 통과했습니다.
+`mapo-gu-signal-id-compatibility.zip`은 구 전체의 별도 OpenDRIVE, 원본 ID 매핑과
+홍익 교차로 시험 기록을 포함합니다.
+`0668d38f5ce965641fd378102ab7220d17b305df590a271140fee3959a798001`
+
+```bash
+python scripts/seoul/normalize-mapo-signal-ids.py --opendrive out/mapo-final/MapoGu.xodr \
+  --output out/MapoGu.runtime.xodr --report out/MapoGu.signal-id-map.json
+python scripts/seoul/smoke-mapo-pedestrian.py --generate-only --port 2716 \
+  --opendrive out/mapo-compatibility/Hongik/HongikJunction.runtime.xodr --cache out/hongik-generate-cache
+PYTHONPATH=/path/to/CARLA/PythonAPI/carla python scripts/seoul/smoke-mapo-junction.py \
+  --port 2716 --cache out/hongik-probe-cache \
+  --anchors out/mapo-compatibility/Hongik/approach-anchors.json \
+  --source-inventory out/mapo-compatibility/Hongik/original-inventory.json \
+  --runtime-aliases out/mapo-compatibility/Hongik/runtime-aliases.json --report out/hongik-junction.json
+```
+
+### 양화로 주행 접촉 비교
+
 차체 센서의 좌표와 법선 방향 충격량을 기록해 같은 경로를 다시 비교했습니다.
 
 | 시험 속도 | 주행 거리 | 종점 오차 | 최대 경로 편차 | 접촉 이벤트 |
