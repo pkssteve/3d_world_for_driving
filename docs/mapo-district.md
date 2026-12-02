@@ -193,6 +193,10 @@ python scripts/seoul/bind-mapo-signal-controllers.py --opendrive out/mapo-repair
 뒤 모든 신호를 초록색으로 고정한 비교 시험을 수행합니다.
 
 ```bash
+python scripts/seoul/repair-mapo-elevations.py --opendrive out/yanghwa/MapoGu.xodr \
+  --output out/yanghwa-repaired.xodr --report out/yanghwa-elevation-repair.json
+python scripts/seoul/bind-mapo-signal-controllers.py --opendrive out/yanghwa-repaired.xodr \
+  --output out/yanghwa-signals.xodr --report out/yanghwa-signal-bindings.json
 PYTHONPATH=/path/to/CARLA/PythonAPI/carla python scripts/seoul/smoke-mapo-corridor.py \
   --scene out/yanghwa --boundary data/mapo-boundary.geojson --window data/mapo-yanghwa-window.geojson \
   --opendrive out/yanghwa-signals.xodr --port 2706 --cache out/carla-cache \
@@ -227,6 +231,8 @@ PYTHONPATH=/path/to/CARLA/PythonAPI/carla python scripts/seoul/audit-mapo-corrid
 사용했습니다. 마포구의 실측 차선 15,796개에서 약 5m 간격으로 표본 164,751개를
 뽑았습니다. 시뮬레이션 차선에서 1m 이내가 29.26%, 2m 이내가 52.76%였습니다.
 실측 표본의 50.17%는 시뮬레이션 도로 표면과 수평 좌표가 겹쳤습니다.
+경계 주변을 포함한 변환 파일의 차로 구간 항목 36,619개 중 35,868개에서 폭 3.2m를
+사용했습니다. 도로 형태를 생성할 때 이 차로 폭이 반영됩니다.
 차선과 도로 표면을 함께 맞추려면 먼저 두 원본의 좌표와 도로 폭을 확인한 뒤,
 수평으로 겹치는 실측 선을 고도와 차선 코드에 맞춰 적용해야 합니다.
 [서울시 차선 관련 정보](https://data.seoul.go.kr/dataList/OA-15537/S/1/datasetView.do) ·
