@@ -248,9 +248,24 @@ SUMO는 신호 컨트롤러를 만들었고 원본 파일의 교차로 연결에
 컨트롤러 `13238587322`의 신호 ID 6개를 다시 확인했습니다. CARLA 서버는 도로와
 겹치는 신호기에 대해 충돌을 끈다는 경고를 57건 출력했습니다. 그중 4건이 대상
 컨트롤러의 신호기였습니다. 새 클라이언트의 첫 액터 목록에서 대상 ID 검색에
-실패해 차로 연결과 적색·녹색 전환 관측까지 진행하지 못했습니다. 다음 시험에서는
-몇 프레임을 진행한 뒤 전체 액터와 신호 ID를 읽고, 확인된 신호기를 차로에 연결해
-적색과 녹색 상태를 각각 검증합니다.
+실패해 차로 연결과 적색·녹색 전환 관측까지 진행하지 못했습니다.
+
+도로 9108, 9515, 9109와 교차로 734를 분리한 13,642바이트의 지도에서 다시
+시험했습니다. 새 클라이언트가 연결된 직후에는 신호 액터가 0개였고 한 프레임 뒤
+원본의 신호 ID 6개가 모두 나타났습니다. 10프레임까지 같은 목록을 확인했습니다.
+여섯 신호기의 적용 차로는 OpenDRIVE와 동일하게 9108번 도로의 −6~−1번 차로였으며,
+정지 지점도 각각 해당 차로의 신호 위치보다 약 3.00m 앞에 있었습니다. 상태 명령 뒤
+여섯 신호기에서 적색과 녹색을 각각 읽었습니다. 실제 신호 주기와 차량의 반응은
+별도 시험에서 확인합니다. 원본 기록은 `mapo-yanghwa-signal-runtime.zip`에 들어 있습니다.
+
+```bash
+python scripts/seoul/extract-mapo-signal-fixture.py --opendrive out/yanghwa-signals.xodr \
+  --output out/yanghwa-fixture.xodr --report out/yanghwa-signal-inventory.json
+python scripts/seoul/smoke-mapo-pedestrian.py --generate-only --port 2710 \
+  --opendrive out/yanghwa-fixture.xodr --cache out/yanghwa-signal-generate-cache
+python scripts/seoul/smoke-mapo-signals.py --port 2710 --cache out/yanghwa-signal-probe-cache \
+  --inventory out/yanghwa-signal-inventory.json --report out/yanghwa-signal-runtime.json
+```
 
 차체 센서의 좌표와 법선 방향 충격량을 기록해 같은 경로를 다시 비교했습니다.
 
