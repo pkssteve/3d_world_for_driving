@@ -536,10 +536,22 @@ OpenDRIVE 높이에 적용하려면 교량과 지하도로의 상대 높이, 건
 모두 있는 구간은 이전 첨부 파일에서 26m였고, 2025년 3월 수정본에서 94m였습니다.
 경로 전체에 적용할 때는 이 자료의 공백부터 보완해야 합니다.
 
+출처가 같은 두 판본에서 함께 지지되는 도로 주변 지면 경사도 비교했습니다. 140m
+이상의 지상 도로 660개를 살펴보면서, 2025년 게시본에서 중심과 양옆 5m에 표고가
+모두 있는 구간을 고르고 2023년 게시본과 비교했습니다. 중심 표고 차의 95백분위수가
+2m 이하이고 경사 추정의 차가 0.6%p 이하인 64개 구간을 확인했습니다. 모래내로의
+439m 구간은 두 판본에서 +5.45%와 +5.38%였고, 표고 차의 95백분위수는 0.54m였습니다.
+방향은 OSM 도형을 따릅니다. 길이별 측정 기록을 `mapo-gu-road-grade-reference.zip`에
+담았습니다. 노면에 적용하려면 지면 표고와 실제 도로의 높이를 대조하는 검증이 필요합니다.
+[서울시 등고선·표고점 자료](https://data.seoul.go.kr/dataList/OA-22241/F/1/datasetView.do) · [OSM 모래내로](https://www.openstreetmap.org/way/37400418)
+
 ```bash
 pip install 'scipy>=1.10,<2' 'pyshp>=2.3,<3'
 python scripts/seoul/build-mapo-terrain-reference.py --input inputs/seoul-contours.zip \
   --boundary data/mapo-boundary.geojson --output out/mapo-terrain-reference
+python scripts/seoul/audit-mapo-road-grades.py --osm out/mapo.osm.gz --boundary data/mapo-boundary.geojson \
+  --older out/terrain-2023/MapoGu-ground-reference.npz --newer out/mapo-terrain-reference/MapoGu-ground-reference.npz \
+  --report out/mapo-road-grade-review.json
 ```
 
 공개 Copernicus GLO-30의 마포구 해당 구간을 읽어 경계 안의 픽셀 31,589개를
