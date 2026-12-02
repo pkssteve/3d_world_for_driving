@@ -117,6 +117,12 @@ def empty_layers():
     return defaultdict(Layer)
 
 
+def unique_triangles(indices):
+    """Keep the first winding of each face while dropping repeated vertex triples."""
+    _, first = np.unique(np.sort(indices, axis=1), axis=0, return_index=True)
+    return indices[np.sort(first)]
+
+
 def write_glb(path: Path, layers, attribution):
     data = bytearray()
     views, accessors, meshes, materials, nodes = [], [], [], [], []
@@ -146,11 +152,12 @@ def write_glb(path: Path, layers, attribution):
         bounds = ([min(mesh.positions[axis::3]) for axis in range(3)],
                   [max(mesh.positions[axis::3]) for axis in range(3)])
         positions = accessor(mesh.positions, "VEC3", bounds)
-        indices = accessor(mesh.indices, "SCALAR")
+        faces = unique_triangles(np.asarray(mesh.indices).reshape(-1, 3))
+        indices = accessor(array("I", faces.reshape(-1)), "SCALAR")
         meshes.append({"name": layer, "primitives": [{"attributes": {"POSITION": positions},
                        "indices": indices, "material": len(materials) - 1}]})
         nodes.append({"name": layer, "mesh": len(meshes) - 1, "extras": {"semantic_class": layer}})
-        totals[layer] = {"triangles": len(mesh.indices) // 3, "vertices": len(mesh.positions) // 3}
+        totals[layer] = {"triangles": len(faces), "vertices": len(mesh.positions) // 3}
 
     doc = {"asset": {"version": "2.0", "generator": "Mapo-gu driving environment", "copyright": attribution},
            "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes,

@@ -12,7 +12,7 @@ from shapely.prepared import prep
 
 from _district_geo import local_boundary
 from _output import write_json
-from _tile_mesh import read_glb
+from _tile_mesh import read_glb, unique_triangles
 
 
 GROUND_LAYERS = {"Ground", "Water"}
@@ -25,6 +25,8 @@ def validate_tile(path, expected):
     area = 0.
     counts = Counter()
     for name, (vertices, indices) in read_glb(path).items():
+        if len(unique_triangles(indices)) != len(indices):
+            raise ValueError(f"Duplicate triangle in {path} ({name}).")
         faces = vertices[indices].astype(float)
         normals = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
         if np.any(np.linalg.norm(normals, axis=1) <= 1e-12):
@@ -36,6 +38,8 @@ def validate_tile(path, expected):
         counts[name] = len(faces)
         if counts[name] != expected["layers"][name]["triangles"]:
             raise ValueError(f"Triangle count differs from the manifest in {path} ({name}).")
+    if counts.keys() != expected["layers"].keys():
+        raise ValueError(f"GLB layers differ from the manifest in {path}.")
     w, s, e, n = expected["bounds_m"]
     # Coordinates are snapped to millimeters before export and stored as float32.
     if abs(area - expected["area_m2"]) > .003 * (e-w+n-s) + .1:

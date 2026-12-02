@@ -74,6 +74,7 @@ def overview(scene, tiles, output):
     scene.render.engine="CYCLES"
     scene.cycles.device="CPU"
     scene.cycles.samples=6
+    scene.cycles.use_denoising=False
     scene.render.resolution_x=1420
     scene.render.resolution_y=940
     scene.render.resolution_percentage=100
