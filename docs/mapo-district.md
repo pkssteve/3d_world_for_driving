@@ -136,6 +136,21 @@ RecastBuilder out/nav/MapoGu-east.obj
 높이 차가 25cm를 넘는 표본은 13개에서 1개가 됐습니다. 비교에는 같은 OpenDRIVE의
 표본 11,409개를 사용했습니다.
 
+SUMO 교차부의 일부 높이 보간에서 구간 양 끝보다 과도하게 높아지는 현상을
+확인했습니다. 경계 주변을 포함한 마포구 OpenDRIVE에서 급경사와 1m 초과 높이
+편차가 동시에 있는 13개 구간을 찾아 양 끝 높이를 보존하며 보정했습니다.
+이 구간의 최대 편차는 51.08m에서 0m가 됐습니다. 양화로에 같은 보정을 적용해
+다시 생성한 메시에서는 표본 11,409개 모두가 도로 위에 있었고 높이 차가 25cm를
+넘은 표본도 0개였습니다. 높이는 상대적 시뮬레이션 값입니다.
+
+```bash
+python scripts/seoul/repair-mapo-elevations.py --opendrive out/mapo/MapoGu.xodr \
+  --output out/mapo-repaired.xodr --report out/mapo-elevation-repair.json
+```
+
+새 지도와 메시를 함께 만들려면 `build-mapo.py`의 `--existing-opendrive`에 이 보정
+파일을 지정합니다.
+
 ```bash
 python scripts/seoul/extract-mapo.py --input out/mapo.osm.gz --boundary data/mapo-boundary.geojson \
   --window data/mapo-yanghwa-window.geojson --output out/yanghwa.osm.gz
