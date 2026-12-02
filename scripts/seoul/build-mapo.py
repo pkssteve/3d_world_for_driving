@@ -128,18 +128,19 @@ def osm_roads(root, driving, ways, extent, tags):
 
 
 def road_network(root, driving, output, netconvert, existing):
+    target = output / "MapoGu.xodr"
     if existing:
-        xodr = existing.read_text(encoding="utf-8")
+        reuse_file(existing, target)
     elif netconvert:
         with TemporaryDirectory(dir=output) as work:
-            source, target = Path(work) / "roads.osm", Path(work) / "roads.xodr"
+            source, converted = Path(work) / "roads.osm", Path(work) / "roads.xodr"
             ET.ElementTree(root).write(source,encoding="utf-8",xml_declaration=True)
-            subprocess.run([str(netconvert.resolve()),"--osm-files",str(source),"--opendrive-output",str(target),
+            subprocess.run([str(netconvert.resolve()),"--osm-files",str(source),"--opendrive-output",str(converted),
                             "--proj",PROJECTION,"--offset.disable-normalization","true",
                             "--osm.layer-elevation","4.5","--junctions.join","true","--ramps.guess","true",
                             "--geometry.remove","true","--no-turnarounds","true","--tls.discard-simple","false"],
                            check=True)
-            xodr = target.read_text(encoding="utf-8")
+            converted.replace(target)
     else:
         settings = carla.Osm2OdrSettings()
         settings.set_osm_way_types(list(driving))
@@ -148,26 +149,35 @@ def road_network(root, driving, output, netconvert, existing):
         settings.generate_traffic_lights = True
         settings.elevation_layer_height = 4.5
         xodr = carla.Osm2Odr.convert(ET.tostring(root, encoding="unicode"), settings)
-    geometry = ET.fromstring(xodr)
-    if not geometry.findall("road"):
-        raise ValueError("OSM conversion produced no OpenDRIVE roads.")
-    network = carla.Map("MapoGu", xodr)
-    origin = network.transform_to_geolocation(carla.Location())
-    if not (abs(origin.longitude-ORIGIN_LON) < 1e-6 and abs(origin.latitude-ORIGIN_LAT) < 1e-6):
-        raise ValueError(f"Unexpected CARLA map origin {origin}.")
-    target = output / "MapoGu.xodr"
-    if existing:
-        reuse_file(existing, target)
-    else:
         target.write_text(xodr, encoding="utf-8")
-    sumo = re.search(r"by Eclipse SUMO netconvert ([0-9.]+)", xodr[:4096])
+    with target.open(encoding="utf-8") as stream:
+        sumo = re.search(r"by Eclipse SUMO netconvert ([0-9.]+)", stream.read(4096))
     converter = f"Eclipse SUMO netconvert {sumo.group(1)}" if sumo else (
         "external OpenDRIVE" if existing else "SUMO netconvert" if netconvert else "CARLA Osm2Odr")
-    return geometry, network, converter
+    return target, converter
 
 
-def make_roads(scene, geometry, network, step):
-    for road in geometry.findall("road"):
+def opendrive_roads(path, counts):
+    events = ET.iterparse(path, events=("start", "end"))
+    _, root = next(events)
+    depth = 1
+    for event, element in events:
+        if event == "start":
+            depth += 1
+            continue
+        if depth == 2:
+            if element.tag == "road":
+                counts["road_segments_including_collar_and_junction_connections"] += 1
+                counts["opendrive_signals_including_collar"] += len(element.findall("signals/signal"))
+                yield element
+            elif element.tag == "junction":
+                counts["junctions_including_collar"] += 1
+            root.remove(element)
+        depth -= 1
+
+
+def make_roads(scene, roads, network, step):
+    for road in roads:
         sections = road.findall("lanes/laneSection")
         ends = [float(section.get("s")) for section in sections[1:]] + [float(road.get("length"))]
         road_id = int(road.get("id"))
@@ -175,7 +185,7 @@ def make_roads(scene, geometry, network, step):
             start = float(section.get("s"))
             if end-start < .01:
                 continue
-            samples = np.linspace(start+.001, end-.001, max(2, math.ceil((end-start)/step)+1))
+            samples = np.linspace(start, end-.001, max(2, math.ceil((end-start)/step)+1))
             for lane in section.findall("left/lane") + section.findall("right/lane"):
                 if lane.get("type") != "driving":
                     continue
@@ -196,7 +206,11 @@ def make_roads(scene, geometry, network, step):
                 elevations = [v[2] for v in left]
                 level = round(elevations[0], 3)
                 if max(elevations)-min(elevations) < .002:
-                    outline = Polygon([v[:2] for v in left + list(reversed(right))]).buffer(0)
+                    outline = Polygon([v[:2] for v in left + list(reversed(right))])
+                    if not outline.is_valid:
+                        # At tight junctions the long outline can cross itself and lose the lane entrance.
+                        outline = union_all([Polygon([p[:2] for p in (a, b, c, d)]).buffer(0)
+                                             for a,b,c,d in zip(left[:-1], right[:-1], right[1:], left[1:], strict=True)])
                     # The millimeter overlap closes sample insets between lane sections.
                     present = scene.surface("Road", outline.buffer(.004, join_style="mitre"), level)
                     if present and road.get("junction") == "-1":
@@ -209,7 +223,8 @@ def make_roads(scene, geometry, network, step):
                             estimate = plane(points)
                             if estimate is not None:
                                 polygon, z = estimate
-                                present |= scene.surface("Road", polygon, z)
+                                # Overlap the lane entrance enough to survive vertex rounding.
+                                present |= scene.surface("Road", polygon.buffer(.002, join_style="mitre"), z)
                     if present and road.get("junction") == "-1":
                         for a,b in zip(marks[:-1], marks[1:], strict=True):
                             mark = LineString([a[:2],b[:2]]).buffer(.045, cap_style="flat")
@@ -375,8 +390,9 @@ def main():
     tiles.mkdir()
     roads, road_total = osm_roads(root,helpers["DRIVING"],ways,region.buffer(args.road_collar_m),helpers["tags"])
     print(f"Projecting {len(ways)} complete ways. Building OpenDRIVE from {road_total} driving ways.", flush=True)
-    geometry, network, converter = road_network(roads, helpers["DRIVING"], args.output,
-                                                 args.netconvert, args.existing_opendrive)
+    opendrive, converter = road_network(roads, helpers["DRIVING"], args.output,
+                                       args.netconvert, args.existing_opendrive)
+    del roads
     district = District(region, args.tile_m)
     covered = union_all(district.geometries)
     gap = region.symmetric_difference(covered).area
@@ -384,23 +400,27 @@ def main():
     if abs(overlap) > .01 or gap > .01:
         raise ValueError(f"Tile partition error: gap {gap:.4f} m², overlap {overlap:.4f} m².")
     print(f"Preparing {len(district.tiles)} tiles across {region.area/1e6:.3f} km².", flush=True)
-    make_roads(district, geometry, network, args.road_step_m)
     make_land(district, root, ways, points, helpers, show_osm_signal_models=args.facilities is None)
+    del root, ways, points
+    network = carla.Map("MapoGu", opendrive.read_text(encoding="utf-8"))
+    origin = network.transform_to_geolocation(carla.Location())
+    if not (abs(origin.longitude-ORIGIN_LON) < 1e-6 and abs(origin.latitude-ORIGIN_LAT) < 1e-6):
+        raise ValueError(f"Unexpected CARLA map origin {origin}.")
+    road_counts = {"input_driving_ways": road_total, "road_segments_including_collar_and_junction_connections": 0,
+                   "junctions_including_collar": 0, "waypoint_edges_including_collar": len(network.get_topology()),
+                   "opendrive_signals_including_collar": 0}
+    make_roads(district, opendrive_roads(opendrive, road_counts), network, args.road_step_m)
+    if not road_counts["road_segments_including_collar_and_junction_connections"]:
+        raise ValueError("OSM conversion produced no OpenDRIVE roads.")
     municipal = None
     if args.facilities:
         inventory = json.loads(args.facilities.read_text())
         municipal = add_facilities(district, network, inventory)
+    del network
     tile_rows = []
     for index,tile in enumerate(district.tiles,1):
         tile_rows.append(write_tile(tile,tiles))
         print(f"{index}/{len(district.tiles)} {tile.name} {tile_rows[-1]['bytes']} bytes", flush=True)
-    road_counts = {
-        "input_driving_ways": road_total,
-        "road_segments_including_collar_and_junction_connections": len(geometry.findall("road")),
-        "junctions_including_collar": len(geometry.findall("junction")),
-        "waypoint_edges_including_collar": len(network.get_topology()),
-        "opendrive_signals_including_collar": len(geometry.findall(".//road/signals/signal")),
-    }
     metadata = json.loads(args.source_metadata.read_text()) if args.source_metadata else {}
     report = {"map": "MapoGu", "projection": PROJECTION, "opendrive": "MapoGu.xodr",
               "origin_lon_lat": [ORIGIN_LON,ORIGIN_LAT], "map_coordinates": "meters, X east, Y south, Z up",

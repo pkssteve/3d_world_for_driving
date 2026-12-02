@@ -101,6 +101,7 @@ CARLA 소스 루트에 `scripts/seoul/carla-0.9.15-sangam-asset-tags.patch`를 �
 `out/import/MapoGu`를 `Import/` 폴더에 옮긴 뒤 CARLA 소스 루트에서 `make import`를
 실행합니다. GLB 메시와 OpenDRIVE를 각각 읽는 검증과 Unreal에서 맵 전체를
 패키징한 뒤 차량·보행자가 움직이는 검증은 별도 단계입니다.
+마포구 가져오기 패치는 건물, 기둥, 식생, 수면을 CARLA 의미 분할 경로에 따로 배치합니다.
 [CARLA 사용자 지도 가이드](https://carla.readthedocs.io/en/0.9.15/tuto_M_custom_map_overview/)
 
 ## 보행자 경로 파일 생성
@@ -117,6 +118,8 @@ RecastBuilder out/nav/MapoGu-east.obj
 
 두 600m 타일의 생성 파일을 Detour에서 다시 열었습니다. 보행로 폴리곤 1,884개와
 횡단보도 폴리곤 304개를 확인했으며, 보행로 폴리곤 249개가 횡단보도에 연결됩니다.
+구 전체에서 기본 Recast 타일이 조밀한 구역의 폴리곤 한도에 걸리면
+`--recast-tile-cells 192`로 38.4m 타일 설정을 생성하고 `.gset`을 RecastBuilder에 전달합니다.
 
 ## 양화로 경로 검증
 
@@ -127,6 +130,11 @@ RecastBuilder out/nav/MapoGu-east.obj
 시험 구간의 양방향 경로는 1,242m와 1,659m였고, 재표본으로 검사한 경로가 모두
 시험 경계 안에 있었습니다. CARLA가 반환한 지점 사이를 2.5m 이내로 재표본하고
 경로의 시작점과 끝점이 설정한 기준점에서 30m 안에 있는지 확인합니다.
+초기 양화로 메시에서 도로 위에 없던 차로 중심 표본 241개를 분석한 결과, 모두
+차로 시작점에 있었습니다. 시작점을 포함하고 교차부의 교차하는 외곽선을 짧은
+구간별로 합치면서 누락 표본을 0개로 줄였습니다. 1m 간격으로 메시를 샘플링한 뒤
+높이 차가 25cm를 넘는 표본은 13개에서 1개가 됐습니다. 비교에는 같은 OpenDRIVE의
+표본 11,409개를 사용했습니다.
 
 ```bash
 python scripts/seoul/extract-mapo.py --input out/mapo.osm.gz --boundary data/mapo-boundary.geojson \

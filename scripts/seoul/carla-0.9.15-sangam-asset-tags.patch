@@ -1,6 +1,7 @@
 --- a/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Commandlet/MoveAssetsCommandlet.cpp
 +++ b/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Commandlet/MoveAssetsCommandlet.cpp
-@@ -94,4 +94,10 @@
+@@ -93,6 +93,18 @@
+
    TArray<FString> DestinationPaths = {SSTags::ROAD, SSTags::ROADLINE, SSTags::TERRAIN, SSTags::GRASS, SSTags::SIDEWALK, SSTags::CURB, SSTags::GUTTER};
 
 +  if (MapName == TEXT("SangamDMC") || MapName == TEXT("MapoGu"))
@@ -9,11 +10,35 @@
 +    DestinationPaths.Add(TEXT("Pole"));
 +  }
 +
++  if (MapName == TEXT("MapoGu"))
++  {
++    DestinationPaths.Add(TEXT("Vegetation"));
++    DestinationPaths.Add(TEXT("Water"));
++  }
++
    // Init Map with keys
    TMap<FString, TArray<UObject *>> AssetDataMap;
-@@ -144,4 +150,12 @@
-         AssetDataMap[SSTags::GUTTER].Add(MeshAsset);
+   for (const auto &Paths : DestinationPaths)
+@@ -127,6 +139,14 @@
+       {
+         AssetDataMap[SSTags::ROADLINE].Add(MeshAsset);
        }
++      else if (MapName == TEXT("MapoGu") && AssetName.Contains(TEXT("Terrain_Water")))
++      {
++        AssetDataMap[TEXT("Water")].Add(MeshAsset);
++      }
++      else if (MapName == TEXT("MapoGu") && (AssetName.Contains(TEXT("Grass_Park")) || AssetName.Contains(TEXT("Grass_Tree"))))
++      {
++        AssetDataMap[TEXT("Vegetation")].Add(MeshAsset);
++      }
+       else if (AssetName.Contains(SSTags::R_TERRAIN))
+       {
+         AssetDataMap[SSTags::TERRAIN].Add(MeshAsset);
+@@ -142,6 +162,14 @@
+       else if (AssetName.Contains(SSTags::R_GUTTER1) || AssetName.Contains(SSTags::R_GUTTER2))
+       {
+         AssetDataMap[SSTags::GUTTER].Add(MeshAsset);
++      }
 +      else if ((MapName == TEXT("SangamDMC") || MapName == TEXT("MapoGu")) && AssetName.Contains(TEXT("Sangam_Building")))
 +      {
 +        AssetDataMap[TEXT("Building")].Add(MeshAsset);
@@ -21,12 +46,13 @@
 +      else if ((MapName == TEXT("SangamDMC") || MapName == TEXT("MapoGu")) && AssetName.Contains(TEXT("Sangam_Pole")))
 +      {
 +        AssetDataMap[TEXT("Pole")].Add(MeshAsset);
-+      }
+       }
        else
        {
 --- a/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Commandlet/PrepareAssetsForCookingCommandlet.cpp
 +++ b/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Commandlet/PrepareAssetsForCookingCommandlet.cpp
-@@ -561,4 +561,10 @@
+@@ -560,6 +560,18 @@
+     // Spawn assets located in semantic segmentation folders
      TArray<FString> DataPath = {DefaultPath, RoadsPath, RoadLinesPath, TerrainPath, SidewalkPath};
 
 +    if (Map.Name == TEXT("SangamDMC") || Map.Name == TEXT("MapoGu"))
@@ -35,5 +61,12 @@
 +      DataPath.Add(BasePath + TEXT("Pole") + MapPath);
 +    }
 +
++    if (Map.Name == TEXT("MapoGu"))
++    {
++      DataPath.Add(BasePath + TEXT("Vegetation") + MapPath);
++      DataPath.Add(BasePath + TEXT("Water") + MapPath);
++    }
++
      // check whether we have a single map or a map in tiles
      if (!IsMapInTiles(DataPath))
+     {
