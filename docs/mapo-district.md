@@ -166,8 +166,27 @@ out/audit-mapo-navigation out/nav/MapoGu.bin
 ```
 
 전체 지도를 CARLA에 가져온 뒤 해당 지도 `Nav/` 폴더에 `MapoGu.bin`을 배치합니다.
-이 검증은 맵 파일과 Detour 경로에 대한 결과입니다. CARLA 보행자 액터의 자동 이동은
-패키징된 지도에서 검증합니다.
+양화로의 검증 구간은 별도 OpenDRIVE 월드에서 CARLA 보행자 액터까지 확인했습니다.
+CARLA에서 내려받은 파일의 SHA-256이 제작한 Nav 파일과 일치했고, 무작위 보행
+위치 5개가 모두 양화로 Nav의 좌표 범위에 있었습니다. 보행자 액터는 6.55초 동안
+8.766m 이동하고 목표 0.919m 앞에 도달했습니다. 실제 이동 궤적 중 2.424m가
+횡단보도 메시의 수평 투영 안에 있었습니다. 마포구 전역의 보행자와 차량 동시 주행은
+Unreal에서 전체 지도를 패키징한 뒤 검증합니다.
+
+CARLA 0.9.15는 같은 클라이언트에서 지도를 바꿀 때 이전 보행자 탐색 상태를 갖고
+있을 수 있습니다. 독립 CARLA 서버의 `CarlaUE4/Content/Carla/Maps/Nav/`에 해당
+구간의 Nav 파일을 `OpenDriveMap.bin`으로 배치합니다. 도로 생성과 보행 시험을
+별도 Python 프로세스에서 실행합니다. `--nav-bounds`에는 `export-mapo-navigation.py`의
+표준 출력 JSON을 사용합니다. 현재 보행 시험의 로컬 임시 캐시는 Linux `memfd`를 사용합니다.
+
+```bash
+python scripts/seoul/smoke-mapo-pedestrian.py --generate-only --port 2708 \
+  --opendrive out/yanghwa-runtime/pedestrian-window.xodr --cache out/yanghwa-generate-cache
+python scripts/seoul/smoke-mapo-pedestrian.py --port 2708 --cache out/yanghwa-walk-cache \
+  --opendrive out/yanghwa-runtime/pedestrian-window.xodr --nav out/yanghwa/Nav/MapoGu-Yanghwa.bin \
+  --nav-bounds out/yanghwa-nav-bounds.json --detour-report out/yanghwa/detour-audit.json \
+  --report out/yanghwa-walker.json
+```
 
 ## 양화로 경로 검증
 
