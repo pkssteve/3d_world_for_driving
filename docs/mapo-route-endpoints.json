@@ -1,0 +1,893 @@
+{
+  "cases": [
+    {
+      "origin": "sangam_dmc",
+      "destination": "world_cup_stadium",
+      "snapped_destination": {
+        "road_section_lane": [
+          77541,
+          0,
+          -1
+        ],
+        "s_m": 108.94672012329096,
+        "xyz_m": [
+          962.0377807617188,
+          1360.6522216796875,
+          4.5
+        ]
+      },
+      "snapped_destination_offset_m": 21.75676727294922,
+      "expected_final_edge": {
+        "nodes": [
+          13423,
+          13424
+        ],
+        "mapped_lanes": [
+          [
+            77541,
+            0,
+            -1
+          ]
+        ],
+        "type": "RoadOption.LANEFOLLOW",
+        "entry": {
+          "road_section_lane": [
+            77541,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            957.4641723632812,
+            1469.4366455078125,
+            4.5
+          ]
+        },
+        "exit": {
+          "road_section_lane": [
+            98691,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            987.1112670898438,
+            790.5899047851562,
+            4.5
+          ]
+        },
+        "distinct_waypoint_lanes": [
+          [
+            77541,
+            0,
+            -1,
+            168
+          ]
+        ]
+      },
+      "unchanged_coordinates": {
+        "waypoints": 999,
+        "lanes_at_end": [
+          [
+            70252,
+            0,
+            -1
+          ],
+          [
+            99191,
+            0,
+            -1
+          ],
+          [
+            70251,
+            0,
+            -1
+          ],
+          [
+            99187,
+            0,
+            -1
+          ],
+          [
+            69682,
+            0,
+            -1
+          ],
+          [
+            95615,
+            0,
+            -1
+          ],
+          [
+            77541,
+            0,
+            -1
+          ],
+          [
+            98691,
+            0,
+            -1
+          ]
+        ],
+        "actual_end": {
+          "road_section_lane": [
+            98691,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            987.1112670898438,
+            790.5899047851562,
+            4.5
+          ]
+        },
+        "actual_end_to_requested_m": 571.210205078125,
+        "actual_end_to_target_m": 571.210205078125,
+        "closest_path_sample_to_requested_m": 21.77907371520996,
+        "largest_trace_step_m": 24.32743263244629,
+        "trace_steps_above_20m": 2,
+        "samples_outside_district": 0
+      },
+      "alternative_lane_targets": [
+        {
+          "waypoints": 856,
+          "lanes_at_end": [
+            [
+              98702,
+              0,
+              -1
+            ],
+            [
+              70252,
+              0,
+              -1
+            ],
+            [
+              99191,
+              0,
+              -1
+            ],
+            [
+              70251,
+              0,
+              -1
+            ],
+            [
+              99187,
+              0,
+              -1
+            ],
+            [
+              69682,
+              0,
+              -1
+            ],
+            [
+              95615,
+              0,
+              -1
+            ],
+            [
+              77541,
+              0,
+              -1
+            ]
+          ],
+          "actual_end": {
+            "road_section_lane": [
+              77541,
+              0,
+              -1
+            ],
+            "s_m": 104.0,
+            "xyz_m": [
+              961.7692260742188,
+              1365.59130859375,
+              4.5
+            ]
+          },
+          "actual_end_to_requested_m": 22.32045555114746,
+          "actual_end_to_target_m": 4.946382522583008,
+          "closest_path_sample_to_requested_m": 22.32045555114746,
+          "largest_trace_step_m": 24.32743263244629,
+          "trace_steps_above_20m": 2,
+          "samples_outside_district": 0,
+          "waypoint": {
+            "road_section_lane": [
+              77541,
+              0,
+              -1
+            ],
+            "s_m": 108.94672012329096,
+            "xyz_m": [
+              962.0377807617188,
+              1360.6522216796875,
+              4.5
+            ]
+          },
+          "requested_coordinate_offset_m": 21.75676727294922
+        },
+        {
+          "waypoints": 661,
+          "lanes_at_end": [
+            [
+              66036,
+              0,
+              -1
+            ],
+            [
+              102714,
+              0,
+              -1
+            ],
+            [
+              102715,
+              0,
+              -1
+            ],
+            [
+              66035,
+              0,
+              -1
+            ],
+            [
+              95617,
+              0,
+              -1
+            ],
+            [
+              71545,
+              0,
+              -2
+            ],
+            [
+              98694,
+              0,
+              -1
+            ],
+            [
+              69237,
+              0,
+              -1
+            ]
+          ],
+          "actual_end": {
+            "road_section_lane": [
+              69237,
+              0,
+              -1
+            ],
+            "s_m": 564.0,
+            "xyz_m": [
+              959.2069702148438,
+              1353.8734130859375,
+              4.5
+            ]
+          },
+          "actual_end_to_requested_m": 25.74531364440918,
+          "actual_end_to_target_m": 7.9624810218811035,
+          "closest_path_sample_to_requested_m": 25.74531364440918,
+          "largest_trace_step_m": 8.009852409362793,
+          "trace_steps_above_20m": 0,
+          "samples_outside_district": 0,
+          "waypoint": {
+            "road_section_lane": [
+              69237,
+              0,
+              -1
+            ],
+            "s_m": 571.959831237793,
+            "xyz_m": [
+              958.7692260742188,
+              1361.8238525390625,
+              4.5
+            ]
+          },
+          "requested_coordinate_offset_m": 24.93498992919922
+        }
+      ]
+    },
+    {
+      "origin": "world_cup_stadium",
+      "destination": "hongik_university_station",
+      "snapped_destination": {
+        "road_section_lane": [
+          74177,
+          0,
+          -1
+        ],
+        "s_m": 20.321969985961932,
+        "xyz_m": [
+          3055.566162109375,
+          2441.13134765625,
+          0.0
+        ]
+      },
+      "snapped_destination_offset_m": 16.116867065429688,
+      "expected_final_edge": {
+        "nodes": [
+          22634,
+          22635
+        ],
+        "mapped_lanes": [
+          [
+            74177,
+            0,
+            -1
+          ]
+        ],
+        "type": "RoadOption.LANEFOLLOW",
+        "entry": {
+          "road_section_lane": [
+            74177,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            3041.494384765625,
+            2426.4697265625,
+            0.0
+          ]
+        },
+        "exit": {
+          "road_section_lane": [
+            91200,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            3064.927734375,
+            2450.916015625,
+            0.0
+          ]
+        },
+        "distinct_waypoint_lanes": [
+          [
+            74177,
+            0,
+            -1,
+            7
+          ]
+        ]
+      },
+      "unchanged_coordinates": {
+        "waypoints": 965,
+        "lanes_at_end": [
+          [
+            80056,
+            0,
+            -2
+          ],
+          [
+            80056,
+            0,
+            -1
+          ],
+          [
+            99456,
+            0,
+            -1
+          ],
+          [
+            99457,
+            0,
+            -1
+          ],
+          [
+            74176,
+            0,
+            -1
+          ],
+          [
+            88117,
+            0,
+            -1
+          ],
+          [
+            74177,
+            0,
+            -1
+          ],
+          [
+            91200,
+            0,
+            -1
+          ]
+        ],
+        "actual_end": {
+          "road_section_lane": [
+            91200,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            3064.927734375,
+            2450.916015625,
+            0.0
+          ]
+        },
+        "actual_end_to_requested_m": 21.04086685180664,
+        "actual_end_to_target_m": 21.04086685180664,
+        "closest_path_sample_to_requested_m": 16.119836807250977,
+        "largest_trace_step_m": 24.212230682373047,
+        "trace_steps_above_20m": 1,
+        "samples_outside_district": 0
+      }
+    },
+    {
+      "origin": "hongik_university_station",
+      "destination": "gongdeok",
+      "snapped_destination": {
+        "road_section_lane": [
+          78754,
+          0,
+          -2
+        ],
+        "s_m": 14.786808967590352,
+        "xyz_m": [
+          5506.1455078125,
+          3962.90478515625,
+          0.0
+        ]
+      },
+      "snapped_destination_offset_m": 9.921010971069336,
+      "expected_final_edge": {
+        "nodes": [
+          3619,
+          11741
+        ],
+        "mapped_lanes": [
+          [
+            78754,
+            0,
+            -2
+          ]
+        ],
+        "type": "RoadOption.LANEFOLLOW",
+        "entry": {
+          "road_section_lane": [
+            78754,
+            0,
+            -2
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            5493.1748046875,
+            3955.8046875,
+            0.0
+          ]
+        },
+        "exit": {
+          "road_section_lane": [
+            88947,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            5560.54541015625,
+            3993.626708984375,
+            0.0
+          ]
+        },
+        "distinct_waypoint_lanes": [
+          [
+            78754,
+            0,
+            -2,
+            18
+          ]
+        ]
+      },
+      "unchanged_coordinates": {
+        "waypoints": 962,
+        "lanes_at_end": [
+          [
+            73047,
+            0,
+            -1
+          ],
+          [
+            84900,
+            0,
+            -1
+          ],
+          [
+            72932,
+            0,
+            -1
+          ],
+          [
+            108013,
+            0,
+            -1
+          ],
+          [
+            73046,
+            0,
+            -1
+          ],
+          [
+            108015,
+            0,
+            -1
+          ],
+          [
+            78754,
+            0,
+            -1
+          ],
+          [
+            78754,
+            0,
+            -2
+          ]
+        ],
+        "actual_end": {
+          "road_section_lane": [
+            78754,
+            0,
+            -2
+          ],
+          "s_m": 24.000000000000004,
+          "xyz_m": [
+            5514.22705078125,
+            3967.32861328125,
+            0.0
+          ]
+        },
+        "actual_end_to_requested_m": 13.61069393157959,
+        "actual_end_to_target_m": 13.61069393157959,
+        "closest_path_sample_to_requested_m": 13.61069393157959,
+        "largest_trace_step_m": 24.212520599365234,
+        "trace_steps_above_20m": 6,
+        "samples_outside_district": 0
+      }
+    },
+    {
+      "origin": "sangam_dmc",
+      "destination": "gongdeok",
+      "snapped_destination": {
+        "road_section_lane": [
+          78754,
+          0,
+          -2
+        ],
+        "s_m": 14.786808967590352,
+        "xyz_m": [
+          5506.1455078125,
+          3962.90478515625,
+          0.0
+        ]
+      },
+      "snapped_destination_offset_m": 9.921010971069336,
+      "expected_final_edge": {
+        "nodes": [
+          3619,
+          11741
+        ],
+        "mapped_lanes": [
+          [
+            78754,
+            0,
+            -2
+          ]
+        ],
+        "type": "RoadOption.LANEFOLLOW",
+        "entry": {
+          "road_section_lane": [
+            78754,
+            0,
+            -2
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            5493.1748046875,
+            3955.8046875,
+            0.0
+          ]
+        },
+        "exit": {
+          "road_section_lane": [
+            88947,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            5560.54541015625,
+            3993.626708984375,
+            0.0
+          ]
+        },
+        "distinct_waypoint_lanes": [
+          [
+            78754,
+            0,
+            -2,
+            18
+          ]
+        ]
+      },
+      "unchanged_coordinates": {
+        "waypoints": 2109,
+        "lanes_at_end": [
+          [
+            73047,
+            0,
+            -1
+          ],
+          [
+            84900,
+            0,
+            -1
+          ],
+          [
+            72932,
+            0,
+            -1
+          ],
+          [
+            108013,
+            0,
+            -1
+          ],
+          [
+            73046,
+            0,
+            -1
+          ],
+          [
+            108015,
+            0,
+            -1
+          ],
+          [
+            78754,
+            0,
+            -1
+          ],
+          [
+            78754,
+            0,
+            -2
+          ]
+        ],
+        "actual_end": {
+          "road_section_lane": [
+            78754,
+            0,
+            -2
+          ],
+          "s_m": 24.000000000000004,
+          "xyz_m": [
+            5514.22705078125,
+            3967.32861328125,
+            0.0
+          ]
+        },
+        "actual_end_to_requested_m": 13.61069393157959,
+        "actual_end_to_target_m": 13.61069393157959,
+        "closest_path_sample_to_requested_m": 13.61069393157959,
+        "largest_trace_step_m": 24.21661376953125,
+        "trace_steps_above_20m": 4,
+        "samples_outside_district": 0
+      }
+    },
+    {
+      "origin": "gongdeok",
+      "destination": "sangam_dmc",
+      "snapped_destination": {
+        "road_section_lane": [
+          76579,
+          0,
+          -1
+        ],
+        "s_m": 159.35489273071283,
+        "xyz_m": [
+          -14.380084037780762,
+          19.616601943969727,
+          0.0
+        ]
+      },
+      "snapped_destination_offset_m": 24.322786331176758,
+      "expected_final_edge": {
+        "nodes": [
+          14320,
+          14321
+        ],
+        "mapped_lanes": [
+          [
+            76579,
+            0,
+            -1
+          ]
+        ],
+        "type": "RoadOption.LANEFOLLOW",
+        "entry": {
+          "road_section_lane": [
+            76579,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            113.18913269042969,
+            115.15613555908203,
+            0.0
+          ]
+        },
+        "exit": {
+          "road_section_lane": [
+            87236,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            -114.66986846923828,
+            -55.06238555908203,
+            0.0
+          ]
+        },
+        "distinct_waypoint_lanes": [
+          [
+            76579,
+            0,
+            -1,
+            70
+          ]
+        ]
+      },
+      "unchanged_coordinates": {
+        "waypoints": 2316,
+        "lanes_at_end": [
+          [
+            106074,
+            0,
+            -1
+          ],
+          [
+            77490,
+            0,
+            -1
+          ],
+          [
+            81925,
+            0,
+            -1
+          ],
+          [
+            76578,
+            0,
+            -1
+          ],
+          [
+            98896,
+            0,
+            -1
+          ],
+          [
+            98897,
+            0,
+            -1
+          ],
+          [
+            76579,
+            0,
+            -1
+          ],
+          [
+            87236,
+            0,
+            -1
+          ]
+        ],
+        "actual_end": {
+          "road_section_lane": [
+            87236,
+            0,
+            -1
+          ],
+          "s_m": 2.220446049250313e-14,
+          "xyz_m": [
+            -114.66986846923828,
+            -55.06238555908203,
+            0.0
+          ]
+        },
+        "actual_end_to_requested_m": 127.2047348022461,
+        "actual_end_to_target_m": 127.2047348022461,
+        "closest_path_sample_to_requested_m": 24.33134651184082,
+        "largest_trace_step_m": 26.870668411254883,
+        "trace_steps_above_20m": 6,
+        "samples_outside_district": 0
+      },
+      "alternative_lane_targets": [
+        {
+          "waypoints": 2283,
+          "lanes_at_end": [
+            [
+              77489,
+              0,
+              -1
+            ],
+            [
+              106074,
+              0,
+              -1
+            ],
+            [
+              77490,
+              0,
+              -1
+            ],
+            [
+              81925,
+              0,
+              -1
+            ],
+            [
+              76578,
+              0,
+              -1
+            ],
+            [
+              98896,
+              0,
+              -1
+            ],
+            [
+              98897,
+              0,
+              -1
+            ],
+            [
+              76579,
+              0,
+              -1
+            ]
+          ],
+          "actual_end": {
+            "road_section_lane": [
+              76579,
+              0,
+              -1
+            ],
+            "s_m": 152.0,
+            "xyz_m": [
+              -8.448256492614746,
+              23.964921951293945,
+              0.0
+            ]
+          },
+          "actual_end_to_requested_m": 25.410442352294922,
+          "actual_end_to_target_m": 7.354893684387207,
+          "closest_path_sample_to_requested_m": 25.410442352294922,
+          "largest_trace_step_m": 26.870668411254883,
+          "trace_steps_above_20m": 6,
+          "samples_outside_district": 0,
+          "waypoint": {
+            "road_section_lane": [
+              76579,
+              0,
+              -1
+            ],
+            "s_m": 159.35489273071283,
+            "xyz_m": [
+              -14.380084037780762,
+              19.616601943969727,
+              0.0
+            ]
+          },
+          "requested_coordinate_offset_m": 24.322786331176758
+        }
+      ]
+    }
+  ],
+  "scope": "Native planner audit with source and trace lanes. No data mutation."
+}

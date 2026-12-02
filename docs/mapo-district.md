@@ -89,9 +89,28 @@ python scripts/seoul/refine-mapo-road-tiles.py --district out/mapo-corrected \
 방향 벡터가 없는 교차로 대안을 건너뛰는 아래 경로 지시 패치를 적용하자 다섯 경로의
 회전 지시를 계산했고, 모든 경로 표본이 마포구 안에 있었습니다. 세 경로는 목표 30m
 안에서 끝났습니다. 상암 DMC에서 월드컵경기장으로 가는 경로는 571.21m, 공덕에서
-상암 DMC로 가는 경로는 127.20m를 남겼습니다. 양화로의 차량 주행은 CARLA가 생성한
-별도 도로 월드에서 시험했습니다. 마포구 전역의 차량·보행자 주행은 Unreal 맵 패키징
-뒤 확인합니다.
+상암 DMC로 가는 경로는 127.20m를 남겼습니다. 요청 좌표는 각각 차로 중심에서
+21.76m, 24.32m 떨어져 있어 CARLA가 마지막 구간에서 사용하는 종료 반경 8m에
+들어가지 않았습니다. 목적지를 같은 차로의 좌표로 투영해 다시 계산했습니다.
+
+| 경로 | 요청 좌표에 직접 경로 요청 | 차로에 투영 후 요청 |
+| --- | ---: | ---: |
+| 상암 DMC → 월드컵경기장 | 571.21m | 22.32m |
+| 공덕 → 상암 DMC | 127.20m | 25.41m |
+
+수치는 각 경로의 마지막 표본에서 원래 요청 좌표까지의 거리입니다. 두 경로 모두
+마포구 안에 머물렀으며 마지막 표본은 투영한 차로 좌표에서 각각 4.95m와 7.35m
+떨어졌습니다. 연속 표본 간격이 20m를 넘는 곳은 각각 2곳과 6곳이었습니다.
+양화로의 차량 주행은 CARLA가 생성한 별도 도로 월드에서 시험했습니다. 마포구
+전역의 차량·보행자 주행은 Unreal 맵 패키징 뒤 확인합니다.
+[경로 종점 비교 기록](mapo-route-endpoints.json)
+
+```bash
+PYTHONPATH=/path/to/CARLA/PythonAPI/carla python scripts/seoul/audit-mapo-route-endpoints.py \
+  --district out/mapo-final --boundary data/mapo-boundary.geojson \
+  --routes out/mapo-final/Verification/directed-maneuver-routes.json \
+  --output out/mapo-route-endpoints.json
+```
 
 `mapo-gu-corrected-world-kit.zip`에는 교체 타일을 포함한 최종 GLB 94개, 같은 도로망의
 OpenDRIVE, Unreal 가져오기용 FBX와 JSON, 같은 타일로 생성한 `Nav/MapoGu.bin`,
