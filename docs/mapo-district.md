@@ -118,6 +118,32 @@ OpenDRIVE, Unreal 가져오기용 FBX와 JSON, 같은 타일로 생성한 `Nav/M
 검사할 수 있습니다.
 `1bae7116307daec8a50ee098998778b4db484bd58be8696853976e57eb2c5dfb`
 
+### 건물 외형 보강 후보
+
+국토교통부 GIS건물통합정보의 이용 조건과 도형 형식을 확인했습니다. 이번 환경에서
+브이월드 파일 링크는 HTTP 503을 반환했습니다. 별도로 Overture Maps 2026-11-18.0에서
+마포구에 걸친 건물과 건물 부분을 추출했습니다. 면적이 2㎡ 이상인 건물 20,411개 중
+17,676개에서 기존 OSM 도형과 겹치는 면적이 두 도형의 합집합 면적의 80% 이상이었습니다.
+이 기준으로 보강할 수 있는 새 높이·층수는 0개였습니다.
+[국토교통부 GIS건물통합정보](https://www.data.go.kr/data/15083092/fileData.do) · [Overture 릴리스](https://docs.overturemaps.org/blog/2026/11/18/release-notes/)
+
+기존 OSM 건물에서 1m 이상 떨어진 15㎡ 이상의 후보 2,504개를 도로, 차선, 보도,
+횡단보도, 철도, 수면과 비교했습니다. 1,737개가 간격 기준을 통과했고, 그중 연구
+데이터 출처가 명확한 1,735개를 검토용 GLB 58개로 생성했습니다. 내보낸 GLB를
+다시 읽어 기준보다 가까운 후보가 0개임을 확인했습니다. 도형 총면적은 122,537.80㎡입니다.
+높이가 없는 후보는 비교 화면에 6m로 표시했습니다. 기존 지도와 별도로 불러올 수 있는
+`mapo-gu-building-proposals.zip`에 GLB, 근거 자료, 두 패널 비교 이미지를 담았습니다.
+`ac486ad94048c78853c5155f5c2ca84f6a3d492182695b21413c113c76c74c7a`
+
+검토 레이어는 Overture Maps 건물 자료의 ODbL 1.0을 따릅니다. 외형 원본은 Qian Shi
+외 동아시아 건물 데이터의 CC BY 4.0 도형이며 지도 배경은 © OpenStreetMap contributors입니다.
+[건물 자료 이용 조건](https://docs.overturemaps.org/attribution/#buildings) · [외형 원본과 이용 조건](https://doi.org/10.5281/zenodo.8174931)
+
+```bash
+python scripts/seoul/export-mapo-building-proposals.py --district out/mapo-final \
+  --footprints out/mapo-building-review/building-footprints.geojson --output out/mapo-proposals
+```
+
 ## 데이터를 준비하고 생성하기
 
 Linux x86_64의 Python 3.10, CARLA 0.9.15, 독립 실행형 SUMO `netconvert`,
