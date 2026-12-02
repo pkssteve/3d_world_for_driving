@@ -170,6 +170,19 @@ python scripts/seoul/repair-mapo-elevations.py --opendrive out/mapo/MapoGu.xodr 
 새 지도와 메시를 함께 만들려면 `build-mapo.py`의 `--existing-opendrive`에 이 보정
 파일을 지정합니다.
 
+SUMO는 신호 컨트롤러를 만들었고 원본 파일의 교차로 연결에는 컨트롤러 참조가
+0개였습니다. CARLA 0.9.15는 컨트롤러에 교차로 참조가 있어야 해당 신호기를
+정상적으로 등록합니다. SUMO 컨트롤러와 교차로 이름의 일치 관계로 마포구 128개와
+양화로 20개를 연결했습니다. 원본 양화로의 신호 상태를 유지한 주행 시험에서는
+차량이 368m를 주행한 뒤 정지했습니다. 연결을 추가한 파일은 CARLA가 읽었으며
+기존 도로 연결 5,299개와 신호기 156개를 확인했습니다. 연결 수정 뒤 주행과 신호
+상태 전환은 시뮬레이터에서 다시 확인합니다.
+
+```bash
+python scripts/seoul/bind-mapo-signal-controllers.py --opendrive out/mapo-repaired.xodr \
+  --output out/mapo-signals.xodr --report out/mapo-signal-bindings.json
+```
+
 양화로의 계획 경로에 길이 4.7m, 폭 1.92m인 차량 사각형을 놓고 건물 저면과
 수평 투영을 비교했습니다. 합정 방향과 홍대입구 방향의 재표본 965개와 760개에서
 겹친 경우는 0개였습니다. 마포구 전역의 도로와 건물 저면을 넓게 비교한 검사는
