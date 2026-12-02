@@ -1,0 +1,5 @@
+carla==0.9.15
+numpy>=1.26,<2
+openpyxl>=3.1,<4
+pyproj>=3.6,<4
+shapely>=2.1,<3

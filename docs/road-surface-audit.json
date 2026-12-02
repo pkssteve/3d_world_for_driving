@@ -1,0 +1,15 @@
+{
+  "before": {
+    "road_samples": 22539,
+    "road_misses": 1402,
+    "downward_road_faces": 21134,
+    "building_overlaps": 31
+  },
+  "after": {
+    "road_samples": 22539,
+    "road_misses": 0,
+    "downward_road_faces": 0,
+    "building_overlaps": 38,
+    "building_clearance_conflicts": 38
+  }
+}
