@@ -90,6 +90,23 @@ CARLA 소스 루트에 `scripts/seoul/carla-0.9.15-sangam-asset-tags.patch`를 �
 패키징한 뒤 차량·보행자가 움직이는 검증은 별도 단계입니다.
 [CARLA 사용자 지도 가이드](https://carla.readthedocs.io/en/0.9.15/tuto_M_custom_map_overview/)
 
+## 서울시 실측 차선과 비교
+
+서울시 차선 지도 `A058_L_차선.zip`의 2021-08-09 공개 파일을 별도 기준으로
+사용했습니다. 마포구의 실측 차선 15,796개에서 약 5m 간격으로 표본 164,751개를
+뽑았습니다. 시뮬레이션 차선에서 1m 이내가 29.26%, 2m 이내가 52.76%였습니다.
+실측 표본의 50.17%는 시뮬레이션 도로 표면과 수평 좌표가 겹쳤습니다.
+차선과 도로 표면을 함께 맞추려면 먼저 두 원본의 좌표와 도로 폭을 확인한 뒤,
+수평으로 겹치는 실측 선을 고도와 차선 코드에 맞춰 적용해야 합니다.
+[서울시 차선 관련 정보](https://data.seoul.go.kr/dataList/OA-15537/S/1/datasetView.do) ·
+[실측 차선 검사 결과](mapo-marking-audit.json)
+
+```bash
+pip install 'pyshp>=2.3,<3'
+python scripts/seoul/audit-mapo-municipal-markings.py --district out/mapo --boundary data/mapo-boundary.geojson \
+  --reference inputs/seoul-lanes.zip --report out/mapo/municipal-marking-audit.json
+```
+
 OSM 경계와 도로·건물 데이터는 © OpenStreetMap contributors, ODbL 1.0입니다.
 서울시 시설 두 데이터셋의 공개 페이지에는 이용허락범위 제한 없음으로 표시됩니다.
 원본 시설 파일은 위의 데이터 출처에서 준비할 수 있습니다.

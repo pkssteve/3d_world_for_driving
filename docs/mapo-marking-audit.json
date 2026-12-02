@@ -1,0 +1,21 @@
+{
+  "reference_url": "https://data.seoul.go.kr/dataList/OA-15537/S/1/datasetView.do",
+  "reference_crs": "PROJCS[\"Korea_2000_Korea_Central_Belt_2010\",GEOGCS[\"GCS_Korea_2000\",DATUM[\"D_Korea_2000\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"False_Easting\",200000.0],PARAMETER[\"False_Northing\",600000.0],PARAMETER[\"Central_Meridian\",127.0],PARAMETER[\"Scale_Factor\",1.0],PARAMETER[\"Latitude_Of_Origin\",38.0],UNIT[\"Meter\",1.0]]",
+  "reference_features_in_district": 15796,
+  "reference_length_m": 784871.7888012999,
+  "sampling_spacing_m": 5.0,
+  "samples": 164751,
+  "samples_within_distance_m": {
+    "0.5": 24941,
+    "1.0": 48214,
+    "2.0": 86917,
+    "5.0": 135742,
+    "25.0": 159824
+  },
+  "samples_beyond_limit": 4927,
+  "samples_on_road_mesh_xy": 82658,
+  "search_limit_m": 25.0,
+  "distance_p50_within_limit_m": 1.7462030020146746,
+  "distance_p90_within_limit_m": 6.102743310951526,
+  "reference_sha256": "6a930a8b70b76f6fd0e2ee5576f2ca666620396ac3653e9a7ca28bdec8a00120"
+}
