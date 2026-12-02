@@ -27,6 +27,16 @@ Z가 남쪽입니다. 두 파일의 지리 원점은 경도 126.88925°, 위도 
 도로의 원본은 OpenStreetMap이며 신호등 부착대 위치는 서울시 공개 데이터를 사용했습니다.
 [마포구 전체 조감도](media/mapo-gu-overview.png)
 
+같은 최종 타일에서 카메라 위치와 방향을 바꿔 가까이 렌더링한 1,280×800 이미지입니다.
+건물의 외곽과 높이, 도로 표면, 신호등 부착대를 단순화해서 볼 수 있습니다.
+
+- 북동쪽 상공에서 본 경기장 외곽과 중앙 운동장입니다. [서울월드컵경기장 확대](media/mapo-world-cup-stadium-oblique.png) · [OSM 경기장](https://www.openstreetmap.org/way/168102974)
+- 도로 위 약 8m에서 성암로를 따라 바라본 모습입니다. [성암로 낮은 시점](media/mapo-sangam-seongamro-street.png) · [OSM 성암로](https://www.openstreetmap.org/way/515850853)
+- 북동쪽 상공에서 건물 높이와 도로 사이의 배치를 바라본 모습입니다. [상암 DMC 건물군 확대](media/mapo-sangam-dmc-oblique.png) · [OSM MBC 건물](https://www.openstreetmap.org/way/691116428)
+
+© OpenStreetMap contributors. 신호등 부착대와 보행등 위치는 서울시 공개 자료에 기반합니다.
+[OpenStreetMap 저작권](https://www.openstreetmap.org/copyright) · [서울시 신호등 부착대](https://data.seoul.go.kr/dataList/OA-15546/A/1/datasetView.do) · [서울시 횡단보도 및 보행등](https://data.seoul.go.kr/dataList/OA-22364/F/1/datasetView.do)
+
 2026-12-01T20:58:13Z Geofabrik 스냅샷으로 23.9164㎢를 덮는 94개 타일을
 생성했습니다. 건물 외형 18,001개와 OSM 보행로 2,374개, 횡단보도 234개가
 포함됩니다. 건물 높이는 OSM 높이 태그 2,083개, 층수 3,480개, 기본 높이
