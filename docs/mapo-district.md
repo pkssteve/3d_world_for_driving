@@ -33,15 +33,21 @@ Z가 남쪽입니다. 두 파일의 지리 원점은 경도 126.88925°, 위도 
 1,242,127개를 포함했습니다. 재가져온 FBX와 GLB의 경계 좌표 차이는 0.663mm 이내였습니다.
 
 CARLA가 맵을 읽어 도로망 연결 48,606개를 확인했습니다. 양 끝이 마포구 안에 있는
-연결 41,599개 중 2,485개가 600m 타일 경계를 넘었습니다. 5m 간격의 차로 중심
-표본 190,543개 중 186,797개(98.03%)가 GLB 도로 표면에 놓였습니다. 표면이
-누락된 표본은 3,746개였고, 표면에 놓인 표본 가운데 높이 차가 25cm를 넘는 것은
-42개였습니다. 정합된 표본의 높이 차 95백분위수는 약 0.38mm였습니다.
+연결 41,599개 중 2,485개가 600m 타일 경계를 넘었습니다.
+
+내부 차로 시작점과 교차로 도로 표면을 보정한 뒤 같은 5m 간격 차로 중심 표본
+190,543개 중 190,535개(99.9958%)가 GLB 도로 표면에 놓였습니다. 표면 밖 표본은
+3,746개에서 8개로 줄었고, 표면까지 높이 차가 25cm를 넘은 표본은 42개에서 0개로
+줄었습니다. 높이 차의 95백분위수는 약 0.38mm에서 0.337mm로 줄었습니다. 보정한
+94개 타일을 모두 검증했습니다. Blender에서 다시 연 FBX에는 메시 691개와 삼각형
+2,163,675개가 있었고 GLB와 삼각형 수가 일치했습니다. 경계 좌표 차이는 최대
+0.663mm였습니다.
 
 상암 DMC부터 공덕까지 포함하는 다섯 경로의 방향 연결을 CARLA 지도 그래프에서
 확인했습니다. 이 경로들에서 CARLA 0.9.15의 기본 회전 지시 계산은 방향 벡터가
 없는 교차로 연결을 만나 실패했습니다. 연결 경로의 기점과 종점은 도로 세그먼트
-단위입니다. 지도에서 차량이 실제로 주행하는 검증은 Unreal 맵 패키징 후에 진행합니다.
+단위입니다. 양화로는 CARLA가 생성한 독립 도로 월드에서 별도로 주행 시험을 했습니다.
+마포구 전역의 차량·보행자 주행은 Unreal 맵 패키징 뒤 확인합니다.
 
 ## 데이터를 준비하고 생성하기
 
@@ -180,17 +186,41 @@ SUMO는 신호 컨트롤러를 만들었고 원본 파일의 교차로 연결에
 양화로 20개를 연결했습니다. 원본 양화로의 신호 상태를 유지한 주행 시험에서는
 차량이 368m를 주행한 뒤 정지했습니다. 연결을 추가한 파일은 CARLA가 읽었으며
 기존 도로 연결 5,299개와 신호기 156개를 확인했습니다. 연결 수정 뒤 주행과 신호
-상태 전환은 시뮬레이터에서 다시 확인합니다.
+상태는 독립 도로 월드에서 다음과 같이 검사했습니다.
+
+| 신호 설정 | 주행 거리 | 종점 오차 | 차로 중심에 대한 최대 편차 | `static.unknown` 접촉 이벤트 |
+| --- | ---: | ---: | ---: | ---: |
+| 기본 신호 상태 | 1,236.94m | 0.405m | 1.885m | 5 |
+| 신호기 156개를 모두 초록색으로 고정 | 1,236.70m | 0.637m | 1.765m | 3 |
+
+두 시험 모두 경계 밖 표본은 없었으며 199개 중 198개 표본이 주행 차로 안에
+있었습니다. 두 시험 모두 종점에 도달했고 무접촉 통과 기준은 충족하지 못했습니다.
+두 시험에서 유일하게 차로 밖으로 나간 표본은 시작 후 약 138초 지점에 있었습니다.
+종점까지 사용하는 도로에서 약 867m 지난 월드컵북로에서 월드컵북로2길로 우회전하는
+평탄한 연결로이며, 연결로 길이는 11.51m입니다. 두 시험의 기존 충돌 기록에는
+시뮬레이터 프레임과 액터 유형만 저장됐으므로 정확한 접촉 위치나 부재는 확인하지
+못했습니다. CARLA BasicAgent의 1초 간격 기록에는 차량에 적용된 신호가 없었습니다.
+적색 신호 정지와 녹색 출발은 별도 지정 교차로에서 확인해야 합니다.
 
 ```bash
 python scripts/seoul/bind-mapo-signal-controllers.py --opendrive out/mapo-repaired.xodr \
   --output out/mapo-signals.xodr --report out/mapo-signal-bindings.json
+python scripts/seoul/build-mapo.py --osm out/mapo.osm.gz --boundary data/mapo-boundary.geojson \
+  --source-metadata out/mapo.osm.gz.json --facilities out/mapo-facilities.json \
+  --existing-opendrive out/mapo-signals.xodr --road-step-m 3 --graded-road-step-m 1 \
+  --output out/mapo-corrected
+python scripts/seoul/validate-mapo.py --district out/mapo-corrected --boundary data/mapo-boundary.geojson \
+  --report out/mapo-corrected/validation.json
+python scripts/seoul/audit-mapo-roads.py --district out/mapo-corrected --boundary data/mapo-boundary.geojson \
+  --report out/mapo-corrected/road-surface-audit.json
 ```
 
 양화로의 연결 수정본은 실행 중인 별도 CARLA 서버에서 주행 시험을 할 수 있습니다.
-아래 명령은 지정한 포트에 독립 OpenDRIVE 도로 월드를 생성하고 차량 위치, 충돌,
-브레이크 입력 및 신호 상태를 기록합니다. `--try-all-green`을 넣으면 기본 주행 실패
-뒤 모든 신호를 초록색으로 고정한 비교 시험을 수행합니다.
+아래 명령은 지정한 포트에 독립 OpenDRIVE 도로 월드를 생성합니다. CARLA BasicAgent로
+주행하면서 차량 위치, 속도, 조향, 브레이크 입력 및 신호 상태를 기록합니다. 충돌
+기록에는 프레임, 차체에 붙인 센서의 위치, 법선 방향의 충격량 벡터가 포함됩니다.
+`--try-all-green`을 넣으면 기본 주행 실패 뒤 모든 신호를 초록색으로 고정해 비교합니다.
+`--target-speed-kmh`로 우회전 진입 속도가 접촉에 영향을 주는지 비교할 수 있습니다.
 
 ```bash
 python scripts/seoul/repair-mapo-elevations.py --opendrive out/yanghwa/MapoGu.xodr \

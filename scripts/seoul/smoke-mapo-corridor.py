@@ -1,10 +1,12 @@
-"""Drive a standalone CARLA corridor and record signal states where the vehicle stops."""
+"""Drive a standalone CARLA corridor and record signal, pose, and collision telemetry."""
 
 import argparse
 from hashlib import sha256
 import json
+from math import isfinite
 from pathlib import Path
 import runpy
+from time import sleep
 
 import carla
 from agents.navigation.basic_agent import BasicAgent
@@ -22,7 +24,17 @@ def get_light(light):
             "elapsed_s": light.get_elapsed_time()}
 
 
-def drive(world, network, route, region, all_green):
+def xyz(vector):
+    return [vector.x, vector.y, vector.z]
+
+
+def collision_sample(event):
+    return {"frame": event.frame, "timestamp_s": event.timestamp,
+            "actor": event.other_actor.type_id, "actor_id": event.other_actor.id,
+            "sensor_xyz_m": xyz(event.transform.location), "normal_impulse_n_s": xyz(event.normal_impulse)}
+
+
+def drive(world, network, route, region, all_green, target_speed_kmh):
     library = world.get_blueprint_library()
     pose = route[0][0].transform
     pose.location.z += .35
@@ -31,21 +43,24 @@ def drive(world, network, route, region, all_green):
     events = []
     samples = []
     stationary = 0
-    maximum_ticks = 5600
+    maximum_ticks = max(5600, round(5600 * 23 / target_speed_kmh))
     locations = [waypoint.transform.location for waypoint, _ in route]
     polyline = LineString([(position.x, position.y) for position in locations])
     try:
         collision = world.spawn_actor(library.find("sensor.other.collision"), carla.Transform(), attach_to=ego)
         for _ in range(8):
             world.tick()
-        collision.listen(lambda event: events.append({"frame": event.frame, "actor": event.other_actor.type_id}))
-        agent = BasicAgent(ego, target_speed=23., opt_dict={"sampling_resolution": 2.5}, map_inst=network)
+        collision.listen(lambda event: events.append(collision_sample(event)))
+        agent = BasicAgent(ego, target_speed=target_speed_kmh, opt_dict={"sampling_resolution": 2.5}, map_inst=network)
         agent.set_global_plan(route)
+        tick_by_frame = {}
         for tick in range(maximum_ticks):
             control = agent.run_step()
             ego.apply_control(control)
-            world.tick()
-            if tick % 20 == 0 or agent.done():
+            frame = world.tick()
+            tick_by_frame[frame] = tick
+            reached = agent.done()
+            if tick % 20 == 0 or reached:
                 p = ego.get_location()
                 point = Point(p.x, p.y)
                 if samples and point.distance(Point(samples[-1]["xyz_m"][:2])) < .02:
@@ -53,22 +68,35 @@ def drive(world, network, route, region, all_green):
                 else:
                     stationary = 0
                 lane = network.get_waypoint(p, project_to_road=False, lane_type=carla.LaneType.Driving)
-                samples.append({"tick": tick, "xyz_m": [p.x, p.y, p.z], "inside_window": region.covers(Point(p.x, -p.y)),
+                samples.append({"tick": tick, "frame": frame, "xyz_m": xyz(p),
+                                "velocity_mps": xyz(ego.get_velocity()), "inside_window": region.covers(Point(p.x, -p.y)),
                                 "driving_lane": lane is not None, "route_error_m": polyline.distance(point),
-                                "throttle": control.throttle, "brake": control.brake,
+                                "route_progress_m": polyline.project(point),
+                                "steering": control.steer, "throttle": control.throttle, "brake": control.brake,
                                 "vehicle_signal": get_light(ego.get_traffic_light()),
                                 "agent_signal": get_light(agent._last_traffic_light)})
             if tick % 400 == 0:
                 print(f"{'All green' if all_green else 'Default signals'}, tick {tick}, "
                       f"stationary {stationary}s", flush=True)
-            if agent.done() or stationary >= 90 or len(events) > 8:
+            if reached or stationary >= 90 or len(events) > 8:
                 break
+        # Event-only collision sensors stream separately from the tick RPC.
+        sleep(.15)
+        collision.stop()
+        for event in events:
+            event["tick"] = tick_by_frame.get(event["frame"])
+            position = carla.Location(*event["sensor_xyz_m"])
+            lane = network.get_waypoint(position, lane_type=carla.LaneType.Driving)
+            event["nearest_driving_lane"] = {"road": lane.road_id, "lane": lane.lane_id, "s_m": lane.s} if lane else None
+        events.sort(key=lambda event: event["frame"])
         traveled = sum(Point(a["xyz_m"][:2]).distance(Point(b["xyz_m"][:2]))
                        for a,b in zip(samples[:-1], samples[1:], strict=True))
         endpoint_error = ego.get_location().distance(route[-1][0].transform.location)
         outside = sum(not row["inside_window"] for row in samples)
-        return {"passed": agent.done() and endpoint_error < 12 and not events and outside == 0,
-                "all_green": all_green, "ticks": tick+1, "physics_time_s": .05*(tick+1),
+        reached_endpoint = reached and endpoint_error < 12
+        return {"passed": reached_endpoint and not events and outside == 0, "reached_endpoint": reached_endpoint,
+                "all_green": all_green, "target_speed_kmh": target_speed_kmh,
+                "ticks": tick+1, "physics_time_s": .05*(tick+1),
                 "distance_driven_m": traveled, "endpoint_error_m": endpoint_error,
                 "stationary_seconds_at_finish": stationary, "outside_samples": outside,
                 "samples_on_driving_lane": sum(row["driving_lane"] for row in samples),
@@ -76,7 +104,8 @@ def drive(world, network, route, region, all_green):
                 "maximum_route_error_m": max(row["route_error_m"] for row in samples), "samples": samples}
     finally:
         if collision is not None:
-            collision.stop()
+            if collision.is_listening:
+                collision.stop()
             collision.destroy()
         ego.destroy()
 
@@ -92,7 +121,10 @@ def main():
     parser.add_argument("--opendrive", type=Path, help="Use a different OpenDRIVE with the same corridor geometry.")
     parser.add_argument("--try-all-green", action="store_true",
                         help="After a failed traversal, repeat the diagnostic with every simulated light green.")
+    parser.add_argument("--target-speed-kmh", type=float, default=23.0)
     args = parser.parse_args()
+    if not isfinite(args.target_speed_kmh) or args.target_speed_kmh < 5:
+        parser.error("--target-speed-kmh must be a finite speed of at least 5 km/h.")
     manifest = json.loads((args.scene / "manifest.json").read_text())
     config = json.loads(args.window.read_text())["properties"]
     functions = runpy.run_path(str(Path(__file__).with_name("audit-mapo-corridor.py")))
@@ -122,7 +154,7 @@ def main():
     world.apply_settings(settings)
     route, _, _ = functions["route_for"](network, config["anchor_lon_lat"], manifest["projection"], 2.5)
     lights = world.get_actors().filter("traffic.traffic_light*")
-    default = drive(world, network, route, region, all_green=False)
+    default = drive(world, network, route, region, all_green=False, target_speed_kmh=args.target_speed_kmh)
     report = {"map": network.name, "corridor": config["name"], "traffic_lights": len(lights),
               "opendrive_sha256": source_digest, "default": default, "scope": "Standalone OpenDRIVE road physics"}
     write_json(args.report, report)
@@ -140,7 +172,7 @@ def main():
     if report["forced_green_lights"] != len(lights):
         write_json(args.report, report)
         raise RuntimeError("The controlled comparison needs every simulated light to be green.")
-    report["all_green"] = drive(world, network, route, region, all_green=True)
+    report["all_green"] = drive(world, network, route, region, all_green=True, target_speed_kmh=args.target_speed_kmh)
     write_json(args.report, report)
     print("All green", {key:value for key,value in report["all_green"].items() if key != "samples"}, flush=True)
     if not report["all_green"]["passed"]:
