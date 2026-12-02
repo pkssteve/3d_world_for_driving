@@ -267,6 +267,25 @@ python scripts/seoul/smoke-mapo-signals.py --port 2710 --cache out/yanghwa-signa
   --inventory out/yanghwa-signal-inventory.json --report out/yanghwa-signal-runtime.json
 ```
 
+같은 시험 지도에서 CARLA BasicAgent가 운전하는 기준 차량으로 신호와 정지선의
+관계를 검사했습니다. 차량 앞쪽을 해당 차로의 중심선에 투영해 정지선 통과를
+기록했습니다.
+
+| 신호 | 차량 관측 |
+| --- | --- |
+| 적색 | 기준 운전자가 `13238587322_5` 신호기를 감지했습니다. 차량은 정지선 4.304m 앞에서 정지한 채 1초 이상 머물렀습니다. |
+| 녹색 | 정지 상태에서 녹색으로 바꾼 뒤 1.80초에 정지선을 넘었습니다. 차량의 신호 관측도 `13238587322_5`의 녹색이었습니다. |
+| 황색 | 같은 시작점에서 별도로 진입해 6.70초에 정지선을 넘었습니다. 시뮬레이터는 동일한 신호기의 황색을 보고했습니다. |
+
+두 시험의 충돌 이벤트는 0건이었습니다. 이 결과의 운전자는 CARLA 기본 참조
+운전자입니다. 강화학습 정책의 신호 대응은 별도 평가에서 측정합니다.
+`mapo-yanghwa-signal-approach.zip`에 정지선 위치와 전체 주행 기록을 넣었습니다.
+
+```bash
+PYTHONPATH=/path/to/CARLA/PythonAPI/carla python scripts/seoul/smoke-mapo-signal-approach.py \
+  --port 2710 --cache out/yanghwa-reference-cache --report out/yanghwa-signal-approach.json
+```
+
 차체 센서의 좌표와 법선 방향 충격량을 기록해 같은 경로를 다시 비교했습니다.
 
 | 시험 속도 | 주행 거리 | 종점 오차 | 최대 경로 편차 | 접촉 이벤트 |
