@@ -194,6 +194,11 @@ python scripts/seoul/bind-mapo-signal-controllers.py --opendrive out/mapo-repair
 포함한 지도 검증에서 확인할 수 있습니다.
 
 ```bash
+python scripts/seoul/audit-mapo-clearance.py --district out/yanghwa \
+  --routes out/yanghwa/corridor-audit.json --report out/yanghwa/clearance-audit.json
+```
+
+```bash
 python scripts/seoul/extract-mapo.py --input out/mapo.osm.gz --boundary data/mapo-boundary.geojson \
   --window data/mapo-yanghwa-window.geojson --output out/yanghwa.osm.gz
 python scripts/seoul/build-mapo.py --osm out/yanghwa.osm.gz --boundary data/mapo-boundary.geojson \
