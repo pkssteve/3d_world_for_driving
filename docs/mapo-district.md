@@ -187,6 +187,18 @@ python scripts/seoul/bind-mapo-signal-controllers.py --opendrive out/mapo-repair
   --output out/mapo-signals.xodr --report out/mapo-signal-bindings.json
 ```
 
+양화로의 연결 수정본은 실행 중인 별도 CARLA 서버에서 주행 시험을 할 수 있습니다.
+아래 명령은 지정한 포트에 독립 OpenDRIVE 도로 월드를 생성하고 차량 위치, 충돌,
+브레이크 입력 및 신호 상태를 기록합니다. `--try-all-green`을 넣으면 기본 주행 실패
+뒤 모든 신호를 초록색으로 고정한 비교 시험을 수행합니다.
+
+```bash
+PYTHONPATH=/path/to/CARLA/PythonAPI/carla python scripts/seoul/smoke-mapo-corridor.py \
+  --scene out/yanghwa --boundary data/mapo-boundary.geojson --window data/mapo-yanghwa-window.geojson \
+  --opendrive out/yanghwa-signals.xodr --port 2706 --cache out/carla-cache \
+  --report out/yanghwa-physics.json --try-all-green
+```
+
 양화로의 계획 경로에 길이 4.7m, 폭 1.92m인 차량 사각형을 놓고 건물 저면과
 수평 투영을 비교했습니다. 합정 방향과 홍대입구 방향의 재표본 965개와 760개에서
 겹친 경우는 0개였습니다. 마포구 전역의 도로와 건물 저면을 넓게 비교한 검사는
