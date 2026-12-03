@@ -5,7 +5,9 @@ from collections import Counter, defaultdict
 import csv
 from dataclasses import dataclass
 from hashlib import sha256
-from math import dist
+from heapq import heappop, heappush
+from itertools import count
+from math import dist, isfinite
 from pathlib import Path
 
 from pyproj import Transformer
@@ -118,7 +120,98 @@ def city_counts(paths):
     return city, lane_counts, connection_counts
 
 
-def audit(opendrive, boundary, city_paths, max_distance, min_margin):
+def linked_candidate_routes(roads, driving, candidates, max_distance):
+    """Find the shortest source-lane itinerary between each pair of candidate controls."""
+    outgoing = defaultdict(list)
+    for junction, paths in driving.items():
+        for path in paths:
+            connector_length, departure_length = (roads[path[index]].length for index in (2, 4))
+            outgoing[path[:2]].append((junction, connector_length + departure_length, path))
+
+    def describe(origin, chain, length):
+        junctions = [junction for junction, _ in chain]
+        first = chain[0][1]
+        steps = [first[:2]]
+        for _, path in chain:
+            steps.extend((path[2:4], path[4:]))
+        return {"origin_junction_id": origin, "destination_junction_id": junctions[-1],
+                "connected_junction_ids": junctions, "candidate_cits_ids": [candidates[junction]
+                    for junction in junctions if junction in candidates],
+                "distance_m_after_origin_approach_through_full_terminal_road": length,
+                "road_lane_path": [[int(road), lane] for road, lane in steps]}
+
+    routes = []
+    for origin in sorted(candidates):
+        queue, shortest, targets = [], {}, {}
+        order = count()
+
+        def enqueue(distance, target, chain):
+            if distance <= max_distance and distance < shortest.get(target, float("inf")):
+                shortest[target] = distance
+                heappush(queue, (distance, next(order), target, chain))
+
+        for path in driving[origin]:
+            distance = roads[path[2]].length + roads[path[4]].length
+            enqueue(distance, path[4:], ((origin, path),))
+        while queue:
+            distance, _, node, chain = heappop(queue)
+            if distance != shortest[node]:
+                continue
+            for junction, weight, path in outgoing.get(node, ()):
+                step = distance + weight
+                if step > max_distance:
+                    continue
+                extension = chain + ((junction, path),)
+                if (junction != origin and junction in candidates
+                        and (junction not in targets or step < targets[junction][0])):
+                    targets[junction] = (step, extension)
+                enqueue(step, path[4:], extension)
+        routes.extend(describe(origin, chain, distance) for distance, chain in targets.values())
+    return sorted(routes, key=lambda route: (route["origin_junction_id"], route["destination_junction_id"]))
+
+
+def junction_center(roads, connections):
+    connectors = {connector for _, connector, entry, _ in connections if entry == "start"}
+    if not connectors:
+        return None
+    starts = [roads[connector].xy_at_start for connector in sorted(connectors)]
+    return tuple(sum(axis) / len(axis) for axis in zip(*starts))
+
+
+def public_coverage(roads, junctions, driving, in_mapo, public_xy, city, control_links, zone):
+    centers = {}
+    for junction, paths in driving.items():
+        if len({item[0] for item in paths}) < 2:
+            continue
+        center = junction_center(roads, junctions[junction][1])
+        if center and zone.covers(Point(*center)):
+            centers[junction] = center
+    controlled = [junction_center(roads, rows[1]) for rows in junctions.values() if rows[0]]
+    controlled = [center for center in controlled if center is not None]
+    results = []
+    for identity in sorted(in_mapo):
+        xy = public_xy[identity]
+        closest = sorted((dist(xy, center), key) for key, center in centers.items())[:2]
+        first, second = closest
+        gap, junction = first
+        count = sum(control_links[identity].values())
+        modeled_distance = min((dist(xy, center) for center in controlled), default=float("inf"))
+        geometry_match = (gap <= 6. and second[0] - gap >= 20. and modeled_distance > 30. and count >= 4
+                          and not junctions[junction][0])
+        results.append({"intersection_id": identity, "name": city[identity]["name"],
+            "catalog_signal_connections": count, "nearest_eligible_junction_id": junction,
+            "nearest_eligible_junction_center_distance_m": gap, "second_nearest_distance_m": second[0],
+            "nearest_controller_distance_m": modeled_distance if controlled else None,
+            "nearest_junction_has_source_controller": bool(junctions[junction][0]),
+            "unbound_geometry_candidate": geometry_match})
+    overlaps = Counter(row["nearest_eligible_junction_id"] for row in results if row["unbound_geometry_candidate"])
+    for row in results:
+        row["unique_unbound_geometry_candidate"] = (row["unbound_geometry_candidate"]
+                                                      and overlaps[row["nearest_eligible_junction_id"]] == 1)
+    return results
+
+
+def audit(opendrive, boundary, city_paths, max_distance, min_margin, route_limit_m, audit_public_coverage):
     roads, junctions, controllers, signal_roads = read_network(opendrive)
     city, lane_counts, connection_counts = city_counts(city_paths)
     projection = Transformer.from_crs(4326, PROJECTION, always_xy=True)
@@ -132,17 +225,15 @@ def audit(opendrive, boundary, city_paths, max_distance, min_margin):
             for from_lane, internal_lane in links:
                 outcome, row = lane_link(roads, identity, incoming, connector, entry, from_lane, internal_lane)
                 outcomes[outcome] += 1
-                if row is not None and linked_controllers:
+                if row is not None:
                     driving[identity].append(row)
         if not linked_controllers:
             continue
         signals = {key for controller in linked_controllers for key in controllers[controller]}
         controls.update(linked_controllers)
-        through_roads = {connector for _, connector, entry, _ in connections if entry == "start"}
-        if not through_roads:
+        center = junction_center(roads, connections)
+        if center is None:
             raise ValueError(f"Controlled junction {identity} has no start-contact connector geometry.")
-        starts = [roads[connector].xy_at_start for connector in sorted(through_roads)]
-        center = [sum(axis) / len(axis) for axis in zip(*starts)]
         distances = sorted((dist(center, coordinates), itst_id) for itst_id, coordinates in public_xy.items())[:2]
         nearest = [{"intersection_id": key, "distance_m": round(distance, 3), **city[key],
                     "catalog_lane_rows": lane_counts[key],
@@ -177,7 +268,7 @@ def audit(opendrive, boundary, city_paths, max_distance, min_margin):
                         "road_lane_path": [[int(road), lane] for road, lane in (
                             row[:2], row[2:4], key, following_maneuver[2:4], following_maneuver[4:])]})
     pairs = {tuple(row["junction_ids"]) for row in serial_lanes}
-    return {"scope": "Offline OpenDRIVE link and C-ITS center proximity audit. Municipal program identity requires additional evidence.",
+    result = {"scope": "Offline OpenDRIVE link and C-ITS center proximity audit. Municipal program identity requires additional evidence.",
             "source_sha256": {str(path.name): digest(path) for path in [opendrive, boundary, *city_paths]},
             "district_roads": len(roads), "district_junctions": len(junctions), "source_controllers": len(controllers),
             "linked_controllers": len(controls), "controlled_junction_count": len(controlled),
@@ -187,6 +278,16 @@ def audit(opendrive, boundary, city_paths, max_distance, min_margin):
             "directed_serial_junction_pairs": len(pairs), "directed_serial_lane_combinations": len(serial_lanes),
             "junctions": sorted(controlled, key=lambda row: int(row["junction_id"])),
             "serial_lanes": serial_lanes}
+    if route_limit_m is not None:
+        routes = linked_candidate_routes(roads, driving, candidates, route_limit_m)
+        result.update(route_limit_m=route_limit_m, connected_directed_candidate_pairs=len(routes),
+                      connected_routes_through_at_least_three_candidate_controls=sum(
+                          len(set(row["candidate_cits_ids"])) >= 3 for row in routes), lane_connected_routes=routes)
+    if audit_public_coverage:
+        uncovered = public_coverage(roads, junctions, driving, in_mapo, public_xy, city, connection_counts, area)
+        result.update(public_coverage=uncovered, unique_unbound_geometry_candidates=sum(
+                      row["unique_unbound_geometry_candidate"] for row in uncovered))
+    return result
 
 
 def main():
@@ -198,10 +299,14 @@ def main():
     parser.add_argument("--signal-connections", type=Path, required=True)
     parser.add_argument("--max-distance-m", type=float, default=12.)
     parser.add_argument("--min-margin-m", type=float, default=20.)
+    parser.add_argument("--route-limit-m", type=float, help="Audit lane routes between candidate controls up to this length.")
+    parser.add_argument("--audit-public-coverage", action="store_true", help="Check the source's unbound public intersections.")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
+    if args.route_limit_m is not None and (not isfinite(args.route_limit_m) or args.route_limit_m <= 0.):
+        parser.error("Choose a positive route length limit.")
     result = audit(args.opendrive, args.boundary, [args.crossroads, args.lanes, args.signal_connections],
-                   args.max_distance_m, args.min_margin_m)
+                   args.max_distance_m, args.min_margin_m, args.route_limit_m, args.audit_public_coverage)
     write_json(args.report, result)
     print(f"{result['one_to_one_spatial_candidates']} one-to-one candidates, "
           f"{result['directed_serial_junction_pairs']} directed serial junction pairs.")

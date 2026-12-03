@@ -19,12 +19,14 @@ def fixture(source, controller_id):
     return payload, report
 
 
-def linked_fixture(source, controller_ids):
+def linked_fixture(source, controller_ids, extra_junction_ids=()):
     requested = set(controller_ids)
-    if not requested or len(requested) != len(controller_ids):
-        raise ValueError("Choose one or more distinct controller IDs.")
+    extra_junctions = set(extra_junction_ids)
+    if (not requested and not extra_junctions) or len(requested) != len(controller_ids):
+        raise ValueError("Choose distinct controllers or explicit intermediate junctions.")
     controllers = {}
     junctions = {}
+    additional = {}
     header = None
     for element in opendrive_elements(source):
         if element.tag == "controller" and element.get("id") in requested:
@@ -33,6 +35,11 @@ def linked_fixture(source, controller_ids):
                 raise ValueError("The source contains more than one matching controller.")
             controllers[controller_id] = element
         elif element.tag == "junction":
+            junction_id = element.get("id")
+            if junction_id in extra_junctions:
+                if junction_id in additional:
+                    raise ValueError("The source contains a duplicate additional junction ID.")
+                additional[junction_id] = element
             for row in element.findall("controller"):
                 controller_id = row.get("id")
                 if controller_id in requested:
@@ -43,15 +50,19 @@ def linked_fixture(source, controller_ids):
             header = element
     if set(controllers) != requested or set(junctions) != requested or header is None:
         raise ValueError("The fixture needs each specified controller, its linked junction, and a header.")
+    if set(additional) != extra_junctions:
+        raise ValueError("The source is missing one or more explicitly retained junctions.")
+    if any(row.get("id") not in requested for junction in additional.values() for row in junction.findall("controller")):
+        raise ValueError("Include the controller of any additional junction that has a signal group.")
 
-    junctions_by_id = {element.get("id"): element for element in junctions.values()}
+    junctions_by_id = {**{element.get("id"): element for element in junctions.values()}, **additional}
     signal_ids = {identity: {row.get("signalId") for row in controller.findall("control")}
                   for identity, controller in controllers.items()}
     signals = set().union(*signal_ids.values())
     connections = [row for element in junctions_by_id.values() for row in element.findall("connection")]
     incoming = {row.get("incomingRoad") for row in connections}
     connecting = {row.get("connectingRoad") for row in connections}
-    if not signals or None in signals or not incoming or not connecting:
+    if any(not ids or None in ids for ids in signal_ids.values()) or not incoming or not connecting:
         raise ValueError("The controller and junction must reference existing signals and roads.")
 
     road_ids = incoming | connecting
@@ -109,8 +120,9 @@ def linked_fixture(source, controller_ids):
                 retained.append(identity)
             else:
                 junction.remove(reference)
-        junction_inventory.append({"junction_id": junction_id, "controller_ids": retained,
-                                   "signal_ids": sorted(set().union(*(signal_ids[c] for c in retained)))})
+        if retained:
+            junction_inventory.append({"junction_id": junction_id, "controller_ids": retained,
+                                       "signal_ids": sorted(set().union(*(signal_ids[c] for c in retained)))})
 
     root = ET.Element("OpenDRIVE")
     root.extend([header, *roads, *controllers.values(), *junctions_by_id.values()])
@@ -126,15 +138,18 @@ def linked_fixture(source, controller_ids):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--opendrive", type=Path, required=True)
-    parser.add_argument("--controller", action="append", help="Controller ID, repeat to retain multiple junctions.")
+    controller_options = parser.add_mutually_exclusive_group()
+    controller_options.add_argument("--controller", action="append", help="Controller ID, repeat to retain multiple junctions.")
+    controller_options.add_argument("--without-controllers", action="store_true", help="Keep geometry from explicit uncontrolled junctions.")
+    parser.add_argument("--junction", action="append", default=[], help="Also retain an intermediate junction ID.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
-    controllers = args.controller or ["13238587322"]
+    controllers = [] if args.without_controllers else args.controller or ["13238587322"]
     if args.output.exists() or args.report.exists():
         raise FileExistsError("The fixture and report require new output paths.")
-    payload, report = (fixture(args.opendrive, controllers[0]) if len(controllers) == 1
-                       else linked_fixture(args.opendrive, controllers))
+    payload, report = (fixture(args.opendrive, controllers[0]) if len(controllers) == 1 and not args.junction
+                       else linked_fixture(args.opendrive, controllers, args.junction))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile("wb", dir=args.output.parent) as stream:
         stream.write(payload)

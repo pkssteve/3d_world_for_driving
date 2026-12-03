@@ -3,6 +3,7 @@
 import argparse
 from itertools import groupby
 import json
+from math import isfinite
 from pathlib import Path
 from time import sleep
 
@@ -61,7 +62,7 @@ def sample_surface(world, network, anchors):
     return rows
 
 
-def drive(world, network, lights, inventory, source, route, report, path, max_ticks, use_occupancy):
+def drive(world, network, lights, inventory, source, route, report, path, args):
     planner = GlobalRoutePlanner(network, 2.)
     if route.get("explicit_checked_lane_itinerary"):
         origin, goal = (waypoint(network, route[name]).transform.location for name in ("start", "goal"))
@@ -73,8 +74,8 @@ def drive(world, network, lights, inventory, source, route, report, path, max_ti
     else:
         transform, plan = trace_plan(planner, network, route)
     stops = route["stops"]
-    if len(stops) != 2 or stops[0]["junction_id"] == stops[1]["junction_id"]:
-        raise ValueError("Two different junctions must define the stop lines.")
+    if len(stops) < 2 or len({stop["junction_id"] for stop in stops}) != len(stops):
+        raise ValueError("Each stop line must belong to a distinct junction in a multi-junction corridor.")
     groups = {group["junction_id"]: group["signal_ids"] for group in source["junctions"]}
     phases = [set_red_except(world, lights, inventory, source["junctions"], {})]
     for stop in stops:
@@ -85,12 +86,16 @@ def drive(world, network, lights, inventory, source, route, report, path, max_ti
         if wp is None or stop["lane_id"] > 0:
             raise ValueError("The serial probe requires forward travel in a negative-ID approach lane.")
     transform.location.z += .35
-    occupancy = PlannedLaneOccupancy(network, route["planner_road_lanes"]) if use_occupancy else None
+    occupancy = PlannedLaneOccupancy(network, route["planner_road_lanes"]) if args.verify_planned_occupancy else None
     vehicle = world.spawn_actor(world.get_blueprint_library().find("vehicle.tesla.model3"), transform)
     contacts = []
     sensor = None
     report.update({"phases": phases, "stops": stops, "contact_events": contacts, "samples": [],
-                   "red_stop_line_violations": [], "passed": False})
+                   "red_stop_line_violations": [], "passed": False, "target_speed_kph": args.target_speed_kph,
+                   "reference_lookahead_floor_override_m": args.reference_lookahead_floor_m,
+                   "reference_vehicle_bounding_box": {"local_center_m": [vehicle.bounding_box.location.x,
+                       vehicle.bounding_box.location.y, vehicle.bounding_box.location.z], "half_extents_m": [
+                       vehicle.bounding_box.extent.x, vehicle.bounding_box.extent.y, vehicle.bounding_box.extent.z]}})
     try:
         for _ in range(10):
             world.tick()
@@ -99,7 +104,8 @@ def drive(world, network, lights, inventory, source, route, report, path, max_ti
         sensor.listen(lambda event: contacts.append({"frame": event.frame, "other_type": event.other_actor.type_id,
             "normal_impulse_ns": event.normal_impulse.length(), "normal_impulse_xyz_ns": [event.normal_impulse.x,
                    event.normal_impulse.y, event.normal_impulse.z]}))
-        agent = BasicAgent(vehicle, target_speed=14., map_inst=network)
+        options = {} if args.reference_lookahead_floor_m is None else {"base_min_distance": args.reference_lookahead_floor_m}
+        agent = BasicAgent(vehicle, target_speed=args.target_speed_kph, map_inst=network, opt_dict=options)
         agent.set_global_plan(plan)
         t0 = world.get_snapshot().timestamp.elapsed_seconds
         current = 0
@@ -107,7 +113,7 @@ def drive(world, network, lights, inventory, source, route, report, path, max_ti
         has_moved = False
         visited = []
         final = None
-        for tick in range(max_ticks):
+        for tick in range(args.max_ticks):
             control = agent.run_step()
             vehicle.apply_control(control)
             frame = world.tick()
@@ -180,10 +186,16 @@ def main():
     parser.add_argument("--surface-only", action="store_true")
     parser.add_argument("--verify-planned-occupancy", action="store_true")
     parser.add_argument("--max-ticks", type=int, default=960)
+    parser.add_argument("--target-speed-kph", type=float, default=14.)
+    parser.add_argument("--reference-lookahead-floor-m", type=float,
+                        help="Optional CARLA reference planner waypoint-purge distance floor.")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
-    if args.max_ticks <= 0:
-        parser.error("Choose a positive simulation step limit.")
+    if args.max_ticks <= 0 or not isfinite(args.target_speed_kph) or args.target_speed_kph <= 0.:
+        parser.error("Choose a positive simulation step limit and diagnostic reference speed.")
+    lookahead = args.reference_lookahead_floor_m
+    if lookahead is not None and (not isfinite(lookahead) or lookahead <= 0.):
+        parser.error("Choose a positive reference planner lookahead distance.")
     source = json.loads(args.source_inventory.read_text())
     route = json.loads(args.route.read_text())
     if route["fixture_sha256"] != source["fixture_sha256"]:
@@ -215,8 +227,7 @@ def main():
     frozen = first_light.is_frozen()
     first_light.freeze(True)
     try:
-        drive(world, network, lights, inventory, source, route, report, args.report,
-              args.max_ticks, args.verify_planned_occupancy)
+        drive(world, network, lights, inventory, source, route, report, args.report, args)
     finally:
         for identity, state in original.items():
             lights[identity].set_state(state)
