@@ -138,6 +138,8 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 
 후보 43곳 중 남은 8곳은 조건을 만족한 직진 신호그룹이 한 개씩이었습니다. 월드컵파크9단지입구의 두 번째 그룹은 진입 방향 차이 27.21°와 출구 첫 노드 편차 9.35m가 관측됐고, 월드컵파크11단지의 두 번째 그룹은 진입 첫 노드가 차로 중심에서 6.29m 떨어져 있었습니다. 다른 여섯 곳은 추가 직진 그룹과 대응하는 노드를 현재 접근로 안에서 찾지 못했습니다. 이 지점들을 보강하려면 공개 출구 차로와 회전 연결 또는 현장 정지선 위치까지 대조해야 합니다. [서울시 C-ITS 차로 노드](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10147)
 
+서울시가 공개한 차량 신호 방향 코드로 35곳의 99개 직진 신호에 대응하는 SPaT 열을 대조했습니다. 첫 차로 노드 방위에서 계산한 열과 68개가 일치했고, 17개는 기존 방위만으로 열이 정해지지 않았으며, 14개는 그 추정 열과 공식 코드의 열이 달랐습니다. 중동교–상암MBC 경로의 여섯 신호는 모두 공식 그룹 60으로 남동쪽 직진입니다. 이 감사는 신호를 읽을 열을 지정하는 데 사용합니다. 각 날짜의 실제 관측 범위는 별도로 점검합니다. [서울시 방향 코드 설명](https://t-data.seoul.go.kr/dataprovide/download.do?id=10000) · [99개 신호 방향 대조 기록](../data/mapo-signal-tests/mapo-spat-direction-code-audit.json)
+
 아래 지도는 서울시 공개 지점 148곳을 보여줍니다. 주황은 기존 모델과 일대일로 대응하는 21곳, 녹색은 새로 신호를 연결한 35곳, 작은 점은 그 외 92곳입니다. 짙은 선은 앞 절에서 기준 차량으로 실측한 주행 경로입니다. 경계 출처는 © OpenStreetMap contributors, 교차로 출처는 서울시 T-DATA입니다.
 
 ![마포구의 공개 신호 위치 148곳과 기준 차량 실측 경로](media/mapo-public-signal-coverage.png)
@@ -169,6 +171,7 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 | [`smoke-mapo-linked-signals.py`](../scripts/seoul/smoke-mapo-linked-signals.py) | 고유 신호와 차로 연결, 적색 정지, 실제 차량 이동 검증 |
 | [`audit-mapo-cits-approaches.py`](../scripts/seoul/audit-mapo-cits-approaches.py) | 공개 차로 노드와 직진 신호그룹의 위치 대응 |
 | [`audit-mapo-cits-lane-coverage.py`](../scripts/seoul/audit-mapo-cits-lane-coverage.py) | 등록 차로 중심점과 모델의 접근로 차로 수 비교 |
+| [`audit-mapo-spat-direction-codes.py`](../scripts/seoul/audit-mapo-spat-direction-codes.py) | 공식 직진 신호그룹 방향 코드와 첫 차로 노드에서 추정한 SPaT 열 비교 |
 | [`stage-mapo-cits-two-lane-link.py`](../scripts/seoul/stage-mapo-cits-two-lane-link.py) 및 [`smoke-mapo-two-lanes.py`](../scripts/seoul/smoke-mapo-two-lanes.py) | 서울시 연결을 반영한 인접 직진 차로 생성 및 두 대의 기준 차량 차체 검사 |
 | [`stage-mapo-cits-signal-overlay.py`](../scripts/seoul/stage-mapo-cits-signal-overlay.py) | 확인된 직진 그룹을 원본 지형과 분리된 시험용 OpenDRIVE에 추가 |
 | [`stage-mapo-cits-straight-anchors.py`](../scripts/seoul/stage-mapo-cits-straight-anchors.py) | 후보 43곳의 원본 도로에서 직진 차로 연결을 추출 |

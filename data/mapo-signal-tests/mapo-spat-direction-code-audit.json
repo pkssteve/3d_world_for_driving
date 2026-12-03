@@ -1,0 +1,905 @@
+{
+  "scope": "Official directional field resolution for previously matched straight movements. Observation coverage is checked separately.",
+  "direction_code_reference": "https://t-data.seoul.go.kr/dataprovide/download.do?id=10000",
+  "fixture_sha256": "a5fb88667266ff7220e01a33e9c9ce6d034532ce4683d0e8b5e2ec0708c81285",
+  "source_inventory_sha256": "6dc6d280655fc41a82368723c99ea19b6dd2fa518e57d034f6932eb9c1644fc0",
+  "public_intersection_count": 35,
+  "compare_geometry_and_code": {
+    "matched": 68,
+    "unassigned": 17,
+    "different": 14
+  },
+  "signals": [
+    {
+      "public_id": "2259",
+      "model_road_id": 69199,
+      "model_signal_id": "cits_2259_10_69199",
+      "municipal_signal_group": "10",
+      "straight_status_field": "NT_STSG_STAT_NM",
+      "geometry_initial_field": "NT_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "2259",
+      "model_road_id": 71610,
+      "model_signal_id": "cits_2259_20_71610",
+      "municipal_signal_group": "20",
+      "straight_status_field": "ET_STSG_STAT_NM",
+      "geometry_initial_field": "ET_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "2259",
+      "model_road_id": 80262,
+      "model_signal_id": "cits_2259_40_80262",
+      "municipal_signal_group": "40",
+      "straight_status_field": "WT_STSG_STAT_NM",
+      "geometry_initial_field": "WT_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "23611",
+      "model_road_id": 71687,
+      "model_signal_id": "cits_23611_80_71687",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "23611",
+      "model_road_id": 80369,
+      "model_signal_id": "cits_23611_60_80369",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "23672",
+      "model_road_id": 72961,
+      "model_signal_id": "cits_23672_10_72961",
+      "municipal_signal_group": "10",
+      "straight_status_field": "NT_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "23672",
+      "model_road_id": 74452,
+      "model_signal_id": "cits_23672_60_74452",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3083",
+      "model_road_id": 70353,
+      "model_signal_id": "cits_3083_50_70353",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NT_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3083",
+      "model_road_id": 76778,
+      "model_signal_id": "cits_3083_60_76778",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3083",
+      "model_road_id": 78802,
+      "model_signal_id": "cits_3083_80_78802",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "WT_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3083",
+      "model_road_id": 81653,
+      "model_signal_id": "cits_3083_30_81653",
+      "municipal_signal_group": "30",
+      "straight_status_field": "ST_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3085",
+      "model_road_id": 67462,
+      "model_signal_id": "cits_3085_60_67462",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "ET_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3085",
+      "model_road_id": 75442,
+      "model_signal_id": "cits_3085_80_75442",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "WT_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3122",
+      "model_road_id": 72004,
+      "model_signal_id": "cits_3122_60_72004",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3122",
+      "model_road_id": 72921,
+      "model_signal_id": "cits_3122_80_72921",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3185",
+      "model_road_id": 71639,
+      "model_signal_id": "cits_3185_80_71639",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3185",
+      "model_road_id": 80302,
+      "model_signal_id": "cits_3185_60_80302",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "ET_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3186",
+      "model_road_id": 71638,
+      "model_signal_id": "cits_3186_80_71638",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3186",
+      "model_road_id": 80301,
+      "model_signal_id": "cits_3186_60_80301",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3187",
+      "model_road_id": 71637,
+      "model_signal_id": "cits_3187_80_71637",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3187",
+      "model_road_id": 80300,
+      "model_signal_id": "cits_3187_60_80300",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3189",
+      "model_road_id": 71632,
+      "model_signal_id": "cits_3189_80_71632",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3189",
+      "model_road_id": 80295,
+      "model_signal_id": "cits_3189_60_80295",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3585",
+      "model_road_id": 68288,
+      "model_signal_id": "cits_3585_60_68288",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3585",
+      "model_road_id": 76464,
+      "model_signal_id": "cits_3585_80_76464",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3589",
+      "model_road_id": 74455,
+      "model_signal_id": "cits_3589_50_74455",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3589",
+      "model_road_id": 81644,
+      "model_signal_id": "cits_3589_70_81644",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3590",
+      "model_road_id": 68544,
+      "model_signal_id": "cits_3590_80_68544",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3590",
+      "model_road_id": 73258,
+      "model_signal_id": "cits_3590_60_73258",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3590",
+      "model_road_id": 73262,
+      "model_signal_id": "cits_3590_50_73262",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3590",
+      "model_road_id": 81648,
+      "model_signal_id": "cits_3590_70_81648",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3592",
+      "model_road_id": 71643,
+      "model_signal_id": "cits_3592_80_71643",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3592",
+      "model_road_id": 80306,
+      "model_signal_id": "cits_3592_60_80306",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3593",
+      "model_road_id": 70364,
+      "model_signal_id": "cits_3593_60_70364",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "ET_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3593",
+      "model_road_id": 71653,
+      "model_signal_id": "cits_3593_50_71653",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3593",
+      "model_road_id": 75422,
+      "model_signal_id": "cits_3593_70_75422",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3593",
+      "model_road_id": 78808,
+      "model_signal_id": "cits_3593_80_78808",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "WT_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3595",
+      "model_road_id": 67454,
+      "model_signal_id": "cits_3595_50_67454",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3595",
+      "model_road_id": 71650,
+      "model_signal_id": "cits_3595_80_71650",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3595",
+      "model_road_id": 73732,
+      "model_signal_id": "cits_3595_70_73732",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3595",
+      "model_road_id": 76582,
+      "model_signal_id": "cits_3595_60_76582",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3598",
+      "model_road_id": 71649,
+      "model_signal_id": "cits_3598_50_71649",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3598",
+      "model_road_id": 75210,
+      "model_signal_id": "cits_3598_70_75210",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3599",
+      "model_road_id": 67267,
+      "model_signal_id": "cits_3599_50_67267",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3599",
+      "model_road_id": 67450,
+      "model_signal_id": "cits_3599_70_67450",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3599",
+      "model_road_id": 68382,
+      "model_signal_id": "cits_3599_80_68382",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3599",
+      "model_road_id": 76579,
+      "model_signal_id": "cits_3599_60_76579",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3600",
+      "model_road_id": 68381,
+      "model_signal_id": "cits_3600_80_68381",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3600",
+      "model_road_id": 71648,
+      "model_signal_id": "cits_3600_50_71648",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3600",
+      "model_road_id": 76578,
+      "model_signal_id": "cits_3600_60_76578",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3600",
+      "model_road_id": 80311,
+      "model_signal_id": "cits_3600_70_80311",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3602",
+      "model_road_id": 67268,
+      "model_signal_id": "cits_3602_60_67268",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3602",
+      "model_road_id": 71646,
+      "model_signal_id": "cits_3602_50_71646",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3602",
+      "model_road_id": 75416,
+      "model_signal_id": "cits_3602_80_75416",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3602",
+      "model_road_id": 77485,
+      "model_signal_id": "cits_3602_70_77485",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3603",
+      "model_road_id": 73172,
+      "model_signal_id": "cits_3603_70_73172",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "ST_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3603",
+      "model_road_id": 73257,
+      "model_signal_id": "cits_3603_50_73257",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NT_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3603",
+      "model_road_id": 74454,
+      "model_signal_id": "cits_3603_80_74454",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3603",
+      "model_road_id": 78655,
+      "model_signal_id": "cits_3603_60_78655",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3607",
+      "model_road_id": 66711,
+      "model_signal_id": "cits_3607_60_66711",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3607",
+      "model_road_id": 76465,
+      "model_signal_id": "cits_3607_80_76465",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3608",
+      "model_road_id": 69282,
+      "model_signal_id": "cits_3608_50_69282",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3608",
+      "model_road_id": 70389,
+      "model_signal_id": "cits_3608_60_70389",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3608",
+      "model_road_id": 75212,
+      "model_signal_id": "cits_3608_80_75212",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3608",
+      "model_road_id": 77584,
+      "model_signal_id": "cits_3608_70_77584",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3610",
+      "model_road_id": 68380,
+      "model_signal_id": "cits_3610_80_68380",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3610",
+      "model_road_id": 77490,
+      "model_signal_id": "cits_3610_50_77490",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3610",
+      "model_road_id": 77586,
+      "model_signal_id": "cits_3610_70_77586",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3610",
+      "model_road_id": 80365,
+      "model_signal_id": "cits_3610_60_80365",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3613",
+      "model_road_id": 71630,
+      "model_signal_id": "cits_3613_80_71630",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3613",
+      "model_road_id": 80333,
+      "model_signal_id": "cits_3613_60_80333",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3614",
+      "model_road_id": 72820,
+      "model_signal_id": "cits_3614_80_72820",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3614",
+      "model_road_id": 80350,
+      "model_signal_id": "cits_3614_60_80350",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3617",
+      "model_road_id": 71323,
+      "model_signal_id": "cits_3617_80_71323",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3617",
+      "model_road_id": 73167,
+      "model_signal_id": "cits_3617_70_73167",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3617",
+      "model_road_id": 78028,
+      "model_signal_id": "cits_3617_60_78028",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3617",
+      "model_road_id": 78679,
+      "model_signal_id": "cits_3617_50_78679",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3619",
+      "model_road_id": 70251,
+      "model_signal_id": "cits_3619_40_70251",
+      "municipal_signal_group": "40",
+      "straight_status_field": "WT_STSG_STAT_NM",
+      "geometry_initial_field": "WT_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3619",
+      "model_road_id": 78027,
+      "model_signal_id": "cits_3619_20_78027",
+      "municipal_signal_group": "20",
+      "straight_status_field": "ET_STSG_STAT_NM",
+      "geometry_initial_field": "ET_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3667",
+      "model_road_id": 72859,
+      "model_signal_id": "cits_3667_20_72859",
+      "municipal_signal_group": "20",
+      "straight_status_field": "ET_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3667",
+      "model_road_id": 72868,
+      "model_signal_id": "cits_3667_40_72868",
+      "municipal_signal_group": "40",
+      "straight_status_field": "WT_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3698",
+      "model_road_id": 71184,
+      "model_signal_id": "cits_3698_60_71184",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3698",
+      "model_road_id": 74409,
+      "model_signal_id": "cits_3698_70_74409",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3698",
+      "model_road_id": 79111,
+      "model_signal_id": "cits_3698_80_79111",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3698",
+      "model_road_id": 80376,
+      "model_signal_id": "cits_3698_50_80376",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3850",
+      "model_road_id": 68487,
+      "model_signal_id": "cits_3850_10_68487",
+      "municipal_signal_group": "10",
+      "straight_status_field": "NT_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3850",
+      "model_road_id": 76689,
+      "model_signal_id": "cits_3850_30_76689",
+      "municipal_signal_group": "30",
+      "straight_status_field": "ST_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3851",
+      "model_road_id": 68486,
+      "model_signal_id": "cits_3851_10_68486",
+      "municipal_signal_group": "10",
+      "straight_status_field": "NT_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3851",
+      "model_road_id": 76688,
+      "model_signal_id": "cits_3851_30_76688",
+      "municipal_signal_group": "30",
+      "straight_status_field": "ST_STSG_STAT_NM",
+      "geometry_initial_field": null,
+      "comparison": "unassigned"
+    },
+    {
+      "public_id": "3852",
+      "model_road_id": 69238,
+      "model_signal_id": "cits_3852_20_69238",
+      "municipal_signal_group": "20",
+      "straight_status_field": "ET_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3852",
+      "model_road_id": 69328,
+      "model_signal_id": "cits_3852_10_69328",
+      "municipal_signal_group": "10",
+      "straight_status_field": "NT_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "different"
+    },
+    {
+      "public_id": "3863",
+      "model_road_id": 73713,
+      "model_signal_id": "cits_3863_80_73713",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3863",
+      "model_road_id": 73719,
+      "model_signal_id": "cits_3863_60_73719",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3863",
+      "model_road_id": 75299,
+      "model_signal_id": "cits_3863_50_75299",
+      "municipal_signal_group": "50",
+      "straight_status_field": "NE_STSG_STAT_NM",
+      "geometry_initial_field": "NE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3863",
+      "model_road_id": 76463,
+      "model_signal_id": "cits_3863_70_76463",
+      "municipal_signal_group": "70",
+      "straight_status_field": "SW_STSG_STAT_NM",
+      "geometry_initial_field": "SW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3867",
+      "model_road_id": 66308,
+      "model_signal_id": "cits_3867_80_66308",
+      "municipal_signal_group": "80",
+      "straight_status_field": "NW_STSG_STAT_NM",
+      "geometry_initial_field": "NW_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3867",
+      "model_road_id": 68328,
+      "model_signal_id": "cits_3867_20_68328",
+      "municipal_signal_group": "20",
+      "straight_status_field": "ET_STSG_STAT_NM",
+      "geometry_initial_field": "ET_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3867",
+      "model_road_id": 76483,
+      "model_signal_id": "cits_3867_60_76483",
+      "municipal_signal_group": "60",
+      "straight_status_field": "SE_STSG_STAT_NM",
+      "geometry_initial_field": "SE_STSG_STAT_NM",
+      "comparison": "matched"
+    },
+    {
+      "public_id": "3867",
+      "model_road_id": 76529,
+      "model_signal_id": "cits_3867_40_76529",
+      "municipal_signal_group": "40",
+      "straight_status_field": "WT_STSG_STAT_NM",
+      "geometry_initial_field": "WT_STSG_STAT_NM",
+      "comparison": "matched"
+    }
+  ]
+}
