@@ -457,3 +457,24 @@ CARLA에서 측정한 Model 3 외곽 상자를 기준으로 연결로와 진입�
 이 위치의 폭은 현재 OpenDRIVE 시험도 수치입니다. 이 검사는 해당 차로의 중심과 접선 방향에 차량을
 놓는 정적 비교입니다. 실제 조향, 통행 가능성 또는 현장 차로 폭을 확인하려면 추가 검증이 필요합니다.
 [차체 검사 재생성 도구](../scripts/seoul/audit-mapo-connector-footprints.py) · [월드컵북로48길 OSM 원본](https://www.openstreetmap.org/way/284368526)
+
+## 신수천주교회 동쪽 보행 및 좌회전 역사 신호
+
+2026년 12월 2일 서울 신호·잔여시간의 공개 ZIP 전체를 스트리밍으로 검증했습니다. 세 개의
+10분 조사 범위에서 신수천주교회 780건, 망원2주민센터입구 961건을 남겼으며 전송과 등록의
+차이는 모두 1초 이내였습니다. 신수천주교회 동쪽 횡단 면형은 공개 교차로 중심 기준 90.13°에
+있습니다. 동쪽 보행, 좌회전, 직진의 공개 상태 열을 따로 추출했습니다.
+[서울 신호 상태 열 정의](https://t-data.seoul.go.kr/dataprovide/trafficdataviewopenapi.do?data_id=10381) · [공식 원본 및 수치](../data/mapo-signal-tests/mapo-sinsucheon-observed-pedestrian-phases.json)
+
+08:25:00.442–08:26:44.670 KST에는 최대 1.258초 간격으로 105개의 공식 시각이 있었습니다.
+보행 `protected`의 첫 관측은 08:25:12.670, `permissive` 첫 관측은 08:25:25.678,
+보행 적색 첫 관측은 08:25:48.670입니다. 두 관측 상태를 합친 첫 이동 구간은 35.000초 동안
+보행이 가능한 상태로 나타났으며 그동안 좌회전 신호는 적색으로 관측됐습니다. 동쪽 좌회전의
+녹색은 08:26:24.678, 황색은 08:26:40.678, 다시 적색은 08:26:43.670에 처음 관측됐습니다.
+이 구간의 9개 상태표는 동쪽 직진의 별도 초기 녹색도 보존합니다. [재생 입력 및 공식 원본](../data/mapo-signal-tests/mapo-sinsucheon-observed-pedestrian-phases.json)
+
+50ms 시뮬레이터에 공급할 때는 상태가 기록된 시각과 같거나 이후의 첫 틱에 전환하도록
+배정했습니다. 지도에 나타난 동쪽 보행 경로는 좌회전 차량 신호 위치보다 약 10m 앞에서
+차량 접근로를 지납니다. 향후 공동 시험에서는 보행이 끝날 때까지 차량이 이 횡단 범위 앞에서
+대기하는지 별도 위치와 외곽으로 확인해야 합니다. 현재는 관측 상태를 정리한 재생 입력까지
+검증했습니다. [역사 상태 입력 재생성](../scripts/seoul/stage-mapo-observed-pedestrian-phases.py) · [보행 경로와 차체의 정적 위치](../data/mapo-signal-tests/mapo-sinsucheon-pedestrian-conflict-geometry.json)

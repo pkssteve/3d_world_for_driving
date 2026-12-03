@@ -1,0 +1,281 @@
+{
+  "scope": "Official archived paired pedestrian and vehicle signal states and an offline simulator timestamp plan. No dynamic actor test.",
+  "source_catalog": "https://t-data.seoul.go.kr/dataprovide/datastatus.do",
+  "official_field_definitions": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewopenapi.do?data_id=10381",
+  "source": {
+    "archive_bytes": 1062644720,
+    "archive_sha256": "d6b23fbe03b3a65d9fd58db2cf66434296cdeb33f5a82c544a70ae317d8179c5",
+    "csv_entry": "signalPhaseTimeFusion.csv",
+    "csv_crc32": "255df57b",
+    "csv_uncompressed_bytes": 13687538719,
+    "source_rows": 38470153,
+    "source_rows_per_requested_junction": {
+      "2259": 15505,
+      "3863": 15893
+    },
+    "sample_rows_per_junction": {
+      "2259": 780,
+      "3863": 961
+    },
+    "selected_windows_utc_ms": [
+      [
+        1796167500000,
+        1796168100000
+      ],
+      [
+        1796175900000,
+        1796176500000
+      ],
+      [
+        1796193900000,
+        1796194500000
+      ]
+    ],
+    "source_url": "https://t-data.seoul.go.kr/dataprovide/download.do?id=16370",
+    "retained_columns": [
+      "TRSM_UTC_TIME",
+      "ITST_ID",
+      "REG_DT",
+      "EQMN_ID",
+      "MSG_CREAT_MIN",
+      "MSG_CREAT_DS",
+      "NT_PDSG_STAT_NM",
+      "NT_PDSG_RMDR_CS",
+      "NT_LTSG_STAT_NM",
+      "NT_LTSG_RMDR_CS",
+      "NT_STSG_STAT_NM",
+      "NT_STSG_RMDR_CS",
+      "ET_PDSG_STAT_NM",
+      "ET_PDSG_RMDR_CS",
+      "ET_LTSG_STAT_NM",
+      "ET_LTSG_RMDR_CS",
+      "ET_STSG_STAT_NM",
+      "ET_STSG_RMDR_CS",
+      "ST_PDSG_STAT_NM",
+      "ST_PDSG_RMDR_CS",
+      "ST_LTSG_STAT_NM",
+      "ST_LTSG_RMDR_CS",
+      "ST_STSG_STAT_NM",
+      "ST_STSG_RMDR_CS",
+      "WT_PDSG_STAT_NM",
+      "WT_PDSG_RMDR_CS",
+      "WT_LTSG_STAT_NM",
+      "WT_LTSG_RMDR_CS",
+      "WT_STSG_STAT_NM",
+      "WT_STSG_RMDR_CS",
+      "NE_PDSG_STAT_NM",
+      "NE_PDSG_RMDR_CS",
+      "NE_LTSG_STAT_NM",
+      "NE_LTSG_RMDR_CS",
+      "NE_STSG_STAT_NM",
+      "NE_STSG_RMDR_CS",
+      "SE_PDSG_STAT_NM",
+      "SE_PDSG_RMDR_CS",
+      "SE_LTSG_STAT_NM",
+      "SE_LTSG_RMDR_CS",
+      "SE_STSG_STAT_NM",
+      "SE_STSG_RMDR_CS",
+      "SW_PDSG_STAT_NM",
+      "SW_PDSG_RMDR_CS",
+      "SW_LTSG_STAT_NM",
+      "SW_LTSG_RMDR_CS",
+      "SW_STSG_STAT_NM",
+      "SW_STSG_RMDR_CS",
+      "NW_PDSG_STAT_NM",
+      "NW_PDSG_RMDR_CS",
+      "NW_LTSG_STAT_NM",
+      "NW_LTSG_RMDR_CS",
+      "NW_STSG_STAT_NM",
+      "NW_STSG_RMDR_CS"
+    ],
+    "sample_sha256": "334b98acd9cbc1dfe958f5a1211b208f2b88585a24a965f4c1f619f74eb62434"
+  },
+  "crossing_filter": {
+    "physical_catalog_reference": "06-0000001322",
+    "public_approach_site": "2259",
+    "bearing_measured_deg": 90.13,
+    "vehicle_left_group": "20"
+  },
+  "archive_rows_checked": {
+    "2259": {
+      "raw_rows": 780,
+      "clock_pass_distinct_timestamps": 780,
+      "clock_conflicting_timestamps": 0,
+      "equipment_rows": {
+        "CIB1131225900": 780
+      }
+    },
+    "3863": {
+      "raw_rows": 961,
+      "clock_pass_distinct_timestamps": 961,
+      "clock_conflicting_timestamps": 0,
+      "equipment_rows": {
+        "CIB1131386300": 961
+      }
+    }
+  },
+  "paired_plan": {
+    "scope": "Observed paired signal-phase changes. The plan does not move CARLA actors.",
+    "source_report_sha256": "a9b767dcc36048dfd47b71a52189a4c1e8ee900c83e4658611d77c30cb743278",
+    "source_archive_sha256": "d6b23fbe03b3a65d9fd58db2cf66434296cdeb33f5a82c544a70ae317d8179c5",
+    "archive_csv_crc32": "255df57b",
+    "sample_sha256": "334b98acd9cbc1dfe958f5a1211b208f2b88585a24a965f4c1f619f74eb62434",
+    "junction": "2259",
+    "fields": [
+      "ET_PDSG_STAT_NM",
+      "ET_LTSG_STAT_NM",
+      "ET_STSG_STAT_NM"
+    ],
+    "start_kst": "2026-12-02T08:25:00.442+09:00",
+    "end_kst": "2026-12-02T08:26:44.670+09:00",
+    "duration_s": 104.228,
+    "fixed_step_ms": 50,
+    "end_tick": 2085,
+    "max_source_gap_ms": 1258,
+    "clock_difference_threshold_ms": 1000,
+    "raw_rows": 105,
+    "valid_observed_timestamps": 105,
+    "clock_rejected_rows": 0,
+    "coincident_observations_with_pedestrian_and_left_movement": 0,
+    "state_counts": {
+      "pedestrian": {
+        "stop-and-remain": 69,
+        "protected-movement-allowed": 13,
+        "permissive-movement-allowed": 23
+      },
+      "vehicle_left": {
+        "stop-and-remain": 86,
+        "protected-movement-allowed": 16,
+        "protected-clearance": 3
+      },
+      "vehicle_straight": {
+        "stop-and-remain": 32,
+        "protected-movement-allowed": 70,
+        "protected-clearance": 3
+      }
+    },
+    "events": [
+      {
+        "source_utc_ms": 1796167500442,
+        "source_kst": "2026-12-02T08:25:00.442+09:00",
+        "source_elapsed_ms": 0,
+        "first_simulator_tick_at_or_after_sample": 0,
+        "observed_states": {
+          "pedestrian": "stop-and-remain",
+          "vehicle_left": "stop-and-remain",
+          "vehicle_straight": "stop-and-remain"
+        }
+      },
+      {
+        "source_utc_ms": 1796167511670,
+        "source_kst": "2026-12-02T08:25:11.670+09:00",
+        "source_elapsed_ms": 11228,
+        "first_simulator_tick_at_or_after_sample": 225,
+        "observed_states": {
+          "pedestrian": "stop-and-remain",
+          "vehicle_left": "stop-and-remain",
+          "vehicle_straight": "protected-movement-allowed"
+        }
+      },
+      {
+        "source_utc_ms": 1796167512670,
+        "source_kst": "2026-12-02T08:25:12.670+09:00",
+        "source_elapsed_ms": 12228,
+        "first_simulator_tick_at_or_after_sample": 245,
+        "observed_states": {
+          "pedestrian": "protected-movement-allowed",
+          "vehicle_left": "stop-and-remain",
+          "vehicle_straight": "protected-movement-allowed"
+        }
+      },
+      {
+        "source_utc_ms": 1796167525678,
+        "source_kst": "2026-12-02T08:25:25.678+09:00",
+        "source_elapsed_ms": 25236,
+        "first_simulator_tick_at_or_after_sample": 505,
+        "observed_states": {
+          "pedestrian": "permissive-movement-allowed",
+          "vehicle_left": "stop-and-remain",
+          "vehicle_straight": "protected-movement-allowed"
+        }
+      },
+      {
+        "source_utc_ms": 1796167548670,
+        "source_kst": "2026-12-02T08:25:48.670+09:00",
+        "source_elapsed_ms": 48228,
+        "first_simulator_tick_at_or_after_sample": 965,
+        "observed_states": {
+          "pedestrian": "stop-and-remain",
+          "vehicle_left": "stop-and-remain",
+          "vehicle_straight": "protected-movement-allowed"
+        }
+      },
+      {
+        "source_utc_ms": 1796167581670,
+        "source_kst": "2026-12-02T08:26:21.670+09:00",
+        "source_elapsed_ms": 81228,
+        "first_simulator_tick_at_or_after_sample": 1625,
+        "observed_states": {
+          "pedestrian": "stop-and-remain",
+          "vehicle_left": "stop-and-remain",
+          "vehicle_straight": "protected-clearance"
+        }
+      },
+      {
+        "source_utc_ms": 1796167584678,
+        "source_kst": "2026-12-02T08:26:24.678+09:00",
+        "source_elapsed_ms": 84236,
+        "first_simulator_tick_at_or_after_sample": 1685,
+        "observed_states": {
+          "pedestrian": "stop-and-remain",
+          "vehicle_left": "protected-movement-allowed",
+          "vehicle_straight": "stop-and-remain"
+        }
+      },
+      {
+        "source_utc_ms": 1796167600678,
+        "source_kst": "2026-12-02T08:26:40.678+09:00",
+        "source_elapsed_ms": 100236,
+        "first_simulator_tick_at_or_after_sample": 2005,
+        "observed_states": {
+          "pedestrian": "stop-and-remain",
+          "vehicle_left": "protected-clearance",
+          "vehicle_straight": "stop-and-remain"
+        }
+      },
+      {
+        "source_utc_ms": 1796167603670,
+        "source_kst": "2026-12-02T08:26:43.670+09:00",
+        "source_elapsed_ms": 103228,
+        "first_simulator_tick_at_or_after_sample": 2065,
+        "observed_states": {
+          "pedestrian": "stop-and-remain",
+          "vehicle_left": "stop-and-remain",
+          "vehicle_straight": "stop-and-remain"
+        }
+      }
+    ]
+  },
+  "first_walking_window": {
+    "protected_first_observation": "2026-12-02T08:25:12.670+09:00",
+    "protected_last_observation": "2026-12-02T08:25:24.670+09:00",
+    "permissive_first_observation": "2026-12-02T08:25:25.678+09:00",
+    "permissive_last_observation": "2026-12-02T08:25:47.670+09:00",
+    "observed_movement_states_duration_s": 35.0
+  },
+  "vehicle_first_left_window": {
+    "first_observed_green": "2026-12-02T08:26:24.678+09:00",
+    "first_observed_yellow": "2026-12-02T08:26:40.678+09:00",
+    "first_observed_red": "2026-12-02T08:26:43.670+09:00"
+  },
+  "limits": [
+    "The directional lookup comes from the published geometric bearing and state-field name. Opposite east and west pedestrian fields showed equal states in these selected records.",
+    "The plan preserves the distinct protected and permissive labels for pedestrians.",
+    "A future native run needs to keep the reference vehicle upstream of the crossing until the measured walker clears and align the left-turn lamp separately from straight-vehicle phases."
+  ],
+  "archive": {
+    "filename": "mapo-sinsucheon-observed-pedestrian-phases.zip",
+    "bytes": 54152,
+    "sha256": "c93243192bd5a200589849195729874450720be02566e4899a81997df9430e31"
+  }
+}
