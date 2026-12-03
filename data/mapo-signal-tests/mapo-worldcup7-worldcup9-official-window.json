@@ -1,0 +1,139 @@
+{
+  "scope": "Candidate two-source signal replay. Actual right-of-way behavior still awaits a native drive.",
+  "source": {
+    "archive_bytes": 1062644720,
+    "archive_sha256": "d6b23fbe03b3a65d9fd58db2cf66434296cdeb33f5a82c544a70ae317d8179c5",
+    "csv_entry": "signalPhaseTimeFusion.csv",
+    "csv_crc32": "255df57b",
+    "csv_uncompressed_bytes": 13687538719,
+    "source_rows": 38470153,
+    "source_rows_per_requested_junction": {
+      "3590": 15320,
+      "3083": 7079
+    },
+    "sample_rows_per_junction": {
+      "3590": 15320,
+      "3083": 7079
+    },
+    "selected_windows_utc_ms": [
+      [
+        1796137200000,
+        1796223600000
+      ]
+    ],
+    "source_url": "https://t-data.seoul.go.kr/dataprovide/download.do?id=16370",
+    "selected_window_labels_kst": [
+      [
+        "2026-12-02T00:00:00",
+        "2026-12-03T00:00:00"
+      ]
+    ],
+    "source_filename": "attachment;filename=\"signalPhaseTimeFusion_20261202.zip\";",
+    "licence": "Seoul T-DATA, attribution required (BY)",
+    "selected_columns": [
+      "TRSM_UTC_TIME",
+      "ITST_ID",
+      "EQMN_ID",
+      "SE_STSG_STAT_NM",
+      "NW_STSG_STAT_NM",
+      "NE_STSG_STAT_NM",
+      "SW_STSG_STAT_NM",
+      "REG_DT"
+    ],
+    "sample_compression": "gzip",
+    "sample_sha256": "75defa1401b8a42dbf6eef9348fa1decead36da63d8491fd2271686c53b40b7e"
+  },
+  "qualified_clock_rows_rejected": {
+    "3590": 3413,
+    "3083": 188
+  },
+  "shared_observed_windows": 38,
+  "common_start_kst": "2026-12-02T10:49:00.294000+09:00",
+  "common_end_kst": "2026-12-02T10:51:59.857000+09:00",
+  "longest_shared_observed_window_s": 179.563,
+  "numeric_speed_setting_kph": 28.75,
+  "simulator_trial_cap_kph": 30.0,
+  "leg_lengths_m_after_source_fit": [
+    23.30812309,
+    304.91009262,
+    52.8839284171
+  ],
+  "replay_start_kst": "2026-12-02T10:49:03+09:00",
+  "replay_end_kst": "2026-12-02T10:50:58+09:00",
+  "planned_observed_events": 8,
+  "signals": [
+    {
+      "site": "3590",
+      "field": "SE_STSG_STAT_NM",
+      "reporting_device": "CIB1130000200",
+      "events": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796176142264,
+          "last_previous_sample_utc_ms": null,
+          "first_observed_kst": "2026-12-02T10:49:02.264000+09:00"
+        },
+        {
+          "at_tick": 565,
+          "state": "Green",
+          "first_observed_utc_ms": 1796176171224,
+          "last_previous_sample_utc_ms": 1796176170145,
+          "first_observed_kst": "2026-12-02T10:49:31.224000+09:00"
+        },
+        {
+          "at_tick": 1426,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796176214294,
+          "last_previous_sample_utc_ms": 1796176213324,
+          "first_observed_kst": "2026-12-02T10:50:14.294000+09:00"
+        },
+        {
+          "at_tick": 1506,
+          "state": "Red",
+          "first_observed_utc_ms": 1796176218254,
+          "last_previous_sample_utc_ms": 1796176217354,
+          "first_observed_kst": "2026-12-02T10:50:18.254000+09:00"
+        }
+      ],
+      "window_max_gap_ms": 1821
+    },
+    {
+      "site": "3083",
+      "field": "SE_STSG_STAT_NM",
+      "reporting_device": "CIB1130050800",
+      "events": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796176142852,
+          "last_previous_sample_utc_ms": null,
+          "first_observed_kst": "2026-12-02T10:49:02.852000+09:00"
+        },
+        {
+          "at_tick": 378,
+          "state": "Green",
+          "first_observed_utc_ms": 1796176161852,
+          "last_previous_sample_utc_ms": 1796176160857,
+          "first_observed_kst": "2026-12-02T10:49:21.852000+09:00"
+        },
+        {
+          "at_tick": 1498,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796176217852,
+          "last_previous_sample_utc_ms": 1796176216856,
+          "first_observed_kst": "2026-12-02T10:50:17.852000+09:00"
+        },
+        {
+          "at_tick": 1558,
+          "state": "Red",
+          "first_observed_utc_ms": 1796176220853,
+          "last_previous_sample_utc_ms": 1796176219857,
+          "first_observed_kst": "2026-12-02T10:50:20.853000+09:00"
+        }
+      ],
+      "window_max_gap_ms": 1011
+    }
+  ],
+  "note": "The 2nd light turns yellow shortly after the earliest feasible arrival. The strict native and official crossing checks govern the result."
+}
