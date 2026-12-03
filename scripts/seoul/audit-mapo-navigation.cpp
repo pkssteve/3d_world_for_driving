@@ -5,6 +5,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <memory>
 #include <set>
@@ -92,11 +93,73 @@ bool check_crossing(dtNavMesh& mesh, const std::vector<Sample>& curbs, Sample& s
   }
   return false;
 }
+
+bool read_coordinate(const char* text, float& coordinate) {
+  char* end = nullptr;
+  coordinate = std::strtof(text, &end);
+  return end != text && !*end && std::isfinite(coordinate);
+}
+
+int audit_endpoints(dtNavMesh& mesh, char** coordinates) {
+  dtNavMeshQuery query;
+  if (dtStatusFailed(query.init(&mesh, 2048))) return 3;
+  dtQueryFilter filter;
+  filter.setIncludeFlags(PedestrianFlags);
+  constexpr std::array<float, 3> extents{3.f, 1.5f, 3.f};
+  std::array<Sample, 2> endpoints{};
+  std::array<unsigned char, 2> endpoint_areas{};
+  std::array<float, 2> offsets{};
+  for (int i = 0; i < 2; ++i) {
+    std::array<float, 3> source{0.f, .10f, 0.f};
+    if (!read_coordinate(coordinates[2 * i], source[0]) ||
+        !read_coordinate(coordinates[2 * i + 1], source[2])) {
+      std::fprintf(stderr, "Crossing endpoints must be finite east/south coordinates in meters.\n");
+      return 1;
+    }
+    auto& sample = endpoints[i];
+    if (dtStatusFailed(query.findNearestPoly(source.data(), extents.data(), &filter,
+                                             &sample.ref, sample.position.data()))) return 3;
+    if (!sample.ref) continue;
+    if (dtStatusFailed(mesh.getPolyArea(sample.ref, &endpoint_areas[i]))) return 3;
+    offsets[i] = std::hypot(source[0] - sample.position[0], source[2] - sample.position[2]);
+  }
+  const auto& start = endpoints[0];
+  const auto& finish = endpoints[1];
+  constexpr int limit = 128;
+  dtPolyRef path[limit]{};
+  int path_count = 0;
+  const bool reached = start.ref && finish.ref &&
+      dtStatusSucceed(query.findPath(start.ref, finish.ref, start.position.data(), finish.position.data(),
+                                     &filter, path, &path_count, limit)) &&
+      path_count > 0 && path[path_count - 1] == finish.ref;
+  int crossing_count = 0;
+  for (int i = 0; i < path_count; ++i) {
+    unsigned char area = 0;
+    if (dtStatusFailed(mesh.getPolyArea(path[i], &area))) return 3;
+    if (area == Crosswalk) ++crossing_count;
+  }
+  float straight[limit * 3]{};
+  int vertices = 0;
+  if (reached && dtStatusFailed(query.findStraightPath(start.position.data(), finish.position.data(), path,
+                                                        path_count, straight, nullptr, nullptr, &vertices, limit))) {
+    return 3;
+  }
+  std::printf(R"({"loaded":true,"found":[%s,%s],"horizontal_snap_m":[%.6f,%.6f],)"
+              R"("endpoint_area_codes":[%d,%d],"reaches_other_end":%s,"path_polygon_count":%d,)"
+              R"("crosswalk_polygon_count":%d,"carla_straight_xyz_m":[)",
+              start.ref ? "true" : "false", finish.ref ? "true" : "false", offsets[0], offsets[1],
+              endpoint_areas[0], endpoint_areas[1], reached ? "true" : "false", path_count, crossing_count);
+  for (int i = 0; i < vertices; ++i) {
+    std::printf("%s[%.6f,%.6f,%.6f]", i ? "," : "", straight[3 * i], straight[3 * i + 2], straight[3 * i + 1]);
+  }
+  std::puts("]}");
+  return reached ? 0 : 4;
+}
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 2) {
-    std::fprintf(stderr, "Usage: audit-mapo-navigation MapoGu.bin\n");
+  if (argc != 2 && argc != 6) {
+    std::fprintf(stderr, "Usage: audit-mapo-navigation MapoGu.bin [startEast startSouth finishEast finishSouth]\n");
     return 1;
   }
   auto mesh = load(argv[1]);
@@ -104,6 +167,7 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "Could not read the CARLA Detour mesh.\n");
     return 2;
   }
+  if (argc == 6) return audit_endpoints(*mesh, argv + 2);
   const dtNavMesh& network = *mesh;
   std::array<int, 64> areas{};
   std::set<std::pair<int, int>> sidewalk_glb_tiles;

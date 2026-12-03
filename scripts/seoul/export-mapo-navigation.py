@@ -27,7 +27,7 @@ AREAS = {
 }
 
 
-def write_obj(stream, district, tiles):
+def write_obj(stream, district, tiles, clip=None):
     offset = 1
     counts = Counter()
     minimum = np.full(3, np.inf)
@@ -39,6 +39,16 @@ def write_obj(stream, district, tiles):
             if name not in layers:
                 continue
             vertices, faces = layers[name]
+            if clip is not None:
+                low, high = clip
+                triangles = vertices[faces]
+                keep = (np.all(triangles.max(axis=1) >= low, axis=1) &
+                        np.all(triangles.min(axis=1) <= high, axis=1))
+                faces = faces[keep]
+                if not len(faces):
+                    continue
+                used, remapped = np.unique(faces, return_inverse=True)
+                vertices, faces = vertices[used], remapped.reshape(-1, 3)
             minimum = np.minimum(minimum, vertices.min(axis=0))
             maximum = np.maximum(maximum, vertices.max(axis=0))
             np.savetxt(stream, vertices, fmt="v %.6f %.6f %.6f")
@@ -48,6 +58,8 @@ def write_obj(stream, district, tiles):
             counts[name] += len(faces)
     if not counts["Road"] or not counts["Sidewalk"]:
         raise ValueError("The selected navigation extent requires both driving and pedestrian surfaces.")
+    if clip is not None:
+        minimum, maximum = clip
     return {"tiles": len(tiles), "vertices": offset - 1, "triangles_by_layer": dict(counts),
             "lower_bound_m": minimum.tolist(), "upper_bound_m": maximum.tolist()}
 
@@ -68,6 +80,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--tile", action="append", default=[], metavar="X_Y",
                         help="Optionally restrict the export to these 600 m tile IDs.")
+    parser.add_argument("--clip-min", nargs=3, type=float, metavar=("EAST", "UP", "SOUTH"),
+                        help="Set the lower local Recast bound in meters.")
+    parser.add_argument("--clip-max", nargs=3, type=float, metavar=("EAST", "UP", "SOUTH"),
+                        help="Set the upper local Recast bound in meters.")
     parser.add_argument("--recast-tile-cells", type=int,
                         help="Emit a .gset with this many 0.2 m cells per Recast tile edge.")
     parser.add_argument("--recast-monotone", action="store_true", help="Use monotone Recast partitions.")
@@ -78,9 +94,14 @@ def main():
     args = parser.parse_args()
     if args.output.exists() or args.output.suffix != ".obj":
         parser.error("The output must be a new .obj file.")
+    if (args.clip_min is None) != (args.clip_max is None):
+        parser.error("Provide both --clip-min and --clip-max.")
+    clip = None if args.clip_min is None else np.array([args.clip_min, args.clip_max])
+    if clip is not None and (not np.isfinite(clip).all() or not np.all(clip[0] < clip[1])):
+        parser.error("Clip bounds must be finite and lower than the corresponding upper bounds.")
     settings = args.output.with_suffix(".gset")
     tile_cells = 256 if args.recast_tile_cells is None else args.recast_tile_cells
-    custom_settings = args.recast_monotone or any(value is not None for value in
+    custom_settings = clip is not None or args.recast_monotone or any(value is not None for value in
                           (args.recast_tile_cells, args.recast_detail_spacing_m, args.recast_detail_error_m))
     if custom_settings and (settings.exists() or not 64 <= tile_cells <= 512):
         parser.error("Choose 64–512 cells and a new .gset output path.")
@@ -96,7 +117,7 @@ def main():
     tiles = [tile for key, tile in by_id.items() if not args.tile or key in args.tile]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile("w", encoding="ascii", dir=args.output.parent) as temporary:
-        result = write_obj(temporary, args.district, tiles)
+        result = write_obj(temporary, args.district, tiles, clip)
         temporary.flush()
         os.link(temporary.name, args.output)
     if custom_settings:

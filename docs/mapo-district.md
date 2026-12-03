@@ -729,3 +729,30 @@ Python의 openpyxl, pyproj, pyshp, NumPy와 Shapely가 필요합니다.
 --pedestrian-network network.csv --major-crosswalks crosswalks.csv --survey crossings.geojson.gz
 --district out/mapo-final --report audit.json`으로 다시 검증할 수 있습니다. 원본 도보망은 두 번
 다운로드할 때 행 순서가 달랐습니다. 노드와 링크 번호 순으로 정렬한 뒤 모든 열을 검증하면 내용의 SHA-256과 20개 후보가 일치했습니다.
+
+### 신수천주교회 보행 경로와 좌회전 접근로
+
+대로변 자료의 보행 링크 2282는 길이 27.634m 중 20.096m가 횡단보도
+`06-0000001322`의 조사 면형 안에 있습니다. 기존 마포 Detour에서 양쪽 끝을 보도에
+1.533m와 0m 옮기면 길이 28.951m의 연속 경로가 나왔습니다. 경로는 횡단 폴리곤
+5개를 지나며 조사 면형 안에 20.049m, 기존 GLB 도색 위에 19.292m가 있습니다.
+115×100m 범위만 따로 빌드한 Nav 파일은 78,776바이트입니다. 이 범위의 별도 Nav는 양안
+경로를 유지하고 첫 끝의 보도 투영 거리를 1.533m에서 1.467m로 줄였습니다.
+[신수천주교회 보행 경로 검증](../data/mapo-signal-tests/mapo-sinsucheon-pedestrian-conflict-geometry.json)
+
+같은 곳의 C-ITS 교차로 2259에서 차량 접근 차로 71610의 좌회전 경로가 보행 경로와
+차로 위치 `s=22.484m`에서 교차합니다. 공개 그룹20이 대응하는 차량 신호 위치는
+`s=32.480m`이므로 보행 경로가 그보다 9.996m 앞에 있습니다. 이후 차량과 보행자의
+공동 시험에서는 보행 경로 앞에 차량을 대기시키는 단계를 따로 둬야 합니다. 위 결과는
+정적 경로 계산이며 실제 차량의 정차 또는 보행자의 움직임은 측정하지 않았습니다.
+[서울 C-ITS 차로 및 노드](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10147) · [좌회전·보행 경로 검증](../data/mapo-signal-tests/mapo-sinsucheon-pedestrian-conflict-geometry.json)
+
+다음 명령은 기존 도로와 보도에서 해당 범위의 Recast 입력을 만듭니다. 이후 RecastBuilder로
+생성한 `.bin`을 `audit-mapo-navigation MapoGu.bin 4002.31914 3524.33273 3999.81155 3551.85236`에 지정하면
+이 두 위치의 Detour 경로와 횡단 폴리곤 수를 재현할 수 있습니다.
+
+```bash
+python scripts/seoul/export-mapo-navigation.py --district out/mapo-final --output out/Sinsu.obj \
+  --tile 6_-6 --clip-min 3945 -1 3485 --clip-max 4060 72 3585 \
+  --recast-tile-cells 176 --recast-monotone --recast-detail-spacing-m 1.2 --recast-detail-error-m .01
+```

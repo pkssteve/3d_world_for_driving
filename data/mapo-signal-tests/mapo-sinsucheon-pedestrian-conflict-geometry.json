@@ -1,0 +1,239 @@
+{
+  "source_link_id": "2282",
+  "source_crossing_id": "06-0000001322",
+  "tile_sha256": "d57690bacec1401430566849ee438da38c7ccda20c4df1dcc80c2adc6f6da807",
+  "source_turn": {
+    "public_cits_id": "2259",
+    "public_vehicle_signal_group": "20",
+    "roads": [
+      [
+        71610,
+        -1
+      ],
+      [
+        99316,
+        -1
+      ],
+      [
+        69198,
+        -1
+      ]
+    ],
+    "geometry_max_join_m": 0.010986328125,
+    "vehicle_swept_overlap_in_survey_crossing_m2": 17.739
+  },
+  "nearby_pedestrian_signal_points": [
+    [
+      {
+        "distance_m": 3.292571144407293,
+        "id": "03-0000059188"
+      },
+      {
+        "distance_m": 7.112682771569791,
+        "id": "03-0000062161"
+      },
+      {
+        "distance_m": 24.582211218907403,
+        "id": "03-0000006606"
+      },
+      {
+        "distance_m": 26.350982545571014,
+        "id": "03-0000062160"
+      }
+    ],
+    [
+      {
+        "distance_m": 5.887135886537312,
+        "id": "03-0000006606"
+      },
+      {
+        "distance_m": 10.695247139760028,
+        "id": "03-0000062163"
+      },
+      {
+        "distance_m": 25.807072568437,
+        "id": "03-0000059188"
+      },
+      {
+        "distance_m": 27.397315935955575,
+        "id": "03-0000062161"
+      }
+    ]
+  ],
+  "survey_link_length_m": 27.633642856681774,
+  "survey_link_in_crossing_polygon_m": 20.095618197532996,
+  "existing_detour_link_length_m": 28.950845160625086,
+  "existing_detour_link_inside_crossing_polygon_m": 20.04860702749113,
+  "existing_detour_path_hausdorff_difference_m": 3.7069990981701983,
+  "static_geometry": [
+    {
+      "layer": "Sidewalk",
+      "survey_intersection_m2": 0.0,
+      "official_link_on_mesh_m": 3.038453456411255,
+      "detour_path_on_mesh_m": 5.88258319259028,
+      "detour_path_mesh_gap_m": 0.0
+    },
+    {
+      "layer": "Crosswalk",
+      "survey_intersection_m2": 26.260609069634683,
+      "official_link_on_mesh_m": 0.0,
+      "detour_path_on_mesh_m": 19.291699488373467,
+      "detour_path_mesh_gap_m": 0.0
+    },
+    {
+      "layer": "Road",
+      "survey_intersection_m2": 52.56012117058507,
+      "official_link_on_mesh_m": 6.419272622518361,
+      "detour_path_on_mesh_m": 6.415520738011202,
+      "detour_path_mesh_gap_m": 0.0
+    },
+    {
+      "layer": "Buildings",
+      "survey_intersection_m2": 0.0,
+      "official_link_on_mesh_m": 0.0,
+      "detour_path_on_mesh_m": 0.0,
+      "detour_path_mesh_gap_m": 3.7315676798074753
+    }
+  ],
+  "detour": {
+    "loaded": true,
+    "found": [
+      true,
+      true
+    ],
+    "horizontal_snap_m": [
+      1.533447,
+      0.0
+    ],
+    "endpoint_area_codes": [
+      1,
+      1
+    ],
+    "reaches_other_end": true,
+    "path_polygon_count": 8,
+    "crosswalk_polygon_count": 5,
+    "carla_straight_xyz_m": [
+      [
+        4002.319092,
+        3525.866211,
+        0.032
+      ],
+      [
+        3998.256592,
+        3528.066162,
+        0.042
+      ],
+      [
+        3998.456543,
+        3542.46582,
+        0.042
+      ],
+      [
+        3998.856445,
+        3551.265869,
+        0.042
+      ],
+      [
+        3999.811523,
+        3551.852295,
+        0.042
+      ]
+    ]
+  },
+  "scope": "Static Detour and CARLA lane geometry comparison. No actors spawned.",
+  "navigation_base_sha256": "13a70fa3e1b46dbb04daf965137432a5daa856b125994e535e5a12773edf6187",
+  "official_link_endpoints_enu_m": [
+    [
+      4002.3191384490183,
+      -3524.3327268976523
+    ],
+    [
+      3999.8115547010457,
+      -3551.8523606393564
+    ]
+  ],
+  "original_pedestrian_network_browser_source": "https://data.seoul.go.kr/dataList/OA-21209/S/1/datasetView.do",
+  "cropped_navigation": {
+    "bound_m": {
+      "lower_bound_m": [
+        3945.0,
+        -1.0,
+        3485.0
+      ],
+      "upper_bound_m": [
+        4060.0,
+        72.0,
+        3585.0
+      ]
+    },
+    "bytes": 78776,
+    "sha256": "3f10e44c27a11abc1d8a6fb047c7414c842c2c15340696890f7151063bab9d4c",
+    "route_length_m": 30.34963635976209,
+    "route_in_survey_m": 20.048394086859826,
+    "trace_hausdorff_to_district_nav_m": 1.6680124816390622,
+    "verified_byte_reproduction": true,
+    "build_peak_rss_kb": 8576,
+    "detour": {
+      "loaded": true,
+      "found": [
+        true,
+        true
+      ],
+      "horizontal_snap_m": [
+        1.467285,
+        0.0
+      ],
+      "endpoint_area_codes": [
+        1,
+        1
+      ],
+      "reaches_other_end": true,
+      "path_polygon_count": 8,
+      "crosswalk_polygon_count": 6,
+      "carla_straight_xyz_m": [
+        [
+          4002.319092,
+          3525.800049,
+          0.030585
+        ],
+        [
+          3998.199951,
+          3526.199951,
+          0.04
+        ],
+        [
+          3998.199951,
+          3527.199951,
+          0.04
+        ],
+        [
+          3998.399902,
+          3536.0,
+          0.04
+        ],
+        [
+          3998.800049,
+          3551.199951,
+          0.04
+        ],
+        [
+          3999.811523,
+          3551.852295,
+          0.039391
+        ]
+      ]
+    }
+  },
+  "vehicle_conflict": {
+    "native_map_geometry_sha256": "d63415c04829dbb38e8cf4563ebe3b6c8aff60591d03b71c1c0972210af9551e",
+    "carla_xy_m": [
+      3998.3897353242032,
+      3537.6546028355488
+    ],
+    "approach_road_id": 71610,
+    "approach_lane_id": -1,
+    "approach_conflict_s_m": 22.48416519165041,
+    "approach_vehicle_signal_s_m": 32.48048802,
+    "upstream_distance_to_vehicle_signal_m": 9.996322828349594
+  }
+}
