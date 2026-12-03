@@ -1,0 +1,400 @@
+{
+  "scope": "Restricted Mangwon source straight path geometry. The full district junction movement set is a separate verification target.",
+  "public_sites_and_straight_groups": [
+    [
+      "3863",
+      "80"
+    ],
+    [
+      "3867",
+      "80"
+    ]
+  ],
+  "source_branch_osm_node": "13964732107",
+  "source_xodr_junction": "518",
+  "distance_to_nearest_seoul_map_intersection_m": 67.17,
+  "baseline_forward_link": [
+    [
+      80177,
+      -3
+    ],
+    [
+      83344,
+      -1
+    ],
+    [
+      66308,
+      -2
+    ]
+  ],
+  "companion_geometry_scope": "The same source route moves from the outer 3-lane road into the outer one of two modeled departure lanes.",
+  "seoul_markings": {
+    "dataset_url": "https://data.seoul.go.kr/dataList/OA-15537/S/1/datasetView.do",
+    "catalog_url": "https://www.data.go.kr/data/15047265/fileData.do",
+    "source_basename": "A058_L.shp",
+    "archive_sha256": "6a930a8b70b76f6fd0e2ee5576f2ca666620396ac3653e9a7ca28bdec8a00120",
+    "archive_member_date": "2021-08-09",
+    "approach_boundary_ids": [
+      "11-0000167279",
+      "11-0000167278"
+    ],
+    "outlet_boundary_ids": [
+      "11-0000162522",
+      "11-0000162521"
+    ],
+    "observed_relative_approach_center_left_m": [
+      0.9555,
+      1.0015
+    ],
+    "observed_relative_outlet_center_left_m": [
+      0.6275,
+      0.6925
+    ],
+    "published_source_site_record_note": "The closest mapped Seoul junction is 3867. A058_L provides lane markings near source junction 518."
+  },
+  "weather": "No physical weather or live signal timing in the in-memory geometry test.",
+  "edit": {
+    "scope": "Restricted source through movement. Other branches at original junction 518 require a separate survey.",
+    "source_fixture_sha256": "4301b588a6994939c521f0d7ade6b2545713886d24b5fda4612b7da1b0a382b4",
+    "candidate_fixture_sha256": "0b4b410a6143ed0006ef5a7e97c4e870c237d86bf6cb0388a5b61c39b15159dd",
+    "connector": 83344,
+    "old_connector_length_m": 7.52511064,
+    "new_connector_length_m": 10.495481183506246,
+    "affected_roads": [
+      87529,
+      80177,
+      83344,
+      66308
+    ],
+    "survey_approach_shift_left_m": 0.95,
+    "survey_departure_shift_left_m": 0.75,
+    "constant_departure_offset_length_m": 36.0,
+    "road_links_preserved": true,
+    "source_through_lane_itinerary": [
+      [
+        80177,
+        -3
+      ],
+      [
+        83344,
+        -1
+      ],
+      [
+        66308,
+        -2
+      ]
+    ]
+  },
+  "before": {
+    "fixture_sha256": "4301b588a6994939c521f0d7ade6b2545713886d24b5fda4612b7da1b0a382b4",
+    "fixture_roads": 41,
+    "route_candidates": 3,
+    "native_routes_passed": 0,
+    "unique_lane_transitions": 40,
+    "passed_lane_transitions": 39,
+    "max_observed_join_gap_m": 4.04170608521768,
+    "rejected_transitions": [
+      {
+        "source": [
+          80177,
+          -3
+        ],
+        "target": [
+          83344,
+          -1
+        ],
+        "forward_choices": [
+          [
+            83344,
+            -1
+          ]
+        ],
+        "join_gap_m": 4.04170608521768,
+        "height_gap_m": 0.0,
+        "pitch_delta_deg": 0.0,
+        "result": "join_distance"
+      }
+    ]
+  },
+  "after": {
+    "fixture_sha256": "0b4b410a6143ed0006ef5a7e97c4e870c237d86bf6cb0388a5b61c39b15159dd",
+    "fixture_roads": 41,
+    "route_candidates": 3,
+    "native_routes_passed": 3,
+    "unique_lane_transitions": 40,
+    "passed_lane_transitions": 40,
+    "max_observed_join_gap_m": 0.0030198527531379348,
+    "rejected_transitions": []
+  },
+  "runtime_fixture": {
+    "scope": "Restricted source through movement. Other branches at original junction 518 require a separate survey.",
+    "source_fixture_sha256": "6477926b5f017993b76316a9cae868a906b9a6fd183e9c86a5843c2c3c5445cd",
+    "candidate_fixture_sha256": "f54144d511e3244d0591a5fd482e3e89ead9ab9cff204729efead5320090887f",
+    "connector": 83344,
+    "old_connector_length_m": 7.52511064,
+    "new_connector_length_m": 10.495481183506246,
+    "affected_roads": [
+      87529,
+      80177,
+      83344,
+      66308
+    ],
+    "survey_approach_shift_left_m": 0.95,
+    "survey_departure_shift_left_m": 0.75,
+    "constant_departure_offset_length_m": 36.0,
+    "road_links_preserved": true,
+    "source_through_lane_itinerary": [
+      [
+        80177,
+        -3
+      ],
+      [
+        83344,
+        -1
+      ],
+      [
+        66308,
+        -2
+      ]
+    ],
+    "excluded_source_connectors": [
+      "83345",
+      "83346"
+    ],
+    "route_pair": [
+      "1567",
+      "519"
+    ]
+  },
+  "static_car_body": {
+    "original": {
+      "approach": {
+        "curve_geometry_samples": 102,
+        "original_road_tile_support_samples": 102,
+        "lower_clearance_bound_m": 0.901105719717419,
+        "maximum_finite_difference_curvature_inverse_m": 0.029891947530923925,
+        "marks": {
+          "11-0000158096": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 3.4005511696683035,
+            "minimum_box_clearance_m": 0.901105719717419,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162521": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 6.997098870238294,
+            "minimum_box_clearance_m": 5.058541996235831,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162522": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 9.18505739373459,
+            "minimum_box_clearance_m": 6.558922082362726,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000381103": {
+            "category": "001",
+            "centerline_distance_to_marking_m": 9.943389310924086,
+            "minimum_box_clearance_m": 8.371995840028507,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          }
+        }
+      },
+      "connector": {
+        "curve_geometry_samples": 169,
+        "original_road_tile_support_samples": 169,
+        "lower_clearance_bound_m": 0.0,
+        "maximum_finite_difference_curvature_inverse_m": 1.7744980324850064,
+        "marks": {
+          "11-0000158096": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 1.7216373565493153,
+            "minimum_box_clearance_m": 0.0,
+            "marking_inside_vehicle_sweep_length_m": 0.14382983962615675
+          },
+          "11-0000162521": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 2.391818991704113,
+            "minimum_box_clearance_m": 0.6962057305554492,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162522": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 0.9801887571251405,
+            "minimum_box_clearance_m": 0.0,
+            "marking_inside_vehicle_sweep_length_m": 3.3232170874455527
+          },
+          "11-0000381103": {
+            "category": "001",
+            "centerline_distance_to_marking_m": 5.809892501997768,
+            "minimum_box_clearance_m": 4.114651346079221,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          }
+        }
+      },
+      "departure": {
+        "curve_geometry_samples": 779,
+        "original_road_tile_support_samples": 779,
+        "lower_clearance_bound_m": 0.0,
+        "maximum_finite_difference_curvature_inverse_m": 0.089926688525123,
+        "marks": {
+          "11-0000158096": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 4.335983103215704,
+            "minimum_box_clearance_m": 3.24049860550045,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162521": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 2.3472699958246173,
+            "minimum_box_clearance_m": 1.2562706978762588,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162522": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 1.0072814870114264,
+            "minimum_box_clearance_m": 0.0,
+            "marking_inside_vehicle_sweep_length_m": 32.99424485919307
+          },
+          "11-0000381103": {
+            "category": "001",
+            "centerline_distance_to_marking_m": 5.788407005552878,
+            "minimum_box_clearance_m": 4.702552733715429,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          }
+        }
+      }
+    },
+    "aligned": {
+      "approach": {
+        "curve_geometry_samples": 102,
+        "original_road_tile_support_samples": 102,
+        "lower_clearance_bound_m": 1.0700180718964118,
+        "maximum_finite_difference_curvature_inverse_m": 0.029891947530923925,
+        "marks": {
+          "11-0000158096": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 3.7170682946136386,
+            "minimum_box_clearance_m": 1.0700180718964118,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162521": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 6.201834778367827,
+            "minimum_box_clearance_m": 4.140367596987665,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162522": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 8.956915545627592,
+            "minimum_box_clearance_m": 6.397730092777694,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000381103": {
+            "category": "001",
+            "centerline_distance_to_marking_m": 9.048942906252543,
+            "minimum_box_clearance_m": 7.426515048775878,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          }
+        }
+      },
+      "connector": {
+        "curve_geometry_samples": 235,
+        "original_road_tile_support_samples": 169,
+        "lower_clearance_bound_m": 0.20136408307733833,
+        "maximum_finite_difference_curvature_inverse_m": 0.9659101867582301,
+        "marks": {
+          "11-0000158096": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 2.2796909111347317,
+            "minimum_box_clearance_m": 0.7454847272023565,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162521": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 1.6415776315664847,
+            "minimum_box_clearance_m": 0.20136408307733833,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162522": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 1.7140566260246146,
+            "minimum_box_clearance_m": 0.631664391533863,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000381103": {
+            "category": "001",
+            "centerline_distance_to_marking_m": 5.0596503708252705,
+            "minimum_box_clearance_m": 3.619706471230677,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          }
+        }
+      },
+      "departure": {
+        "curve_geometry_samples": 779,
+        "original_road_tile_support_samples": 779,
+        "lower_clearance_bound_m": 0.5062433864545905,
+        "maximum_finite_difference_curvature_inverse_m": 0.089926688525123,
+        "marks": {
+          "11-0000158096": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 5.085904338195713,
+            "minimum_box_clearance_m": 3.9904198404804583,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162521": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 1.5973298500612476,
+            "minimum_box_clearance_m": 0.5062433864545905,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000162522": {
+            "category": "008",
+            "centerline_distance_to_marking_m": 1.7572079926815047,
+            "minimum_box_clearance_m": 0.6690043513833016,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          },
+          "11-0000381103": {
+            "category": "001",
+            "centerline_distance_to_marking_m": 5.038479475756166,
+            "minimum_box_clearance_m": 3.9526248329088913,
+            "marking_inside_vehicle_sweep_length_m": 0.0
+          }
+        }
+      }
+    },
+    "seoul_marking_archive_sha256": "6a930a8b70b76f6fd0e2ee5576f2ca666620396ac3653e9a7ca28bdec8a00120",
+    "existing_road_tile_sha256": "27862b3bc82d9c97a9f6ccd4e59db9dc8e0208b8fdd3176b72ffa4651e680e20",
+    "reference_box": {
+      "front_m": 2.4251081738620996,
+      "rear_m": 2.3666713442653418,
+      "half_width_m": 1.081725001335144,
+      "source": "M26 CARLA vehicle.tesla.model3"
+    }
+  },
+  "analytic_curve_screen": {
+    "mangwon-arc-screen": {
+      "count": 121,
+      "accepted_count": 0,
+      "curve_curvature_limit_inverse_m": 0.2,
+      "clearance_required_m": 0.15
+    },
+    "mangwon-aligned-both-arc-screen": {
+      "count": 121,
+      "accepted_count": 15,
+      "curve_curvature_limit_inverse_m": 0.2,
+      "clearance_required_m": 0.15
+    },
+    "mangwon-aligned-sibling-arc-screen": {
+      "count": 121,
+      "accepted_count": 0,
+      "curve_curvature_limit_inverse_m": 0.2,
+      "clearance_required_m": 0.15
+    }
+  },
+  "archive": {
+    "name": "mapo-mangwon-survey-through-topology.zip",
+    "bytes": 63769,
+    "sha256": "a9ac969097d9ef2db3ff1cd24ad38dc7f6e1cc0bce0960265d223aca8c978771"
+  }
+}
