@@ -1,0 +1,201 @@
+{
+  "scope": "Isolated CARLA reference vehicle. Local map and available official source signals.",
+  "first_trial": {
+    "scope": "CARLA reference vehicle and procedural road, isolated test",
+    "stages": {
+      "original": {
+        "native_signals": 4,
+        "expected_native_signals": 4,
+        "native_lane_associations_passed": 4,
+        "surface": {
+          "rays": 30,
+          "within_0_20_m": 30,
+          "rays_with_any_hit": 30,
+          "maximum_closest_hit_height_difference_m": 0.15138520300388336
+        },
+        "passed": null,
+        "observed_red_holds": [],
+        "observed_signal_phase_changes": null,
+        "goal": null,
+        "last_sample": null,
+        "recorded_contact_events": null,
+        "red_crossings": null,
+        "vehicle_occupancy": null
+      },
+      "trimmed": {
+        "native_signals": 4,
+        "expected_native_signals": 4,
+        "native_lane_associations_passed": 4,
+        "surface": {
+          "rays": 30,
+          "within_0_20_m": 30,
+          "rays_with_any_hit": 30,
+          "maximum_closest_hit_height_difference_m": 0.10869532823562622
+        },
+        "passed": null,
+        "observed_red_holds": [],
+        "observed_signal_phase_changes": null,
+        "goal": null,
+        "last_sample": null,
+        "recorded_contact_events": null,
+        "red_crossings": null,
+        "vehicle_occupancy": null
+      }
+    },
+    "renderer_release": "M32 CARLA renderer released 2026-12-03T17:04:31.991Z (port 2816, PID 282011)"
+  },
+  "retry": {
+    "scope": "CARLA reference vehicle and procedural road, isolated test",
+    "stages": {
+      "trimmed": {
+        "native_signals": 4,
+        "expected_native_signals": 4,
+        "native_lane_associations_passed": 4,
+        "surface": {
+          "rays": 30,
+          "within_0_20_m": 30,
+          "rays_with_any_hit": 30,
+          "maximum_closest_hit_height_difference_m": 0.10869532823562622
+        },
+        "passed": true,
+        "observed_red_holds": [
+          {
+            "junction": "2597",
+            "bumper_clearance_m": 4.0777740478515625,
+            "sim_s": 8.450000125914812
+          }
+        ],
+        "observed_signal_phase_changes": [
+          {
+            "frame": 38,
+            "open_roads_by_junction": {},
+            "observed_state_by_id": {
+              "cits_3083_50_70353": "Red",
+              "cits_3083_60_76778": "Red",
+              "cits_3083_80_78802": "Red",
+              "cits_3083_30_81653": "Red"
+            },
+            "native_state_settling_frames": [
+              {
+                "frame": 38,
+                "mismatches": {}
+              }
+            ]
+          },
+          {
+            "frame": 218,
+            "open_roads_by_junction": {
+              "2597": 76778
+            },
+            "observed_state_by_id": {
+              "cits_3083_50_70353": "Red",
+              "cits_3083_60_76778": "Green",
+              "cits_3083_80_78802": "Red",
+              "cits_3083_30_81653": "Red"
+            },
+            "native_state_settling_frames": [
+              {
+                "frame": 218,
+                "mismatches": {}
+              }
+            ]
+          }
+        ],
+        "goal": {
+          "frame": 543,
+          "sim_time_s": 24.75000036880374,
+          "reference_detected_red_signal_id": null,
+          "xyz_m": [
+            -910.5234375,
+            -650.4600830078125,
+            1.8975744247436523
+          ],
+          "front_xyz_m": [
+            -912.3937377929688,
+            -652.0028076171875,
+            1.955459713935852
+          ],
+          "road_lane_s": [
+            73494,
+            -2,
+            22.13672065734863
+          ],
+          "front_road_lane_s": [
+            73494,
+            -2,
+            24.391609907150233
+          ],
+          "speed_mps": 3.8271279335021973,
+          "signal": null,
+          "signal_state": "Green",
+          "steering": -0.008971212431788445,
+          "throttle": 0.23750875890254974,
+          "brake": 0.0,
+          "planned_lane_occupancy": {
+            "progress_m": 197.21290949865667,
+            "center_error_m": 0.037288339228917715,
+            "body_outside_area_m2": 0.0
+          }
+        },
+        "last_sample": {
+          "frame": 543,
+          "sim_time_s": 24.75000036880374,
+          "reference_detected_red_signal_id": null,
+          "xyz_m": [
+            -910.5234375,
+            -650.4600830078125,
+            1.8975744247436523
+          ],
+          "front_xyz_m": [
+            -912.3937377929688,
+            -652.0028076171875,
+            1.955459713935852
+          ],
+          "road_lane_s": [
+            73494,
+            -2,
+            22.13672065734863
+          ],
+          "front_road_lane_s": [
+            73494,
+            -2,
+            24.391609907150233
+          ],
+          "speed_mps": 3.8271279335021973,
+          "signal": null,
+          "signal_state": "Green",
+          "steering": -0.008971212431788445,
+          "throttle": 0.23750875890254974,
+          "brake": 0.0,
+          "planned_lane_occupancy": {
+            "progress_m": 197.21290949865667,
+            "center_error_m": 0.037288339228917715,
+            "body_outside_area_m2": 0.0
+          }
+        },
+        "recorded_contact_events": [],
+        "red_crossings": [],
+        "vehicle_occupancy": {
+          "source_lane_sample_step_at_most_m": 0.125,
+          "lane_boundary_buffer_m": 0.05,
+          "evaluated_ticks": 494,
+          "recorded_body_outside_ticks": 0,
+          "maximum_body_outside_area_m2": 0.0,
+          "maximum_center_error_m": 0.21815125318889814,
+          "largest_backwards_step_m": 0.0,
+          "nearer_non_route_labels": 31,
+          "max_center_error_when_nearer_non_route_label_m": 0.08648398133064424,
+          "net_forward_distance_m": 85.21292628185365
+        }
+      }
+    },
+    "renderer_release": "M32.1 CARLA renderer released 2026-12-03T17:08:21.279Z (port 2828, PID 282853)"
+  },
+  "shared_original_install_xodr_sha256": "1717e6a9562c481de0be56a128182e0e85a155641ba5c5d8b80e6201db4e7d85",
+  "first_failure": "Single-junction source inventory uses junction_id. The original client requested junctions before vehicle spawn.",
+  "archive": {
+    "filename": "mapo-worldcup9-native-seam-trial.zip",
+    "bytes": 42058,
+    "sha256": "b812293d31c7de70ee610b93d68d865a87cef186a860e7648ed42aaec70cb4ba"
+  }
+}

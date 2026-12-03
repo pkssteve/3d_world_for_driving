@@ -1,0 +1,134 @@
+{
+  "scope": "Isolated CARLA reference vehicle. Local map and available official source signals.",
+  "first_trial": {
+    "scope": "Official historical straight phases driven by an isolated native reference vehicle.",
+    "native_passed": false,
+    "observations_passed": true,
+    "native_phase_events": 8,
+    "native_state_readbacks": 976,
+    "expected_events": 8,
+    "distance_m": 380.02265679128186,
+    "duration_s": 76.9,
+    "maximum_speed_kph": 29.621186828613283,
+    "red_holds": 1,
+    "red_crossings": [],
+    "yellow_crossings": [],
+    "contacts": [],
+    "occupancy": {
+      "source_lane_sample_step_at_most_m": 0.125,
+      "lane_boundary_buffer_m": 0.05,
+      "evaluated_ticks": 1538,
+      "recorded_body_outside_ticks": 18,
+      "maximum_body_outside_area_m2": 1.766856752996017,
+      "maximum_center_error_m": 0.31366320866397235,
+      "largest_backwards_step_m": 0.0,
+      "nearer_non_route_labels": 21,
+      "max_center_error_when_nearer_non_route_label_m": 0.1779674489633615,
+      "net_forward_distance_m": 380.02265679128186
+    },
+    "crossings": [
+      {
+        "site": "3590",
+        "native_state": "Green",
+        "driven_time_s": 30.900000000000002,
+        "official_adjacent_samples_both_green": true,
+        "official_support_gap_s": 1.821,
+        "seconds_to_first_observed_other_color": 40.394,
+        "reference_stopped": true
+      },
+      {
+        "site": "3083",
+        "native_state": "Green",
+        "driven_time_s": 69.65,
+        "official_adjacent_samples_both_green": true,
+        "official_support_gap_s": 1.0,
+        "seconds_to_first_observed_other_color": 5.202,
+        "reference_stopped": false
+      }
+    ],
+    "renderer_release": "M34 CARLA renderer released 2026-12-03T17:07:23.793Z (port 2824, PID 282617)",
+    "stop_bumper_clearance_m": {
+      "3590": 12.670568840886586
+    }
+  },
+  "retry": {
+    "scope": "Official historical straight phases driven by an isolated native reference vehicle.",
+    "native_passed": true,
+    "observations_passed": true,
+    "native_phase_events": 8,
+    "native_state_readbacks": 976,
+    "expected_events": 8,
+    "distance_m": 378.66495115565044,
+    "duration_s": 77.0,
+    "maximum_speed_kph": 29.681433105468752,
+    "red_holds": 1,
+    "red_crossings": [],
+    "yellow_crossings": [],
+    "contacts": [],
+    "occupancy": {
+      "source_lane_sample_step_at_most_m": 0.125,
+      "lane_boundary_buffer_m": 0.05,
+      "evaluated_ticks": 1540,
+      "recorded_body_outside_ticks": 0,
+      "maximum_body_outside_area_m2": 0.0,
+      "maximum_center_error_m": 0.2931579875822849,
+      "largest_backwards_step_m": 0.0,
+      "nearer_non_route_labels": 20,
+      "max_center_error_when_nearer_non_route_label_m": 0.17883278780702255,
+      "net_forward_distance_m": 378.66495115565044
+    },
+    "crossings": [
+      {
+        "site": "3590",
+        "native_state": "Green",
+        "driven_time_s": 31.0,
+        "official_adjacent_samples_both_green": true,
+        "official_support_gap_s": 1.821,
+        "seconds_to_first_observed_other_color": 40.294,
+        "reference_stopped": true
+      },
+      {
+        "site": "3083",
+        "native_state": "Green",
+        "driven_time_s": 69.7,
+        "official_adjacent_samples_both_green": true,
+        "official_support_gap_s": 1.0,
+        "seconds_to_first_observed_other_color": 5.152,
+        "reference_stopped": false
+      }
+    ],
+    "renderer_release": "M34.1 CARLA renderer released 2026-12-03T17:09:39.334Z (port 2832, PID 283067)",
+    "stop_bumper_clearance_m": {
+      "3590": 13.247510581761528
+    }
+  },
+  "shared_original_install_xodr_sha256": "1717e6a9562c481de0be56a128182e0e85a155641ba5c5d8b80e6201db4e7d85",
+  "first_failure": "Spawn station 1.5 m left the vehicle rear footprint before the lane start.",
+  "start_footprint_measurement": [
+    {
+      "start_station_m": 1.5,
+      "progress_m": 1.4999984817145453,
+      "center_error_m": 1.542044290659061e-05,
+      "body_outside_area_m2": 1.766856752996017
+    },
+    {
+      "start_station_m": 3.0,
+      "progress_m": 3.0000142533737697,
+      "center_error_m": 2.1519885051370017e-06,
+      "body_outside_area_m2": 0.0
+    }
+  ],
+  "route_settings": {
+    "target_speed_kph": 28.75,
+    "maximum_allowed_speed_kph": 30.0,
+    "braking_probe_lookahead_m": 12.0,
+    "start_kst": "2026-12-02T10:49:03+09:00",
+    "end_kst": "2026-12-02T10:50:58+09:00",
+    "fixture_sha256": "8e198a6dc124dc4ff3fd93f78a7ba8c2707417690013a43fa07b51bbfc987aa9"
+  },
+  "archive": {
+    "filename": "mapo-worldcup7-worldcup9-historical-through.zip",
+    "bytes": 239854,
+    "sha256": "2b3fc31f1cfd6295b2e2be4d0071d85ef351ac85748ba534aa91b8305aa9929d"
+  }
+}
