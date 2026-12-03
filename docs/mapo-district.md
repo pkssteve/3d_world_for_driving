@@ -205,6 +205,28 @@ CARLA 소스 루트에 `scripts/seoul/carla-0.9.15-sangam-asset-tags.patch`를 �
 마포구 가져오기 패치는 건물, 기둥, 식생, 수면을 CARLA 의미 분할 경로에 따로 배치합니다.
 [CARLA 사용자 지도 가이드](https://carla.readthedocs.io/en/0.9.15/tuto_M_custom_map_overview/)
 
+전체 자료를 푼 폴더에서 아래 명령으로 UE 가져오기 폴더를 따로 만들 수 있습니다.
+검증 파일과 Nav는 가져오기 설정 검색 범위 밖에 둡니다. CARLA 0.9.15의 실제
+`Import.py`로 준비 폴더를 확인했습니다. MapoGu 설정 하나를 찾았으며, 단위 변환을
+사용하고 각 메시를 유지하는 FBX 설정을 출력했습니다. 691개 FBX 객체의 이름은
+준비 패치에서 여덟 개의 의미 분할 폴더에 배정됩니다.
+[Unreal 가져오기 사전 검증](mapo-unreal-import-preflight.json) · [CARLA 가져오기 코드](https://github.com/carla-simulator/carla/blob/0.9.15/Util/BuildTools/Import.py)
+
+```bash
+python scripts/seoul/stage-mapo-unreal-import.py --assets out/mapo-final \
+  --signal-compatibility out/mapo-compatibility --output out/mapo-import-stage
+```
+
+`out/mapo-import-stage/Import/MapoGu` 폴더를 CARLA 소스의 `Import/`로 옮겨
+`make import`를 실행합니다. 생성된 `Unreal/CarlaUE4/Content/MapoGu/Maps/MapoGu/Nav/`에
+준비 폴더의 `Nav/MapoGu.bin`을 두면 같은 94개 GLB에서 구운 Nav를 사용할 수 있습니다.
+
+차선 도색의 표본 중 도로 표면과 수평으로 겹친 7,390개에서 도색은 도로보다 중앙값
+28.0mm 높았습니다. `carla-0.9.15-mapo-visual-road-markings.patch`는 MapoGu의
+도색을 시각 메시로 사용하도록 해당 메시 컴포넌트의 충돌을 끕니다. 별도 패치를
+기존 의미 분할 패치 뒤 CARLA 0.9.15 소스에 적용할 수 있음을 검증했습니다.
+이번 환경에는 UE4Editor가 없어 패치를 빌드한 전체 지도의 충돌 검증이 남아 있습니다.
+
 ## 보행자 경로 파일 생성
 
 CARLA용 RecastBuilder를 준비한 뒤 GLB의 보행로와 횡단보도 등을 OBJ로 내보냅니다.

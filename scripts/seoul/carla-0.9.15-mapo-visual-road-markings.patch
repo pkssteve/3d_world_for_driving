@@ -1,0 +1,16 @@
+--- a/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Commandlet/PrepareAssetsForCookingCommandlet.cpp
++++ b/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Commandlet/PrepareAssetsForCookingCommandlet.cpp
+@@ -206,6 +206,13 @@
+         UStaticMeshComponent *MeshComponent = MeshActor->GetStaticMeshComponent();
+         MeshComponent->SetStaticMesh(CastChecked<UStaticMesh>(MeshAsset));
+         MeshActor->SetActorLabel(AssetName, true);
++
++        // Mapo-gu overlays are painted geometry, above the physical pavement.
++        if (AssetName.Contains(TEXT("_MapoGu_")) &&
++            (AssetName.Contains(SSTags::R_MARKING1) || AssetName.Contains(SSTags::R_MARKING2)))
++        {
++          MeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
++        }
+
+         // set complex collision as simple in asset
+         UBodySetup *BodySetup = MeshAsset->BodySetup;

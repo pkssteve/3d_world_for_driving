@@ -1,0 +1,62 @@
+{
+  "scope": "Offline FBX import preflight for the stock 0.9.15 cooking path.",
+  "fbx_names_verified": 691,
+  "semantic_folder_counts": {
+    "Vegetation": 89,
+    "RoadLine": 118,
+    "Road": 77,
+    "SideWalk": 76,
+    "Building": 68,
+    "Pole": 118,
+    "Terrain": 93,
+    "Water": 52
+  },
+  "unassigned_names": [],
+  "legend": {
+    "Road_Road": "Road",
+    "Road_Marking": "RoadLine",
+    "Road_Marking_Yellow": "RoadLine",
+    "Road_Sidewalk": "SideWalk",
+    "Terrain_Ground": "Terrain",
+    "Terrain_Rail": "Terrain",
+    "Terrain_Water": "Water",
+    "Grass_Park": "Vegetation",
+    "Grass_Tree": "Vegetation",
+    "Sangam_Building": "Building",
+    "Sangam_Pole": "Pole"
+  },
+  "supplied_import_json": {
+    "maps": [
+      {
+        "name": "MapoGu",
+        "source": "MapoGu.fbx",
+        "xodr": "MapoGu.xodr",
+        "use_carla_materials": false
+      }
+    ],
+    "props": []
+  },
+  "ue4_editor_available_via_ue4_root": false,
+  "collision_paint_geometry": {
+    "RoadLine": {
+      "total_samples": 7392,
+      "on_a_projected_road_triangle": 7390,
+      "offset_above_road_p05_p50_p95_mm": [
+        25.205421447753917,
+        28.0000027269125,
+        30.652350187301636
+      ],
+      "matches_above_road_5_to_50_mm": 7369
+    },
+    "Crosswalk": {
+      "total_samples": 1280,
+      "on_a_projected_road_triangle": 654,
+      "offset_above_road_p05_p50_p95_mm": [
+        -8961.999893188477,
+        37.99999877810478,
+        254.36083897948313
+      ],
+      "matches_above_road_5_to_50_mm": 442
+    }
+  }
+}
