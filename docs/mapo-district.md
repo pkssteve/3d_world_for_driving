@@ -545,6 +545,18 @@ OpenDRIVE 높이에 적용하려면 교량과 지하도로의 상대 높이, 건
 담았습니다. 노면에 적용하려면 지면 표고와 실제 도로의 높이를 대조하는 검증이 필요합니다.
 [서울시 등고선·표고점 자료](https://data.seoul.go.kr/dataList/OA-22241/F/1/datasetView.do) · [OSM 모래내로](https://www.openstreetmap.org/way/37400418)
 
+모래내로의 원본 OpenDRIVE 77582번 도로와 −1번 차로에서 264.04m에 걸쳐
+134개 위치를 검사했습니다. 두 판본에서 모든 위치의 표고를 비교할 수 있었고 차이의
+95백분위수는 0.87m였습니다. 두 지면 표고를 평균해 일정 경사로 맞추었을 때 기울기는
++5.687%, 잔차 RMSE는 1.81m였습니다. 원본 차로의 고도차는 −0.944m였습니다.
+
+회생제동 비교를 위한 별도 OpenDRIVE 두 개는 같은 차로에 +5.687%와 −5.687%의
+경사를 적용합니다. CARLA 지도 파서에서 각 끝의 고도 변화는 +15.016m와 −15.016m였고,
+134개 위치의 수평 좌표가 원본과 일치했습니다. `mapo-moraenae-grade-fixture.zip`에
+원본 분리 구간과 두 시험 지도를 넣었습니다. 차량 동역학 비교와 실제 노면 검증은
+후속 시험에서 다룰 수 있습니다.
+`c01befb882f7c7ccb3f1cd23318758e62889dbe9d63ae9f0ca5c0e2dc6d359ea`
+
 ```bash
 pip install 'scipy>=1.10,<2' 'pyshp>=2.3,<3'
 python scripts/seoul/build-mapo-terrain-reference.py --input inputs/seoul-contours.zip \
@@ -552,6 +564,9 @@ python scripts/seoul/build-mapo-terrain-reference.py --input inputs/seoul-contou
 python scripts/seoul/audit-mapo-road-grades.py --osm out/mapo.osm.gz --boundary data/mapo-boundary.geojson \
   --older out/terrain-2023/MapoGu-ground-reference.npz --newer out/mapo-terrain-reference/MapoGu-ground-reference.npz \
   --report out/mapo-road-grade-review.json
+python scripts/seoul/stage-mapo-grade-fixtures.py --opendrive out/mapo-final/MapoGu.xodr --road-id 77582 --lane-id=-1 \
+  --older out/terrain-2023/MapoGu-ground-reference.npz --newer out/mapo-terrain-reference/MapoGu-ground-reference.npz \
+  --output out/moraenae-grade-fixtures
 ```
 
 공개 Copernicus GLO-30의 마포구 해당 구간을 읽어 경계 안의 픽셀 31,589개를
