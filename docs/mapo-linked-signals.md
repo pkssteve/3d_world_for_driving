@@ -263,3 +263,9 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 경로가 끊긴 52쌍을 대상으로 구 원본에서 같은 공개 교차로와 직진 그룹 순서를 지키는 1.5km 이내 대안을 찾았습니다. 27개가 CARLA에서 연속성 검증을 통과해 이용 가능한 경로 쌍은 359→386/411로 늘었습니다. 대안의 길이는 기존 경로보다 28.84–373.47m 길었습니다. 나머지 25쌍에는 같은 신호 방향과 최대 길이를 만족하는 대안이 없었습니다. [대안 경로와 미해결 쌍](../data/mapo-signal-tests/mapo-district-verified-alternate-routes.json) · [원본 방향을 유지하는 대안 검색](../scripts/seoul/find-mapo-native-route-alternates.py)
 
 최종 검증 지도에서 경로 386개와 차로 연결 1,158개를 함께 다시 확인했습니다. 최대 이음매 거리는 0.170m입니다. 경로에는 공개 신호를 두 곳 지나는 185개, 세 곳 111개, 네 곳 56개, 다섯 곳 28개, 여섯 곳 6개가 포함됩니다. [최종 검증 지도 해시와 전체 검증 기록](../data/mapo-signal-tests/mapo-district-verified-alternate-routes.json)
+
+### 두 날짜에서 확인한 양방향 신호 관측
+
+같은 교차로 여섯 곳에서 서울시 북서 그룹 80과 남동 그룹 60을 각각 읽었습니다. 11월 30일 서울시 원본의 연속 공통 창은 298.890초이며, 등록 시각이 유효한 177,010쌍 가운데 7,722쌍에서 양쪽 신호 색이 달랐습니다. 12월 2일에도 공통 창 238.638초와 양방향 색 차이 7,894쌍을 확인했습니다. 두 원본 ZIP의 해시와 CSV CRC를 기존 감사와 대조했고, 각각 방향 열 두 개를 같은 장비·시각 기준으로 읽었습니다. [11월 30일 공통 관측](../data/mapo-signal-tests/mapo-six-opposing-spat-20261130-coverage.json) · [12월 2일 공통 관측](../data/mapo-signal-tests/mapo-six-opposing-spat-20261202-coverage.json) · [서울시 11월 30일 자료](https://t-data.seoul.go.kr/dataprovide/download.do?id=16351) · [서울시 12월 2일 자료](https://t-data.seoul.go.kr/dataprovide/download.do?id=16371)
+
+후보 기준 차량은 목표 속도 28.75km/h와 적색 감지 기본 거리 12m를 사용했습니다. 11월 30일 09:50:06 KST 출발을 계산했을 때 양쪽 접근로 12개를 293초간 관측하며, 앞 범퍼가 건너는 6곳 가운데 상암SBS의 마지막 녹색 관측 여유가 1.795초로 가장 짧았습니다. 64가지 민감도 조건 가운데 51가지가 통과했으므로 실제 주행 전에는 후보로 다룹니다. 12월 2일 08:20:06 KST도 별도 날짜의 같은 설정 후보로 확인했습니다. 기준 속도와 실측 상한 30km/h는 시험 설정입니다. [오프라인 후보 계산](../data/mapo-signal-tests/sangam-joongdong-opposing-reference-screen.json) · [양방향 111개 초기·전환 상태 일정](../data/mapo-signal-tests/sangam-joongdong-opposing-20261130-schedule.json)

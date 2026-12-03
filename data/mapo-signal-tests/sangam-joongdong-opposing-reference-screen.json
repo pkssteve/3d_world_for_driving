@@ -1,0 +1,156 @@
+{
+  "scope": "Offline search for a fixed reference drive that can cross six officially observed northwest signals.",
+  "stress_variants_per_candidate": 64,
+  "simulator_speed_ceiling_kph": 30,
+  "november_30": {
+    "tested_speeds_kph": [
+      27.25,
+      27.5,
+      27.75,
+      28,
+      28.25,
+      28.5,
+      28.75,
+      29
+    ],
+    "tested_reference_red_lookahead_m": [
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nominal_candidates_with_green_margins": 96,
+    "selected_nominal_trial": {
+      "start_kst": "2026-11-30T09:50:06.000+09:00",
+      "target_speed_kph": 28.75,
+      "lookahead_m": 12,
+      "passed_stress": 51,
+      "closing_margin_s": 1.795099949994885,
+      "finish_margin_s": 115.08910953922106,
+      "nominal": {
+        "nominal_finish_kst": "2026-11-30T09:53:04.651+09:00",
+        "arrival": [
+          {
+            "junction": "3185",
+            "crossing_kst": "2026-11-30T09:50:10.431+09:00",
+            "opening_margin_s": 2.201,
+            "closing_margin_s": 40.814,
+            "stop_bumper_clearance_m": null
+          },
+          {
+            "junction": "3186",
+            "crossing_kst": "2026-11-30T09:50:48.825+09:00",
+            "opening_margin_s": 40.285,
+            "closing_margin_s": 1.795,
+            "stop_bumper_clearance_m": null
+          },
+          {
+            "junction": "3187",
+            "crossing_kst": "2026-11-30T09:51:13.753+09:00",
+            "opening_margin_s": 49.934,
+            "closing_margin_s": 16.936,
+            "stop_bumper_clearance_m": null
+          },
+          {
+            "junction": "3189",
+            "crossing_kst": "2026-11-30T09:52:14.664+09:00",
+            "opening_margin_s": 2.233,
+            "closing_margin_s": 79.783,
+            "stop_bumper_clearance_m": 6.13
+          },
+          {
+            "junction": "3613",
+            "crossing_kst": "2026-11-30T09:52:40.330+09:00",
+            "opening_margin_s": 25.696,
+            "closing_margin_s": 34.325,
+            "stop_bumper_clearance_m": null
+          },
+          {
+            "junction": "3614",
+            "crossing_kst": "2026-11-30T09:53:00.516+09:00",
+            "opening_margin_s": 46.017,
+            "closing_margin_s": 36.954,
+            "stop_bumper_clearance_m": null
+          }
+        ]
+      }
+    }
+  },
+  "december_2": {
+    "tested_speeds_kph": [
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      27.5,
+      28,
+      28.75
+    ],
+    "tested_reference_red_lookahead_m": [
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nominal_candidates_with_green_margins": 33,
+    "independent_candidate": {
+      "start_kst": "2026-12-02T08:20:06.000+09:00",
+      "target_speed_kph": 28.75,
+      "lookahead_m": 12,
+      "passed_stress": 51,
+      "closing_margin_s": 1.7250999499948776,
+      "finish_margin_s": 54.771109539221044,
+      "nominal": {
+        "nominal_finish_kst": "2026-12-02T08:23:04.651+09:00",
+        "arrival": [
+          {
+            "junction": "3185",
+            "crossing_kst": "2026-12-02T08:20:10.431+09:00",
+            "opening_margin_s": 2.185,
+            "closing_margin_s": 40.807,
+            "stop_bumper_clearance_m": null
+          },
+          {
+            "junction": "3186",
+            "crossing_kst": "2026-12-02T08:20:48.825+09:00",
+            "opening_margin_s": 41.155,
+            "closing_margin_s": 1.725,
+            "stop_bumper_clearance_m": null
+          },
+          {
+            "junction": "3187",
+            "crossing_kst": "2026-12-02T08:21:13.753+09:00",
+            "opening_margin_s": 50.043,
+            "closing_margin_s": 17.087,
+            "stop_bumper_clearance_m": null
+          },
+          {
+            "junction": "3189",
+            "crossing_kst": "2026-12-02T08:22:14.664+09:00",
+            "opening_margin_s": 2.247,
+            "closing_margin_s": 79.771,
+            "stop_bumper_clearance_m": 6.13
+          },
+          {
+            "junction": "3613",
+            "crossing_kst": "2026-12-02T08:22:40.330+09:00",
+            "opening_margin_s": 26.702,
+            "closing_margin_s": 34.29,
+            "stop_bumper_clearance_m": null
+          },
+          {
+            "junction": "3614",
+            "crossing_kst": "2026-12-02T08:23:00.516+09:00",
+            "opening_margin_s": 46.037,
+            "closing_margin_s": 36.993,
+            "stop_bumper_clearance_m": null
+          }
+        ]
+      }
+    }
+  }
+}

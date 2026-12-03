@@ -140,10 +140,23 @@ def states_only(world, network, lights, inventory, groups, source, schedule, out
     return passed
 
 
-def check_line(replay, footprint, progress, next_approach, reached, row, waiting):
-    if next_approach == len(replay.approaches):
+def driven_approaches(replayed, stops):
+    """Select only the vehicle's stop lines from the full replay schedule."""
+    def lane_identity(row):
+        return (row["junction_id"], row["road_id"], row["lane_id"])
+
+    by_lane = {lane_identity(row): row for row in replayed}
+    requested = [lane_identity(stop) for stop in stops]
+    if (not requested or len(by_lane) != len(replayed) or len(set(requested)) != len(requested)
+            or any(identity not in by_lane for identity in requested)):
+        raise ValueError("Every driven approach must match a distinct replayed junction road and lane.")
+    return [by_lane[identity] for identity in requested]
+
+
+def check_line(approaches, footprint, progress, next_approach, reached, row, waiting):
+    if next_approach == len(approaches):
         return next_approach
-    approach = replay.approaches[next_approach]
+    approach = approaches[next_approach]
     front_progress = footprint.centerline.project(Point(*row["front_xyz_m"][:2]))
     distance = approach["route_stop_m"] - front_progress
     state = approach["current_state"]
@@ -166,6 +179,7 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
     transform, plan, transitions = linked_lane_plan(network, route)
     footprint = PlannedLaneOccupancy(network, route["planner_road_lanes"])
     replay = SignalReplay(schedule, inventory, lights, groups, network, footprint.centerline, world.get_settings)
+    route_approaches = driven_approaches(replay.approaches, route["stops"])
     transform.location.z += .35
     vehicle = world.spawn_actor(world.get_blueprint_library().find("vehicle.tesla.model3"), transform)
     sensor = None
@@ -174,6 +188,7 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
     report = {"scope": "Historical public straight-phase replay with one native BasicAgent reference vehicle.",
               "source_schedule": schedule, "native_signal_inventory": source, "native_lane_transitions": transitions,
               "native_phase_changes": replay.observed_changes, "approaches": replay.approaches, "samples": [],
+              "driven_approach_signal_ids": [approach["native_signal_ids"] for approach in route_approaches],
               "contact_events": contacts, "line_crossings": [], "passed": False}
     try:
         changes = replay.apply(0)
@@ -210,13 +225,13 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
             row["planned_lane_occupancy"] = progress
             if tick % 5 == 0:
                 report["samples"].append(row)
-            reached = check_line(replay, footprint, progress["progress_m"] - footprint.initial_progress,
+            reached = check_line(route_approaches, footprint, progress["progress_m"] - footprint.initial_progress,
                                  crossed, report["line_crossings"], row, waiting)
             if reached != crossed:
                 crossed = reached
                 report["latest_crossing_tick"] = tick
                 write_json(args.output, report)
-            if (crossed == len(replay.approaches) and same_lane(row["road_lane_s"], route["goal"])
+            if (crossed == len(route_approaches) and same_lane(row["road_lane_s"], route["goal"])
                     and row["road_lane_s"][2] >= route["goal"]["s_m"] - 2.):
                 goal = row
                 sensor.stop()
@@ -228,8 +243,8 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
         occupancy = footprint.summary()
         red_crossings = [event for event in report["line_crossings"] if event["phase_at_crossing"] == "Red"]
         yellow_crossings = [event for event in report["line_crossings"] if event["phase_at_crossing"] == "Yellow"]
-        observed_stops = sum("observed_red_hold" in approach for approach in replay.approaches)
-        required_stops = len(replay.approaches) if args.min_red_holds is None else args.min_red_holds
+        observed_stops = sum("observed_red_hold" in approach for approach in route_approaches)
+        required_stops = len(route_approaches) if args.min_red_holds is None else args.min_red_holds
         report.update({"route_exit": goal, "planned_lane_occupancy": occupancy, "completed_replay_tick": tick,
                        "route_distance_m": (goal["planned_lane_occupancy"]["progress_m"] - footprint.initial_progress
                                             if goal is not None else None),
@@ -283,7 +298,7 @@ def main():
     args = parser.parse_args()
     source, schedule, route = (json.loads(path.read_text()) for path in (args.source_inventory, args.schedule, args.route))
     if (not isfinite(args.target_speed_kph) or args.target_speed_kph <= 0.
-            or args.min_red_holds is not None and not 0 <= args.min_red_holds <= len(schedule["approaches"])):
+            or args.min_red_holds is not None and not 0 <= args.min_red_holds <= len(route.get("stops", ()))):
         parser.error("Choose a positive reference speed and a red-hold count within the schedule.")
     if args.reference_lookahead_floor_m is not None and (not isfinite(args.reference_lookahead_floor_m)
             or args.reference_lookahead_floor_m <= 0.):

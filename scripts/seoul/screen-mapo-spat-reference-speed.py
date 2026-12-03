@@ -3,6 +3,7 @@ import argparse
 from bisect import bisect_right
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
+import gzip
 from itertools import product
 from math import ceil
 from pathlib import Path
@@ -24,7 +25,9 @@ BUMPER_OFFSET = 2.42
 
 
 def load_json(path):
-    return json.loads(path.read_text())
+    open_text = gzip.open if path.suffix == '.gz' else open
+    with open_text(path, 'rt', encoding='utf-8') as stream:
+        return json.load(stream)
 
 
 def kst(epoch, elapsed):
@@ -43,7 +46,17 @@ def load_inputs(args):
     records, _, _, _ = audit.read_states(args.sample, fields, source)
     gap_limit = coverage['maximum_sample_gap_ms']
     runs = audit.shared_runs([audit.observed_runs(records[site], gap_limit) for site in fields])
-    first, last = max(runs, key=lambda pair: pair[1] - pair[0])
+    if not runs:
+        raise ValueError('The selected directions have no continuous common window.')
+    if args.window_kst is None:
+        first, last = max(runs, key=lambda pair: pair[1] - pair[0])
+    else:
+        bounds = [datetime.fromisoformat(value) for value in args.window_kst]
+        if any(bound.utcoffset() != KST.utcoffset(None) for bound in bounds):
+            raise ValueError('Use ISO-8601 timestamps with the explicit +09:00 KST offset.')
+        first, last = [round(bound.timestamp() * 1000) for bound in bounds]
+        if not any(start <= first < last <= end for start, end in runs):
+            raise ValueError('The selected window is outside continuous observed coverage.')
     start_progress = controlled['samples'][0]['planned_lane_occupancy']['progress_m']
     stops = []
     native_plan = []
@@ -147,7 +160,7 @@ def submit(args):
     first, last, stops, goal, native, coverage, geometry = load_inputs(args)
     duration = (last - first) / 1000
     departures = [(t - first) / 1000 for t in range(ceil(first / 1000) * 1000, first + 62001, 1000)]
-    cruises = list(range(18, 28))
+    cruises = args.target_speeds_kph
     jobs = [(stops, goal, departures, cruise, duration, args.reference_red_lookahead_m) for cruise in cruises]
     with ProcessPoolExecutor(4) as pool:
         candidates = [candidate for result in pool.map(scan_cruise, jobs) for candidate in result]
@@ -203,8 +216,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('sample', 'coverage', 'source', 'route', 'controlled', 'geometry', 'output'):
         parser.add_argument(f'--{name}', type=Path, required=True)
+    parser.add_argument('--window-kst', nargs=2, metavar=('START', 'END'),
+                        help='Limit the search to a fully observed common window, with explicit +09:00 offset.')
+    parser.add_argument('--target-speeds-kph', type=float, nargs='+', default=list(range(18, 28)),
+                        help='Nominal reference speeds to compare below the 30 km/h test ceiling.')
     parser.add_argument('--reference-red-lookahead-m', type=float, default=5.)
     args = parser.parse_args()
     if not 0. < args.reference_red_lookahead_m <= 30.:
         parser.error('Choose a positive base signal detection range no greater than 30 meters.')
+    if any(not 0. < speed < 30. for speed in args.target_speeds_kph):
+        parser.error('Choose positive reference speeds below the 30 km/h test ceiling.')
     submit(args)
