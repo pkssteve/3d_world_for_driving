@@ -1,0 +1,315 @@
+{
+  "scope": "An isolated two-lane geometry derivative from two published MAP links. A marking survey remains necessary.",
+  "source_fixture_sha256": "bf3c9aafee8c3bd8166dd5941bf79b7587c30f80f9b25984711a5c92b4ff033c",
+  "fixture_sha256": "565aa8bc9ae17499ba031e9d49c5dab1e4f44f88912e53009149080f4a360656",
+  "public_site_and_group": [
+    "3083",
+    "60"
+  ],
+  "public_approach_lateral_spacing_m": 3.1211682392501237,
+  "public_egress_lateral_spacing_on_connector_m": 2.8272273705346973,
+  "modeled_outer_ingress_width_m": 3.042336478500247,
+  "checks": [
+    {
+      "public_ingress_and_egress_lane": [
+        62,
+        25
+      ],
+      "route": {
+        "start": {
+          "road_id": 76778,
+          "lane_id": -1,
+          "s_m": 13.0
+        },
+        "goal": {
+          "road_id": 73494,
+          "lane_id": -2,
+          "s_m": 22.0
+        },
+        "planner_road_lanes": [
+          [
+            76778,
+            -1
+          ],
+          [
+            108618,
+            -1
+          ],
+          [
+            73494,
+            -2
+          ]
+        ]
+      },
+      "native_links": [
+        {
+          "source": [
+            76778,
+            -1
+          ],
+          "target": [
+            108618,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              108618,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.002002101985700284
+        },
+        {
+          "source": [
+            108618,
+            -1
+          ],
+          "target": [
+            73494,
+            -2
+          ],
+          "native_forward_choices": [
+            [
+              73494,
+              -2
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.0024732421373724134
+        }
+      ],
+      "anchor_errors_before_m": [
+        0.20461499760690566,
+        0.5634229286308119
+      ],
+      "anchor_errors_after_m": [
+        0.20462841064542128,
+        0.5634229286308119
+      ]
+    },
+    {
+      "public_ingress_and_egress_lane": [
+        61,
+        26
+      ],
+      "route": {
+        "start": {
+          "road_id": 76778,
+          "lane_id": -2,
+          "s_m": 13.0
+        },
+        "goal": {
+          "road_id": 73494,
+          "lane_id": -3,
+          "s_m": 22.0
+        },
+        "planner_road_lanes": [
+          [
+            76778,
+            -2
+          ],
+          [
+            108618,
+            -2
+          ],
+          [
+            73494,
+            -3
+          ]
+        ]
+      },
+      "native_links": [
+        {
+          "source": [
+            76778,
+            -2
+          ],
+          "target": [
+            108618,
+            -2
+          ],
+          "native_forward_choices": [
+            [
+              108618,
+              -2
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.002039889522347217
+        },
+        {
+          "source": [
+            108618,
+            -2
+          ],
+          "target": [
+            73494,
+            -3
+          ],
+          "native_forward_choices": [
+            [
+              73494,
+              -3
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.015935904105075078
+        }
+      ],
+      "anchor_errors_before_m": [
+        3.325783236857154,
+        3.390650983759298
+      ],
+      "anchor_errors_after_m": [
+        0.204618231185944,
+        0.19844470692652294
+      ]
+    }
+  ],
+  "junction_id": "2597",
+  "source_signals": [
+    {
+      "id": "cits_3083_60_76778",
+      "road_id": 76778,
+      "s_m": 47.999,
+      "lane_validity": [
+        [
+          -2,
+          -1
+        ]
+      ]
+    }
+  ],
+  "marking_comparison": [
+    [
+      {
+        "road_lane": [
+          76778,
+          -1
+        ],
+        "count": 326,
+        "near_or_overlaid_restrictions": [
+          {
+            "id": "11-0000349741",
+            "category": "001",
+            "style": "001",
+            "distance_m": 0.0,
+            "crosses_centerline": true,
+            "overlap_with_car_sweep_m": 2.1725577700573755
+          },
+          {
+            "id": "11-0000278603",
+            "category": "008",
+            "style": "001",
+            "distance_m": 0.0,
+            "crosses_centerline": false,
+            "overlap_with_car_sweep_m": 11.229352512353257
+          }
+        ]
+      },
+      {
+        "road_lane": [
+          108618,
+          -1
+        ],
+        "count": 350,
+        "near_or_overlaid_restrictions": [
+          {
+            "id": "11-0000457320",
+            "category": "001",
+            "style": "003",
+            "distance_m": 0.0,
+            "crosses_centerline": true,
+            "overlap_with_car_sweep_m": 7.734449167273557
+          }
+        ]
+      },
+      {
+        "road_lane": [
+          73494,
+          -2
+        ],
+        "count": 439,
+        "near_or_overlaid_restrictions": [
+          {
+            "id": "11-0000457320",
+            "category": "001",
+            "style": "003",
+            "distance_m": 0.0,
+            "crosses_centerline": false,
+            "overlap_with_car_sweep_m": 1.113065628461436
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "road_lane": [
+          76778,
+          -2
+        ],
+        "count": 326,
+        "near_or_overlaid_restrictions": [
+          {
+            "id": "11-0000349741",
+            "category": "001",
+            "style": "001",
+            "distance_m": 0.0,
+            "crosses_centerline": true,
+            "overlap_with_car_sweep_m": 2.1725577700573755
+          },
+          {
+            "id": "11-0000278601",
+            "category": "008",
+            "style": "001",
+            "distance_m": 0.0,
+            "crosses_centerline": false,
+            "overlap_with_car_sweep_m": 15.148678955848967
+          }
+        ]
+      },
+      {
+        "road_lane": [
+          108618,
+          -2
+        ],
+        "count": 350,
+        "near_or_overlaid_restrictions": []
+      },
+      {
+        "road_lane": [
+          73494,
+          -3
+        ],
+        "count": 439,
+        "near_or_overlaid_restrictions": []
+      }
+    ]
+  ],
+  "fixture_limit": "Research geometry. Vehicle deployment remains on the verified single-lane fixture while current markings are investigated.",
+  "archive": {
+    "filename": "mapo-worldcup9-paired-lanes-geometry.zip",
+    "bytes": 4909,
+    "sha256": "1db258a8335da11961d95ac44983f4ad71cea58eb17525ebbe9d521c8e8b5c19"
+  },
+  "cits_source_input": {
+    "crossroad-map.csv": {
+      "url": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10144",
+      "sha256": "0f3e178a597dd05345ef0a9ef5d6ba1e317424f71ddff94f05c90fcf7a5248eb"
+    },
+    "lane-map.csv": {
+      "url": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10145",
+      "sha256": "bf2ba4911849ef2bc789e115e1a9aa4fd7ee67b150cb6a4d71608f94aab4f897"
+    },
+    "signal-connection.csv": {
+      "url": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10146",
+      "sha256": "647aaabcc2c612b67b22601564058fe8aba3792b69ff4e95e77847d42242efc4"
+    },
+    "node-map.csv": {
+      "url": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10147",
+      "sha256": "6d93f4ca9b41f030fc9629f3374116ab8c92f0c589abb60c605cba0552fabe9a"
+    }
+  },
+  "older_seoul_markings": {
+    "url": "https://data.seoul.go.kr/dataList/OA-15537/S/1/datasetView.do",
+    "archive_member_date": "2021-08-09",
+    "sha256": "6a930a8b70b76f6fd0e2ee5576f2ca666620396ac3653e9a7ca28bdec8a00120"
+  }
+}
