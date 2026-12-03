@@ -1,0 +1,129 @@
+{
+  "scope": "Independent historical date on the same four-signal route and CARLA 0.9.15 reference controller.",
+  "fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+  "runtime_report_sha256": "b65732e698cfbb799d213e2e9e56ce0d0d9d607e4f0cbe3451ac349706440e79",
+  "historical_start_kst": "2026-12-01T09:06:01+09:00",
+  "historical_replay_window_s": 274.0,
+  "official_archive": {
+    "archive_bytes": 1255659055,
+    "archive_sha256": "20f125cc6095b06dff7f6607afd4fe8869b0fd82e2807456d5e33564f88b5b26",
+    "csv_entry": "signalPhase.csv",
+    "csv_crc32": "af0085a2",
+    "csv_uncompressed_bytes": 20593111509,
+    "source_rows": 73994569,
+    "source_rows_per_requested_junction": {
+      "3189": 30615,
+      "3187": 31340,
+      "3613": 30084,
+      "3186": 28181,
+      "3185": 29193,
+      "3614": 30811
+    },
+    "sample_rows_per_junction": {
+      "3189": 30615,
+      "3187": 31340,
+      "3613": 30084,
+      "3186": 28181,
+      "3185": 29193,
+      "3614": 30811
+    },
+    "selected_windows_utc_ms": [
+      [
+        1796050800000,
+        1796137200000
+      ]
+    ],
+    "source_url": "https://t-data.seoul.go.kr/dataprovide/download.do?id=16361",
+    "selected_window_labels_kst": [
+      [
+        "2026-12-01T00:00:00",
+        "2026-12-02T00:00:00"
+      ]
+    ],
+    "source_filename": "attachment;filename=\"signalPhase_20261201.zip\";",
+    "licence": "Seoul T-DATA, attribution required (BY)",
+    "selected_columns": [
+      "TRSM_UTC_TIME",
+      "ITST_ID",
+      "EQMN_ID",
+      "SE_STSG_STAT_NM",
+      "ET_STSG_STAT_NM",
+      "REG_DT"
+    ],
+    "sample_compression": "gzip",
+    "sample_sha256": "32555018be9c7a3e7698cc8632562c909e039e8f67351b6573167c65193894a4"
+  },
+  "archived_sample_sha256": "32555018be9c7a3e7698cc8632562c909e039e8f67351b6573167c65193894a4",
+  "initial_states": 4,
+  "phase_transitions": 33,
+  "actor_state_reads": 3696,
+  "reference_waypoint_distance_floor_m": 0.65,
+  "body_occupancy": {
+    "source_lane_sample_step_at_most_m": 0.125,
+    "lane_boundary_buffer_m": 0.05,
+    "evaluated_ticks": 5173,
+    "recorded_body_outside_ticks": 0,
+    "maximum_body_outside_area_m2": 0.0,
+    "maximum_center_error_m": 0.032036766178451984,
+    "largest_backwards_step_m": 4.8185670834755e-05,
+    "nearer_non_route_labels": 15,
+    "max_center_error_when_nearer_non_route_label_m": 0.0272994029947866,
+    "net_forward_distance_m": 761.4896932307529
+  },
+  "contact_count": 0,
+  "red_crossings_count": 0,
+  "route_completed_s": 258.65000000000003,
+  "approaches": [
+    {
+      "public_id": "3614",
+      "site_name_ko": "중동교",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 14.15,
+      "crossing_historical_time_kst": "2026-12-01T09:06:15.150000+09:00",
+      "parked_red_for_at_least_one_second": true,
+      "bumper_stop_distance_m": 4.099757456487481,
+      "stop_observed_simulation_s": 5.15
+    },
+    {
+      "public_id": "3613",
+      "site_name_ko": "수색역 서측",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 54.650000000000006,
+      "crossing_historical_time_kst": "2026-12-01T09:06:55.650000+09:00",
+      "parked_red_for_at_least_one_second": false,
+      "bumper_stop_distance_m": null,
+      "stop_observed_simulation_s": null
+    },
+    {
+      "public_id": "3189",
+      "site_name_ko": "중소기업DMC타워",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 133.05,
+      "crossing_historical_time_kst": "2026-12-01T09:08:14.050000+09:00",
+      "parked_red_for_at_least_one_second": true,
+      "bumper_stop_distance_m": 4.0864339104907685,
+      "stop_observed_simulation_s": 107.15
+    },
+    {
+      "public_id": "3187",
+      "site_name_ko": "성암삼거리",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 249.35000000000002,
+      "crossing_historical_time_kst": "2026-12-01T09:10:10.350000+09:00",
+      "parked_red_for_at_least_one_second": true,
+      "bumper_stop_distance_m": 4.123168334622619,
+      "stop_observed_simulation_s": 225.3
+    }
+  ],
+  "comparison_to_20261202": {
+    "elapsed_change_s": 50.55,
+    "reference_observed_red_holds": {
+      "2026-12-01": 3,
+      "2026-12-02": 1
+    },
+    "reference_body_outside_ticks": {
+      "2026-12-01": 0,
+      "2026-12-02": 0
+    }
+  }
+}
