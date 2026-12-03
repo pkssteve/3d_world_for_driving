@@ -8,7 +8,7 @@ import json
 from math import ceil
 from pathlib import Path
 
-from _mapo_spat import KST, MAX_CLOCK_DIFFERENCE_MS, STATES, open_sample, sample_digest
+from _mapo_spat import KST, MAX_CLOCK_DIFFERENCE_MS, STATES, open_sample, route_fields, sample_digest
 from _output import write_json
 
 
@@ -145,7 +145,7 @@ def audit(sample, source, direction_audit, route, controlled, gap_ms):
     if source.get("sample_sha256", digest) != digest:
         raise ValueError("The audited sample must match its source manifest digest.")
     stops = [row["public_id"] for row in route["stops"]]
-    fields = {site: direction_audit["selected_fields"][site] for site in stops}
+    fields = route_fields(direction_audit, route["stops"])
     if (not stops or len(fields) != len(stops) or route["fixture_sha256"] != controlled["fixture_sha256"]
             or stops != [row["geographic_site"] for row in controlled["red_holds"]]):
         raise ValueError("The direction audit, route, and controlled traversal must describe the same ordered stops.")

@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from _mapo_spat import KST, MAX_CLOCK_DIFFERENCE_MS, STATES, open_sample, sample_digest
+from _mapo_spat import KST, MAX_CLOCK_DIFFERENCE_MS, STATES, open_sample, route_fields, sample_digest
 from _output import write_json
 
 
@@ -110,6 +110,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive-sample", nargs=2, action="append", required=True, type=Path, metavar=("SAMPLE", "SOURCE_REPORT"))
     parser.add_argument("--direction-audit", type=Path, required=True)
+    parser.add_argument("--route", type=Path, help="Choose the desired approaches from an official signal-code audit.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
@@ -119,7 +120,14 @@ def main():
         raise FileExistsError("Choose new union output paths.")
     paths, reports = zip(*args.archive_sample)
     sources = [json.loads(report.read_text()) for report in reports]
-    fields = json.loads(args.direction_audit.read_text())["selected_fields"]
+    direction = json.loads(args.direction_audit.read_text())
+    if args.route is None:
+        fields = direction.get("selected_fields")
+        if not fields:
+            parser.error("Provide --route for an official signal-code audit.")
+    else:
+        route = json.loads(args.route.read_text())
+        fields = route_fields(direction, route["stops"])
     result = merge(paths, sources, fields, args.output)
     write_json(args.report, result)
     print(f"Merged {sum(result['sample_rows_per_junction'].values()):,} unique junction-time readings.")
