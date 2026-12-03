@@ -22,6 +22,7 @@ CONTEXT_M = 4.
 POSE_STEP_M = .25
 POSE_MARGIN_M = 1.
 OUTSIDE_AREA_M2 = 1.e-5
+MIN_RIBBON_STRIP_M = .0078125
 # The same reference Model 3 box measured in CARLA during the Mangwon trials.
 BODY_CENTER = (.029265079647302628, 2.1717845811508596e-05, .7358605265617371)
 BODY_HALF_EXTENTS = (2.3958897590637207, 1.081725001335144, .7438300251960754)
@@ -65,7 +66,7 @@ def sampled_pose(network, key, distance, length):
     return waypoint.transform, waypoint.lane_width, station
 
 
-def audit(data, routes):
+def audit(data, routes, recover_strips=False):
     network = carla.Map("MapoConnectorFootprintAudit", data.decode("utf-8"))
     roads = {int(row.get("id")): row for row in ET.fromstring(data).findall("road")}
     lengths = {key: float(row.get("length")) for key, row in roads.items()}
@@ -77,16 +78,38 @@ def audit(data, routes):
     def pose(piece, distance):
         return sampled_pose(network, piece, distance, lengths[piece[0]])
 
+    def cross_section(piece, position):
+        transform, width, _ = pose(piece, position)
+        center, lateral = transform.location, transform.get_right_vector()
+        return ((center.x - lateral.x * width / 2, center.y - lateral.y * width / 2),
+                (center.x + lateral.x * width / 2, center.y + lateral.y * width / 2))
+
     @lru_cache(maxsize=80)
     def lane_outline(piece, low, high):
-        left, right = [], []
         count = max(1, ceil((high - low) / INTERVAL_M))
-        for step in range(count + 1):
-            transform, width, _ = pose(piece, low + (high - low) * step / count)
-            center, lateral = transform.location, transform.get_right_vector()
-            left.append((center.x - lateral.x * width / 2, center.y - lateral.y * width / 2))
-            right.append((center.x + lateral.x * width / 2, center.y + lateral.y * width / 2))
+        sections = [cross_section(piece, low + (high - low) * step / count) for step in range(count + 1)]
+        left, right = zip(*sections)
         return Polygon(left + right[::-1])
+
+    @lru_cache(maxsize=32)
+    def recover_surface(piece, low, high):
+        count = max(1, ceil((high - low) / INTERVAL_M))
+        stations = [low + (high - low) * step / count for step in range(count + 1)]
+        pending = list(zip(stations, stations[1:]))
+        accepted, unresolved = [], []
+        while pending:
+            start, end = pending.pop()
+            left0, right0 = cross_section(piece, start)
+            left1, right1 = cross_section(piece, end)
+            cell = Polygon((left0, left1, right1, right0))
+            if cell.is_valid and cell.area > 1.e-9:
+                accepted.append(cell)
+            elif end - start > MIN_RIBBON_STRIP_M:
+                middle = (start + end) / 2.
+                pending.extend(((start, middle), (middle, end)))
+            else:
+                unresolved.append((start, end))
+        return unary_union(accepted), len(accepted), sorted(unresolved)
 
     results = []
     for key, route_indices in contexts.items():
@@ -99,9 +122,20 @@ def audit(data, routes):
             continue
         windows = [*approach, connector, *departure]
         outlines = [lane_outline(*window) for window in windows]
-        invalid = [window for window, ribbon in zip(windows, outlines) if not ribbon.is_valid or ribbon.is_empty]
+        invalid = [index for index, ribbon in enumerate(outlines) if not ribbon.is_valid or ribbon.is_empty]
+        if invalid and recover_strips:
+            strip_audit = []
+            for index in invalid:
+                window = windows[index]
+                support, accepted, unresolved = recover_surface(*window)
+                outlines[index] = support
+                strip_audit.append({"window": window, "valid_cells": accepted, "unresolved_stations_m": unresolved})
+            record["strip_recovery"] = strip_audit
+            invalid = [index for index, row in zip(invalid, strip_audit)
+                       if row["unresolved_stations_m"] or outlines[index].is_empty]
         if invalid:
-            results.append({**record, "unmeasured_cause":"invalid_or_self_intersecting_ribbon", "ribbons":invalid})
+            results.append({**record, "unmeasured_cause":"invalid_or_self_intersecting_ribbon",
+                            "ribbons":[windows[index] for index in invalid]})
             continue
         lane_surface = unary_union(outlines).buffer(LANE_BUFFER_M)
         probes = []
@@ -142,6 +176,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("opendrive", "catalog", "output"):
         parser.add_argument(f"--{flag}", type=Path, required=True)
+    parser.add_argument("--recover-invalid-ribbon-strips", action="store_true",
+                        help="Try valid subdivided source cross sections where a ribbon self-intersects.")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError("Use a new connector footprint output path.")
@@ -149,7 +185,7 @@ def main():
     if args.opendrive.suffix == ".gz":
         data = gzip.decompress(data)
     catalog = json.loads(args.catalog.read_text())
-    report = audit(data, catalog["lane_connected_routes"])
+    report = audit(data, catalog["lane_connected_routes"], args.recover_invalid_ribbon_strips)
     if args.output.suffix == ".gz":
         payload = (json.dumps(report, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
         args.output.write_bytes(gzip.compress(payload, mtime=0))
