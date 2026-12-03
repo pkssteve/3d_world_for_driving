@@ -46,6 +46,12 @@ CARLA 0.9.15에서 원본 신호 식별자와 차로 연결을 유지한 두 구
 
 성암로의 상암MBC→상암SBS→성암삼거리에도 공개 직진 그룹을 별도 시험 지도에 옮겼습니다. 네이티브 신호 0→6개를 확인했고 6개 모두 차로가 일치했습니다. 기준 경로의 연결 6개는 끝점 수평 틈이 최대 0.0021m였습니다. 세 적색 정지선 앞 3.72m, 4.16m, 3.50m에서 각각 정지했고, 신호 변경 후 547.67m를 이동해 149.0초에 마쳤습니다. 차로 밖 몸체 0/2,977틱, 접촉 0회, 적색 통과 0회였으며 최대 중심 편차는 0.065m였습니다. 이 주행은 실험에서 제어한 신호를 사용했습니다. [성암로 공개 직진 접근로](../data/mapo-signal-tests/seongam-ro-through-approaches.json) · [성암로 재현 경로](../data/mapo-signal-tests/seongam-ro-three-signals.json)
 
+같은 방향의 세 도시 신호가 연속으로 관측된 2026년 12월 2일 08:12:01 KST부터 177초를 재생했습니다. 북서쪽 직진 신호의 초기 상태 및 전환 19개와 액터 재조회 1,164회가 모두 기록과 일치했습니다. 기준 차량 목표 속도는 18km/h였으며 MBC와 SBS에서 각각 정지선 앞 3.71m, 3.67m에서 정지했습니다. 세 정지선을 8.70초, 128.15초, 167.90초에 모두 녹색으로 통과했습니다. 성암삼거리에서는 도착할 때 녹색이었습니다. 174.55초에 547.62m 주행을 마쳤고, 차로 밖 몸체는 0/3,491틱, 접촉과 적색 통과는 0회였습니다. [성암로 실제 관측 재생 시간표](../data/mapo-signal-tests/seongam-ro-2026-12-02-replay.json)
+
+### 공개 접근로 차로 수 비교
+
+서울시 차로 경로의 첫 위치를 네이티브 진행축에 비교했습니다. 상암 디지털미디어시티 네 접근로에는 위치가 구분되는 등록 차로 중심점 17개가 있었고, 원본 모델에는 4개 차로가 있었습니다. 등록 차로 중심점 간 간격은 2.96–3.32m였습니다. 성암로 시험의 여섯 접근로에서는 기록 17개가 현재 모델의 6개 차로에 대응했고, 중심점 간 간격은 2.89–4.24m였습니다. 이 비교는 관측 지점의 차로 배치를 보여주며 앞선 주행 시험은 원본 한 차로 모델을 사용했습니다. [서울시 C-ITS 차로 및 노드](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10147) · [차로 등록 정보](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10145)
+
 ## 서울시 신호 관측 자료
 
 2026년 12월 2일 서울시 합성 SPaT 공개 파일 1,062,644,720바이트를 스트리밍했습니다. ZIP64 디렉터리의 CRC를 38,470,153개 전체 행에 대해 검사한 뒤 오전 08:00–08:16 및 정오 12:00–12:08의 일곱 교차로 관측 5,580건을 보관했습니다. 이 가운데 검증 구간 네 접근로에서 전환 전후의 관측 간격이 2.2초를 넘지 않은 상·하한 구간 38개를 산출했습니다. 성산과 중동의 남동쪽 직진은 시 신호그룹 60, 창전과 광흥창의 동쪽 직진은 그룹 20으로 대응했습니다. 차로 노드가 해당 접근로 중심에서 최대 5.00m 떨어진 범위에서 후보를 확인했습니다. [서울시 T-DATA 합성 SPaT 자료](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10382) · [2026년 12월 2일 ZIP](https://t-data.seoul.go.kr/dataprovide/download.do?id=16370)
@@ -75,6 +81,7 @@ CARLA 0.9.15에서 원본 신호 식별자와 차로 연결을 유지한 두 구
 | [`extract-mapo-signal-fixture.py`](../scripts/seoul/extract-mapo-signal-fixture.py) | `--controller`를 반복해 원본 교차로·신호·차로를 작은 시험 지도로 추출 |
 | [`smoke-mapo-linked-signals.py`](../scripts/seoul/smoke-mapo-linked-signals.py) | 고유 신호와 차로 연결, 적색 정지, 실제 차량 이동 검증 |
 | [`audit-mapo-cits-approaches.py`](../scripts/seoul/audit-mapo-cits-approaches.py) | 공개 차로 노드와 직진 신호그룹의 위치 대응 |
+| [`audit-mapo-cits-lane-coverage.py`](../scripts/seoul/audit-mapo-cits-lane-coverage.py) | 등록 차로 중심점과 모델의 접근로 차로 수 비교 |
 | [`stage-mapo-cits-signal-overlay.py`](../scripts/seoul/stage-mapo-cits-signal-overlay.py) | 확인된 직진 그룹을 원본 지형과 분리된 시험용 OpenDRIVE에 추가 |
 | [`extract-seoul-spat-samples.py`](../scripts/seoul/extract-seoul-spat-samples.py) 및 [`analyze-mapo-spat-phases.py`](../scripts/seoul/analyze-mapo-spat-phases.py) | 공개 ZIP 전체 길이와 CRC 검증, 소량 CSV 추출 및 지속 시간 계산 |
 | [`compile-mapo-spat-replay.py`](../scripts/seoul/compile-mapo-spat-replay.py) 및 [`smoke-mapo-spat-replay.py`](../scripts/seoul/smoke-mapo-spat-replay.py) | 관측 간격을 검사하고 실제 시간 순서대로 두 접근로의 네이티브 신호를 검증 |
