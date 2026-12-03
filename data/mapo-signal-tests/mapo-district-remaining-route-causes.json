@@ -1,0 +1,436 @@
+{
+  "scope": "Complete district source graph reachability with known discontinuities removed, preserving ordered public signal groups.",
+  "source_district_sha256": "c4e6dbaa86bc6d29e5e41bc086429a74691456c8a49ae9b390730e9400de1c07",
+  "catalog_sha256": "b0f43f9f79bcc60096964f22445f8c70fcd74d915e9ffc31d2af781693c8e2bf",
+  "native_blocked_transitions": 16,
+  "unresolved_pairs_from_2500m_search": 14,
+  "observations_by_reason": {
+    "no_qualified_lane_for_required_signal_group": 11,
+    "no_allowed_path_between_required_groups": 3
+  },
+  "observations": [
+    {
+      "origin_junction_id": "1491",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3598",
+          "50"
+        ],
+        [
+          "3595",
+          "60"
+        ],
+        [
+          "3590",
+          "60"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "1492",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3599",
+          "60"
+        ],
+        [
+          "3595",
+          "60"
+        ],
+        [
+          "3590",
+          "60"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "150",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3590",
+          "60"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "1567",
+      "destination_junction_id": "1181",
+      "source_cits_site_and_group": [
+        [
+          "3863",
+          "80"
+        ],
+        [
+          "3867",
+          "80"
+        ],
+        [
+          "3850",
+          "10"
+        ],
+        [
+          "3851",
+          "10"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_allowed_path_between_required_groups",
+      "blocked_direction_groups": [],
+      "missing_consecutive_source_legs": [
+        [
+          [
+            "3863",
+            "80"
+          ],
+          [
+            "3867",
+            "80"
+          ]
+        ]
+      ],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "1567",
+      "destination_junction_id": "1482",
+      "source_cits_site_and_group": [
+        [
+          "3863",
+          "80"
+        ],
+        [
+          "3867",
+          "80"
+        ],
+        [
+          "3850",
+          "10"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_allowed_path_between_required_groups",
+      "blocked_direction_groups": [],
+      "missing_consecutive_source_legs": [
+        [
+          [
+            "3863",
+            "80"
+          ],
+          [
+            "3867",
+            "80"
+          ]
+        ]
+      ],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "1567",
+      "destination_junction_id": "519",
+      "source_cits_site_and_group": [
+        [
+          "3863",
+          "80"
+        ],
+        [
+          "3867",
+          "80"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_allowed_path_between_required_groups",
+      "blocked_direction_groups": [],
+      "missing_consecutive_source_legs": [
+        [
+          [
+            "3863",
+            "80"
+          ],
+          [
+            "3867",
+            "80"
+          ]
+        ]
+      ],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "1656",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3589",
+          "70"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "1663",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3593",
+          "60"
+        ],
+        [
+          "3590",
+          "60"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "1671",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3085",
+          "80"
+        ],
+        [
+          "3590",
+          "60"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "2465",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3600",
+          "60"
+        ],
+        [
+          "3599",
+          "60"
+        ],
+        [
+          "3595",
+          "60"
+        ],
+        [
+          "3590",
+          "60"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "4124",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3122",
+          "80"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "4725",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3185",
+          "60"
+        ],
+        [
+          "3593",
+          "60"
+        ],
+        [
+          "3590",
+          "60"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "4726",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3592",
+          "60"
+        ],
+        [
+          "3590",
+          "60"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    },
+    {
+      "origin_junction_id": "522",
+      "destination_junction_id": "2597",
+      "source_cits_site_and_group": [
+        [
+          "3595",
+          "60"
+        ],
+        [
+          "3590",
+          "60"
+        ],
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "result": "source_graph_has_no_alternative",
+      "graph_classification": "no_qualified_lane_for_required_signal_group",
+      "blocked_direction_groups": [
+        [
+          "3083",
+          "60"
+        ]
+      ],
+      "missing_consecutive_source_legs": [],
+      "shortest_full_graph_distance_m": null
+    }
+  ],
+  "published_intersections": {
+    "3083": "월드컵파크9단지입구",
+    "3863": "망원2주민센터입구",
+    "3867": "망원우체국"
+  }
+}

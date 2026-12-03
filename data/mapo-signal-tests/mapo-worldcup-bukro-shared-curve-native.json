@@ -1,0 +1,163 @@
+{
+  "scope": "Matched stock reference vehicle on an isolated source connector, with the same comparison window for all profiles.",
+  "passed": true,
+  "measurement_distance_window_m": [
+    -6.0,
+    10.0
+  ],
+  "matching_speed_distance_m": [
+    -12.0,
+    -8.0
+  ],
+  "approach_speed_spread_mps": 3.96616318649734e-05,
+  "repetitions_per_profile": 2,
+  "source_grade_geometry": {
+    "scope": "Single isolated Mapo vertical curve with the horizontal path and external elevation endpoints preserved.",
+    "source_fixture_sha256": "5fbb6fbea506d25e46844f44984fe82de2624f74fd1ca4010a492f4ba6b036e1",
+    "candidate_fixture_sha256": "3ffa921291888836e88d47ff574dc0a147495df4a91968d3ef904ca45844ad43",
+    "approach_road": 66036,
+    "connector_road": 102715,
+    "affected_distance_each_side_m": 4.0,
+    "maximum_pointwise_height_difference_m": 0.08731691296786259,
+    "maximum_curve_vertical_curvature_inverse_m": 0.010914631943525668,
+    "source_approach_end_height_m": 4.4999998859357255,
+    "candidate_seam_height_m": 4.412682972967863,
+    "grade_at_blend_entry": 0.08731697,
+    "grade_at_candidate_seam": 0.043658506387051335,
+    "grade_at_blend_exit": 0.0,
+    "native_comparison": {
+      "before": {
+        "native_forward_join_count": 2,
+        "native_pitch_delta_deg": 5.002893447875977,
+        "native_seam_z_gap_m": 8.726119995117188e-05
+      },
+      "after": {
+        "native_forward_join_count": 2,
+        "native_pitch_delta_deg": 0.0037479400634765625,
+        "native_seam_z_gap_m": 0.00017452239990234375
+      },
+      "shared-vertical-curve": {
+        "native_forward_join_count": 2,
+        "native_pitch_delta_deg": 0.0012507438659667969,
+        "native_seam_z_gap_m": 8.726119995117188e-05
+      }
+    },
+    "one_sided_prototype_max_vertical_curvature_inverse_m": 0.06468658661815982,
+    "candidate_isolated_3_road_geometry_only": true
+  },
+  "raw_trace_sha256s": {
+    "original": [
+      "c0ad3c423e23136d7e3300ae2c785216820f471365981bc6a2f235cf81f96df6",
+      "231426d6b7e5f149e53348bef2c330c206fe302be649d6bb0eefbb0e51f998f2"
+    ],
+    "one_sided_curve": [
+      "8aab030558e35301f573f236c868aacc4c6115f9e09fe4015e5793adbd4d5b65",
+      "f7d12b6f32fbe55801ebf9a9e7884ceff83400f9643f767fc1786dfaf5778d15"
+    ],
+    "shared_vertical_curve": [
+      "0f53f421a388ec5c251a398a35e7f3d67b00777fa0062c5e32734b0e04728c27",
+      "9f38c0d869143f9ab1972a85042155d4b026d08b0e3e18b809175a82117c7ec2"
+    ]
+  },
+  "condition_averages": {
+    "original": {
+      "matched_approach_speed_mps": 4.626660262837129,
+      "vertical_acceleration_peak_mps2": 10.370675086975098,
+      "vertical_acceleration_p95_mps2": 1.8050504326820374,
+      "pitch_rate_peak_deg_s": 14.980924129486084,
+      "pitch_rate_p95_deg_s": 8.693876266479492,
+      "consecutive_join_samples": 69,
+      "contact_count": 0,
+      "body_outside_ticks": 0
+    },
+    "one_sided_curve": {
+      "matched_approach_speed_mps": 4.626662366530475,
+      "vertical_acceleration_peak_mps2": 6.704200744628906,
+      "vertical_acceleration_p95_mps2": 1.0244114398956299,
+      "pitch_rate_peak_deg_s": 10.277109146118164,
+      "pitch_rate_p95_deg_s": 9.449156522750854,
+      "consecutive_join_samples": 69,
+      "contact_count": 0,
+      "body_outside_ticks": 0
+    },
+    "shared_vertical_curve": {
+      "matched_approach_speed_mps": 4.626696207944084,
+      "vertical_acceleration_peak_mps2": 0.8082255721092224,
+      "vertical_acceleration_p95_mps2": 0.5260130763053894,
+      "pitch_rate_peak_deg_s": 6.319836378097534,
+      "pitch_rate_p95_deg_s": 4.82457160949707,
+      "consecutive_join_samples": 69,
+      "contact_count": 0,
+      "body_outside_ticks": 0
+    }
+  },
+  "per_trial": {
+    "original": [
+      {
+        "matched_approach_speed_mps": 4.626658159143784,
+        "vertical_acceleration_peak_mps2": 10.371896743774414,
+        "vertical_acceleration_p95_mps2": 1.8052561283111572,
+        "pitch_rate_peak_deg_s": 14.980239868164062,
+        "pitch_rate_p95_deg_s": 8.693876266479492,
+        "consecutive_join_samples": 69,
+        "contact_count": 0,
+        "body_outside_ticks": 0
+      },
+      {
+        "matched_approach_speed_mps": 4.626662366530475,
+        "vertical_acceleration_peak_mps2": 10.369453430175781,
+        "vertical_acceleration_p95_mps2": 1.8048447370529175,
+        "pitch_rate_peak_deg_s": 14.981608390808105,
+        "pitch_rate_p95_deg_s": 8.693876266479492,
+        "consecutive_join_samples": 69,
+        "contact_count": 0,
+        "body_outside_ticks": 0
+      }
+    ],
+    "one_sided_curve": [
+      {
+        "matched_approach_speed_mps": 4.626662366530475,
+        "vertical_acceleration_peak_mps2": 6.704200744628906,
+        "vertical_acceleration_p95_mps2": 1.0244114398956299,
+        "pitch_rate_peak_deg_s": 10.277109146118164,
+        "pitch_rate_p95_deg_s": 9.449156522750854,
+        "consecutive_join_samples": 69,
+        "contact_count": 0,
+        "body_outside_ticks": 0
+      },
+      {
+        "matched_approach_speed_mps": 4.626662366530475,
+        "vertical_acceleration_peak_mps2": 6.704200744628906,
+        "vertical_acceleration_p95_mps2": 1.0244114398956299,
+        "pitch_rate_peak_deg_s": 10.277109146118164,
+        "pitch_rate_p95_deg_s": 9.449156522750854,
+        "consecutive_join_samples": 69,
+        "contact_count": 0,
+        "body_outside_ticks": 0
+      }
+    ],
+    "shared_vertical_curve": [
+      {
+        "matched_approach_speed_mps": 4.62669459511252,
+        "vertical_acceleration_peak_mps2": 0.8083108067512512,
+        "vertical_acceleration_p95_mps2": 0.5262598395347595,
+        "pitch_rate_peak_deg_s": 6.31983757019043,
+        "pitch_rate_p95_deg_s": 4.82457160949707,
+        "consecutive_join_samples": 69,
+        "contact_count": 0,
+        "body_outside_ticks": 0
+      },
+      {
+        "matched_approach_speed_mps": 4.626697820775649,
+        "vertical_acceleration_peak_mps2": 0.8081403374671936,
+        "vertical_acceleration_p95_mps2": 0.5257663130760193,
+        "pitch_rate_peak_deg_s": 6.319835186004639,
+        "pitch_rate_p95_deg_s": 4.82457160949707,
+        "consecutive_join_samples": 69,
+        "contact_count": 0,
+        "body_outside_ticks": 0
+      }
+    ]
+  },
+  "prior_native_runtime_archive_sha256": "cc3d46ade99ab86e4ab1ca3b4a980853679c1e1c70fafeef16dc023f48bb6d2a"
+}
