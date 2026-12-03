@@ -1,6 +1,7 @@
 """Isolate linked signal controllers and their original OpenDRIVE junction approaches."""
 
 import argparse
+import gzip
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -9,6 +10,14 @@ import xml.etree.ElementTree as ET
 
 from _opendrive_io import opendrive_elements
 from _output import write_json
+
+
+def source_elements(path):
+    if isinstance(path, Path) and path.suffix == ".gz":
+        with gzip.open(path, "rb") as stream:
+            yield from opendrive_elements(stream)
+    else:
+        yield from opendrive_elements(path)
 
 
 def fixture(source, controller_id):
@@ -28,7 +37,7 @@ def linked_fixture(source, controller_ids, extra_junction_ids=()):
     junctions = {}
     additional = {}
     header = None
-    for element in opendrive_elements(source):
+    for element in source_elements(source):
         if element.tag == "controller" and element.get("id") in requested:
             controller_id = element.get("id")
             if controller_id in controllers:
@@ -66,7 +75,7 @@ def linked_fixture(source, controller_ids, extra_junction_ids=()):
         raise ValueError("The controller and junction must reference existing signals and roads.")
 
     road_ids = incoming | connecting
-    for element in opendrive_elements(source):
+    for element in source_elements(source):
         if element.tag != "road":
             continue
         if element.get("id") in connecting:
@@ -78,7 +87,7 @@ def linked_fixture(source, controller_ids, extra_junction_ids=()):
     roads = []
     retained_signals = []
     removed_links = []
-    for road in opendrive_elements(source):
+    for road in source_elements(source):
         if road.tag != "road" or road.get("id") not in road_ids:
             continue
         if road.get("junction") != "-1" and road.get("junction") not in junctions_by_id:
@@ -137,7 +146,7 @@ def linked_fixture(source, controller_ids, extra_junction_ids=()):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--opendrive", type=Path, required=True)
+    parser.add_argument("--opendrive", type=Path, required=True, help="Source OpenDRIVE XML or gzip-compressed XML.")
     controller_options = parser.add_mutually_exclusive_group()
     controller_options.add_argument("--controller", action="append", help="Controller ID, repeat to retain multiple junctions.")
     controller_options.add_argument("--without-controllers", action="store_true", help="Keep geometry from explicit uncontrolled junctions.")

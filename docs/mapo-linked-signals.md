@@ -139,12 +139,18 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 
 ![마포구의 공개 신호 위치 148곳과 기준 차량 실측 경로](media/mapo-public-signal-coverage.png)
 
+### 새 신호를 잇는 1.5km 이하 경로
+
+새 신호 35곳의 원본 차로 연결을 검색했습니다. 네이티브에서 확인한 신호 연결 134개에 대응하는 공개 직진 연결 137개를 사용했고, 각 방향별 출발지와 목적지에서 해당 연결을 실제로 통과하는 최단 경로를 셌습니다. 길이 1.5km 이하인 경로 411개 중 221개는 새 신호 세 곳 이상을 지나며, 최대 여섯 곳까지 이어집니다. 이전 21곳의 120개 경로는 동일하게 재현됐습니다. 길이는 첫 접근로의 끝 이후부터 마지막 교차로의 출구 도로 끝까지입니다. [경로 연결 감사 코드](../scripts/seoul/audit-mapo-seoul-cits.py)
+
+가장 짧은 6신호 경로는 중동교, 수색역서측, 중소기업DMC타워, 성암삼거리, 상암SBS, 상암MBC를 잇는 1,257.8m 구간입니다. 별도 OpenDRIVE에 도로 135개, 교차로 12곳, 연결 82개와 신호 12개를 유지했습니다. CARLA 0.9.15 오프라인 지도 API에서 경로의 연속 차로 전환 24개와 예정된 신호 접근로 6곳을 확인했습니다. 도로 이음매 사이 최대 틈은 2.04mm였습니다. [시험 경로와 API 결과](../data/mapo-signal-tests/joongdong-sangam-six-signals.json)
+
 ## 재현 자료
 
 | 도구 | 입력과 결과 |
 | --- | --- |
 | [`audit-mapo-seoul-cits.py`](../scripts/seoul/audit-mapo-seoul-cits.py) | 경계, OpenDRIVE 및 시 CSV에서 차로 연결·교차로 후보 산출 |
-| [`extract-mapo-signal-fixture.py`](../scripts/seoul/extract-mapo-signal-fixture.py) | `--controller`를 반복해 원본 교차로·신호·차로를 작은 시험 지도로 추출 |
+| [`extract-mapo-signal-fixture.py`](../scripts/seoul/extract-mapo-signal-fixture.py) | `--controller`를 반복해 OpenDRIVE XML 또는 압축 XML에서 교차로·신호·차로를 작은 시험 지도로 추출 |
 | [`smoke-mapo-linked-signals.py`](../scripts/seoul/smoke-mapo-linked-signals.py) | 고유 신호와 차로 연결, 적색 정지, 실제 차량 이동 검증 |
 | [`audit-mapo-cits-approaches.py`](../scripts/seoul/audit-mapo-cits-approaches.py) | 공개 차로 노드와 직진 신호그룹의 위치 대응 |
 | [`audit-mapo-cits-lane-coverage.py`](../scripts/seoul/audit-mapo-cits-lane-coverage.py) | 등록 차로 중심점과 모델의 접근로 차로 수 비교 |

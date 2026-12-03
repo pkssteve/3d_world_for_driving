@@ -1,0 +1,737 @@
+{
+  "attribution": "Seoul T-DATA C-ITS MAP, BY; © OpenStreetMap contributors, ODbL.",
+  "selected_public_sites_in_order": [
+    {
+      "public_id": "3614",
+      "name_ko": "중동교"
+    },
+    {
+      "public_id": "3613",
+      "name_ko": "수색역서측"
+    },
+    {
+      "public_id": "3189",
+      "name_ko": "중소기업DMC타워"
+    },
+    {
+      "public_id": "3187",
+      "name_ko": "성암삼거리"
+    },
+    {
+      "public_id": "3186",
+      "name_ko": "상암SBS"
+    },
+    {
+      "public_id": "3185",
+      "name_ko": "상암MBC"
+    }
+  ],
+  "offline_candidate_routes": {
+    "scope": "Offline shortest directed routes whose counted signal crossings use the exact source-matched straight movement.",
+    "new_public_signal_sites": 35,
+    "signal_lane_associations": 134,
+    "source_matched_straight_movements": 137,
+    "overlay_fixture_sha256": "a5fb88667266ff7220e01a33e9c9ce6d034532ce4683d0e8b5e2ec0708c81285",
+    "route_limit_m": 1500.0,
+    "connected_directed_candidate_pairs": 411,
+    "connected_routes_through_at_least_three_candidate_controls": 221,
+    "max_control_count": 6,
+    "distinct_origin_sites": 34,
+    "distinct_destination_sites": 33
+  },
+  "selected_route": {
+    "fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+    "source_derivative_sha256": "c4e6dbaa86bc6d29e5e41bc086429a74691456c8a49ae9b390730e9400de1c07",
+    "explicit_checked_lane_itinerary": true,
+    "start": {
+      "road_id": 80350,
+      "lane_id": -1,
+      "s_m": 144.79273472
+    },
+    "goal": {
+      "road_id": 80303,
+      "lane_id": -1,
+      "s_m": 18.0
+    },
+    "stops": [
+      {
+        "junction_id": "2455",
+        "public_id": "3614",
+        "road_id": 80350,
+        "lane_id": -1,
+        "source_signal_id": "cits_3614_60_80350",
+        "source_stop_s_m": 166.79273472
+      },
+      {
+        "junction_id": "4723",
+        "public_id": "3613",
+        "road_id": 80333,
+        "lane_id": -1,
+        "source_signal_id": "cits_3613_60_80333",
+        "source_stop_s_m": 68.03645793
+      },
+      {
+        "junction_id": "4136",
+        "public_id": "3189",
+        "road_id": 80295,
+        "lane_id": -1,
+        "source_signal_id": "cits_3189_60_80295",
+        "source_stop_s_m": 90.93653712
+      },
+      {
+        "junction_id": "3204",
+        "public_id": "3187",
+        "road_id": 80300,
+        "lane_id": -1,
+        "source_signal_id": "cits_3187_60_80300",
+        "source_stop_s_m": 90.72806738
+      },
+      {
+        "junction_id": "4724",
+        "public_id": "3186",
+        "road_id": 80301,
+        "lane_id": -1,
+        "source_signal_id": "cits_3186_60_80301",
+        "source_stop_s_m": 181.58972682
+      },
+      {
+        "junction_id": "4725",
+        "public_id": "3185",
+        "road_id": 80302,
+        "lane_id": -1,
+        "source_signal_id": "cits_3185_60_80302",
+        "source_stop_s_m": 287.73890712
+      }
+    ],
+    "planner_road_lanes": [
+      [
+        80350,
+        -1
+      ],
+      [
+        90838,
+        -1
+      ],
+      [
+        76566,
+        -1
+      ],
+      [
+        87910,
+        -1
+      ],
+      [
+        80333,
+        -1
+      ],
+      [
+        87245,
+        -1
+      ],
+      [
+        80294,
+        -1
+      ],
+      [
+        100328,
+        -1
+      ],
+      [
+        80295,
+        -1
+      ],
+      [
+        87149,
+        -1
+      ],
+      [
+        80296,
+        -1
+      ],
+      [
+        109905,
+        -1
+      ],
+      [
+        80297,
+        -1
+      ],
+      [
+        107995,
+        -1
+      ],
+      [
+        80298,
+        -1
+      ],
+      [
+        104672,
+        -1
+      ],
+      [
+        80299,
+        -1
+      ],
+      [
+        112877,
+        -1
+      ],
+      [
+        80300,
+        -1
+      ],
+      [
+        84901,
+        -1
+      ],
+      [
+        80301,
+        -1
+      ],
+      [
+        87221,
+        -1
+      ],
+      [
+        80302,
+        -1
+      ],
+      [
+        87209,
+        -1
+      ],
+      [
+        80303,
+        -1
+      ]
+    ],
+    "route_catalog_distance_m": 1257.7948030000002
+  },
+  "native_map_api_check": {
+    "scope": "Offline CARLA 0.9.15 map API route and landmark check for extracted six-signal fixture.",
+    "source_fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+    "road_count": 135,
+    "junction_count": 12,
+    "preserved_signal_landmarks": 12,
+    "resolved_signal_approaches": [
+      {
+        "published_site": "3614",
+        "lamp": "cits_3614_60_80350",
+        "road_lane": [
+          80350,
+          -1
+        ],
+        "approach_s_m": 166.542724609375
+      },
+      {
+        "published_site": "3613",
+        "lamp": "cits_3613_60_80333",
+        "road_lane": [
+          80333,
+          -1
+        ],
+        "approach_s_m": 67.78644561767578
+      },
+      {
+        "published_site": "3189",
+        "lamp": "cits_3189_60_80295",
+        "road_lane": [
+          80295,
+          -1
+        ],
+        "approach_s_m": 90.6865234375
+      },
+      {
+        "published_site": "3187",
+        "lamp": "cits_3187_60_80300",
+        "road_lane": [
+          80300,
+          -1
+        ],
+        "approach_s_m": 90.47805786132812
+      },
+      {
+        "published_site": "3186",
+        "lamp": "cits_3186_60_80301",
+        "road_lane": [
+          80301,
+          -1
+        ],
+        "approach_s_m": 181.3397216796875
+      },
+      {
+        "published_site": "3185",
+        "lamp": "cits_3185_60_80302",
+        "road_lane": [
+          80302,
+          -1
+        ],
+        "approach_s_m": 287.4888916015625
+      }
+    ],
+    "matched_lane_transitions": [
+      {
+        "source": [
+          80350,
+          -1
+        ],
+        "target": [
+          90838,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            90838,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0019264787722273718
+      },
+      {
+        "source": [
+          90838,
+          -1
+        ],
+        "target": [
+          76566,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            76566,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.001992776820961244
+      },
+      {
+        "source": [
+          76566,
+          -1
+        ],
+        "target": [
+          87910,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            87911,
+            -1
+          ],
+          [
+            87910,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0020208536537040167
+      },
+      {
+        "source": [
+          87910,
+          -1
+        ],
+        "target": [
+          80333,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80333,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.001992776820961244
+      },
+      {
+        "source": [
+          80333,
+          -1
+        ],
+        "target": [
+          87245,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            87246,
+            -1
+          ],
+          [
+            87245,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.002039889522347217
+      },
+      {
+        "source": [
+          87245,
+          -1
+        ],
+        "target": [
+          80294,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80294,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.002002101985700284
+      },
+      {
+        "source": [
+          80294,
+          -1
+        ],
+        "target": [
+          100328,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            100329,
+            -1
+          ],
+          [
+            100328,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.002002101985700284
+      },
+      {
+        "source": [
+          100328,
+          -1
+        ],
+        "target": [
+          80295,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80295,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0019666679059714386
+      },
+      {
+        "source": [
+          80295,
+          -1
+        ],
+        "target": [
+          87149,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            87150,
+            -1
+          ],
+          [
+            87149,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0019565195149329
+      },
+      {
+        "source": [
+          87149,
+          -1
+        ],
+        "target": [
+          80296,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80296,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.002039889522347217
+      },
+      {
+        "source": [
+          80296,
+          -1
+        ],
+        "target": [
+          109905,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            109907,
+            -1
+          ],
+          [
+            109906,
+            -1
+          ],
+          [
+            109905,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.002039889522347217
+      },
+      {
+        "source": [
+          109905,
+          -1
+        ],
+        "target": [
+          80297,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80297,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0020225235668231
+      },
+      {
+        "source": [
+          80297,
+          -1
+        ],
+        "target": [
+          107995,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            107995,
+            -1
+          ],
+          [
+            107994,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0020225235668231
+      },
+      {
+        "source": [
+          107995,
+          -1
+        ],
+        "target": [
+          80298,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80298,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.001976881977693712
+      },
+      {
+        "source": [
+          80298,
+          -1
+        ],
+        "target": [
+          104672,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            104673,
+            -1
+          ],
+          [
+            104672,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.001937340492366092
+      },
+      {
+        "source": [
+          104672,
+          -1
+        ],
+        "target": [
+          80299,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80299,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0020225235668231
+      },
+      {
+        "source": [
+          80299,
+          -1
+        ],
+        "target": [
+          112877,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            112879,
+            -1
+          ],
+          [
+            112878,
+            -1
+          ],
+          [
+            112877,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0019829969088907334
+      },
+      {
+        "source": [
+          112877,
+          -1
+        ],
+        "target": [
+          80300,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80300,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.002039889522347217
+      },
+      {
+        "source": [
+          80300,
+          -1
+        ],
+        "target": [
+          84901,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            84902,
+            -1
+          ],
+          [
+            84901,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.00199400414735174
+      },
+      {
+        "source": [
+          84901,
+          -1
+        ],
+        "target": [
+          80301,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80301,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.002033319525130517
+      },
+      {
+        "source": [
+          80301,
+          -1
+        ],
+        "target": [
+          87221,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            87222,
+            -1
+          ],
+          [
+            87221,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0020097626740755562
+      },
+      {
+        "source": [
+          87221,
+          -1
+        ],
+        "target": [
+          80302,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80302,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.002006574274903964
+      },
+      {
+        "source": [
+          80302,
+          -1
+        ],
+        "target": [
+          87209,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            87210,
+            -1
+          ],
+          [
+            87209,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0019862817666974697
+      },
+      {
+        "source": [
+          87209,
+          -1
+        ],
+        "target": [
+          80303,
+          -1
+        ],
+        "native_forward_choices": [
+          [
+            80303,
+            -1
+          ]
+        ],
+        "endpoint_gap_xy_m": 0.0020015349765540934
+      }
+    ],
+    "reference_waypoint_count": 879,
+    "maximum_endpoint_gap_m": 0.002039889522347217
+  }
+}

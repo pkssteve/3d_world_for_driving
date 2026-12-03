@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from heapq import heappop, heappush
 from itertools import count
+import json
 from math import dist, isfinite
 from pathlib import Path
 
@@ -120,13 +121,16 @@ def city_counts(paths):
     return city, lane_counts, connection_counts
 
 
-def linked_candidate_routes(roads, driving, candidates, max_distance):
+def linked_candidate_routes(roads, driving, candidates, max_distance, allowed_movements=None):
     """Find the shortest source-lane itinerary between each pair of candidate controls."""
     outgoing = defaultdict(list)
     for junction, paths in driving.items():
         for path in paths:
             connector_length, departure_length = (roads[path[index]].length for index in (2, 4))
             outgoing[path[:2]].append((junction, connector_length + departure_length, path))
+
+    def controlled(junction, path):
+        return junction in candidates and (allowed_movements is None or path in allowed_movements[junction])
 
     def describe(origin, chain, length):
         junctions = [junction for junction, _ in chain]
@@ -136,7 +140,7 @@ def linked_candidate_routes(roads, driving, candidates, max_distance):
             steps.extend((path[2:4], path[4:]))
         return {"origin_junction_id": origin, "destination_junction_id": junctions[-1],
                 "connected_junction_ids": junctions, "candidate_cits_ids": [candidates[junction]
-                    for junction in junctions if junction in candidates],
+                    for junction, path in chain if controlled(junction, path)],
                 "distance_m_after_origin_approach_through_full_terminal_road": length,
                 "road_lane_path": [[int(road), lane] for road, lane in steps]}
 
@@ -151,6 +155,8 @@ def linked_candidate_routes(roads, driving, candidates, max_distance):
                 heappush(queue, (distance, next(order), target, chain))
 
         for path in driving[origin]:
+            if not controlled(origin, path):
+                continue
             distance = roads[path[2]].length + roads[path[4]].length
             enqueue(distance, path[4:], ((origin, path),))
         while queue:
@@ -162,12 +168,51 @@ def linked_candidate_routes(roads, driving, candidates, max_distance):
                 if step > max_distance:
                     continue
                 extension = chain + ((junction, path),)
-                if (junction != origin and junction in candidates
+                if (junction != origin and controlled(junction, path)
                         and (junction not in targets or step < targets[junction][0])):
                     targets[junction] = (step, extension)
                 enqueue(step, path[4:], extension)
         routes.extend(describe(origin, chain, distance) for distance, chain in targets.values())
     return sorted(routes, key=lambda route: (route["origin_junction_id"], route["destination_junction_id"]))
+
+
+def supplement_routes(roads, driving, source_digest, supplement, inventory, approaches, max_distance):
+    if (supplement["district_source_sha256"] != source_digest
+            or supplement["overlay_fixture_sha256"] != inventory["fixture_sha256"]
+            or approaches["fixture_sha256"] != inventory["source_sha256"]):
+        raise ValueError("Use the exact district, supplemental signal inventory, and source straight-through audit.")
+    public = {row["nearest_eligible_junction_id"]: row["intersection_id"] for row in inventory["public_intersections"]}
+    lamps = {row["id"]: row for row in inventory["source_signals"]}
+    associated = {}
+    for group in inventory["junctions"]:
+        identity = group["junction_id"]
+        lanes = defaultdict(set)
+        for lamp in (lamps[key] for key in group["signal_ids"]):
+            for first, last in lamp["lane_validity"]:
+                for lane in range(min(first, last), max(first, last) + 1):
+                    if lane:
+                        lanes[(str(lamp["road_id"]), lane)].add(lamp["published_signal_group"])
+        associated[identity] = lanes
+    if associated.keys() != public.keys() or len(public) != len(set(public.values())):
+        raise ValueError("Supplemental junctions must have a unique public location and explicit allowed lanes.")
+    allowed = defaultdict(set)
+    for row in approaches["approaches"]:
+        identity, group = row["junction_id"], row["qualified_group_code"]
+        if identity in public and row["public_id"] == public[identity] and group is not None:
+            movement = tuple(value for road, lane in row["path"] for value in (str(road), lane))
+            if group in associated[identity].get(movement[:2], ()):
+                allowed[identity].add(movement)
+    for identity, lanes in associated.items():
+        if set(lanes) != {path[:2] for path in allowed[identity]} or not allowed[identity] <= set(driving[identity]):
+            raise ValueError(f"Junction {identity} has supplemental signal lanes without an original matched straight connection.")
+    routes = linked_candidate_routes(roads, driving, public, max_distance, allowed)
+    return {"scope": "Offline shortest directed routes whose counted signal crossings use the exact source-matched straight movement.",
+            "new_public_signal_sites": len(public), "signal_lane_associations": sum(map(len, associated.values())),
+            "source_matched_straight_movements": sum(map(len, allowed.values())),
+            "overlay_fixture_sha256": inventory["fixture_sha256"], "route_limit_m": max_distance,
+            "connected_directed_candidate_pairs": len(routes),
+            "connected_routes_through_at_least_three_candidate_controls": sum(
+                len(set(row["candidate_cits_ids"])) >= 3 for row in routes), "lane_connected_routes": routes}
 
 
 def junction_center(roads, connections):
@@ -211,7 +256,8 @@ def public_coverage(roads, junctions, driving, in_mapo, public_xy, city, control
     return results
 
 
-def audit(opendrive, boundary, city_paths, max_distance, min_margin, route_limit_m, audit_public_coverage):
+def audit(opendrive, boundary, city_paths, max_distance, min_margin, route_limit_m, audit_public_coverage,
+          supplemental_data=None):
     roads, junctions, controllers, signal_roads = read_network(opendrive)
     city, lane_counts, connection_counts = city_counts(city_paths)
     projection = Transformer.from_crs(4326, PROJECTION, always_xy=True)
@@ -283,6 +329,9 @@ def audit(opendrive, boundary, city_paths, max_distance, min_margin, route_limit
         result.update(route_limit_m=route_limit_m, connected_directed_candidate_pairs=len(routes),
                       connected_routes_through_at_least_three_candidate_controls=sum(
                           len(set(row["candidate_cits_ids"])) >= 3 for row in routes), lane_connected_routes=routes)
+    if supplemental_data is not None:
+        result["supplemental_signal_routes"] = supplement_routes(
+            roads, driving, result["source_sha256"][opendrive.name], *supplemental_data, route_limit_m)
     if audit_public_coverage:
         uncovered = public_coverage(roads, junctions, driving, in_mapo, public_xy, city, connection_counts, area)
         result.update(public_coverage=uncovered, unique_unbound_geometry_candidates=sum(
@@ -301,12 +350,19 @@ def main():
     parser.add_argument("--min-margin-m", type=float, default=20.)
     parser.add_argument("--route-limit-m", type=float, help="Audit lane routes between candidate controls up to this length.")
     parser.add_argument("--audit-public-coverage", action="store_true", help="Check the source's unbound public intersections.")
+    parser.add_argument("--supplement-audit", type=Path, help="The reversible full-district signal supplement audit.")
+    parser.add_argument("--supplement-inventory", type=Path, help="The source-matched native signal inventory of the supplement.")
+    parser.add_argument("--supplement-approaches", type=Path, help="The approved original straight connections of the supplement.")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
     if args.route_limit_m is not None and (not isfinite(args.route_limit_m) or args.route_limit_m <= 0.):
         parser.error("Choose a positive route length limit.")
+    supplemental = (args.supplement_audit, args.supplement_inventory, args.supplement_approaches)
+    if any(supplemental) and (not all(supplemental) or args.route_limit_m is None):
+        parser.error("Supplemental route checks require all three source files and a route length limit.")
+    guidance = tuple(json.loads(path.read_text()) for path in supplemental) if args.supplement_audit else None
     result = audit(args.opendrive, args.boundary, [args.crossroads, args.lanes, args.signal_connections],
-                   args.max_distance_m, args.min_margin_m, args.route_limit_m, args.audit_public_coverage)
+                   args.max_distance_m, args.min_margin_m, args.route_limit_m, args.audit_public_coverage, guidance)
     write_json(args.report, result)
     print(f"{result['one_to_one_spatial_candidates']} one-to-one candidates, "
           f"{result['directed_serial_junction_pairs']} directed serial junction pairs.")
