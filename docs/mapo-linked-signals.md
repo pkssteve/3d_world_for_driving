@@ -40,6 +40,16 @@ CARLA 0.9.15에서 원본 신호 식별자와 차로 연결을 유지한 두 구
 
 네이티브 액터 0→4개와 차로 연결 4/4개를 검증했습니다. 서로 직교하는 두 기준 차량을 통과시켰고, 적색 접근 차량은 정지선 앞 4.11m에 정지했습니다. 교차 차량은 8.65초에, 기준 차량은 신호가 녹색으로 바뀐 뒤 16.05초에 통과를 마쳤습니다. 최소 차량 중심 간격은 15.24m였고 접촉, 적색 통과, 차로 밖 몸체는 모두 0회였습니다. 두 차량 각각 320틱의 몸체를 검사했습니다. [상암 직진 접근로 재현 기준](../data/mapo-signal-tests/sangam-dmc-through-approaches.json) · [두 차량 재현 경로](../data/mapo-signal-tests/sangam-dmc-reference-vehicles.json)
 
+### 상암산로 직진 두 차로
+
+DMC 남서쪽 직진 그룹 70에 등록된 서울시 차로 3→45와 2→46을 별도 시험 지도에 연결했습니다. 원본 도로 `80311`과 `80312`, 교차로 연결로 `98900`을 사용했습니다. 기존 3.20m 차로 폭을 유지했고, 공개 중심점 사이 간격으로 계산한 두 번째 차로의 양 끝 폭은 2.71–2.91m입니다. 차로 중심을 만드는 데 사용한 네 공개 지점과의 편차는 기존 0.73–6.43m에서 최대 0.000005m로 줄었습니다. 이 수치는 모델을 맞춘 네 지점의 계산 잔차입니다. 두 차로에서 네이티브 연결은 모두 확인됐고 이어지는 도로 사이 틈은 최대 2.0mm였습니다. [서울시 C-ITS 차로](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10145) · [신호 연결](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10146) · [차로 노드](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10147)
+
+2021년 서울시 차선 지도에서 새 차로를 나누는 선은 접근로 95점 중 30점, 출구 99점 중 38점이 1.25m 이내였습니다. 접근로에는 점선과 차로 변경을 제한하는 실선이 섞여 있었습니다. 확인 범위 밖에는 차선 표시 유형을 추가하지 않았습니다. [서울시 실측 차선과 비교](mapo-district.md#서울시-실측-차선과-비교)
+
+초기 차량 시험에서는 적색 명령을 내린 직후 한 틱에서 아직 녹색이 읽혀 정지 동작을 평가할 수 없었습니다. 적색이 두 번째 틱에 확인된 뒤 차량을 출발시킨 재시험에서, 두 BasicAgent 차량은 정지선 앞 3.89m와 3.65m에 멈췄습니다. 두 차량은 녹색에 약 51m 주행했고 접촉과 적색 통과는 각각 0회였습니다. 안쪽 차로의 차체 이탈은 0/355틱, 바깥쪽은 30/355틱이었습니다. 동일한 경계 상자를 연결로 중심에 정렬해 117개 위치를 표본화했을 때 차로별 차체 이탈은 0곳이었습니다. 실제 주행의 이탈 구간은 연결로 초반 약 1.65–5.76m였습니다.
+
+동일한 시험 지도와 차량, 목표 속도 12km/h, 신호 조건에서 기준 차량의 경로 목표점 제거 거리 기본값만 3.0m에서 1.4m로 낮췄습니다. 바깥 차로의 차체 이탈이 30/355틱에서 0/355틱으로 줄었고 안쪽은 0/355틱을 유지했습니다. 바깥 차로 최대 중심 편차는 0.349→0.208m이고, 최대 이탈 면적은 0.058→0㎡입니다. 두 차량은 적색에 정차한 뒤 녹색에 각각 17.80초와 17.75초에 경로를 마쳤습니다. 차량 간 최소 차체 거리는 0.760→0.750m였으며 접촉과 적색 통과는 모두 0회였습니다. 이 비교의 제어기는 CARLA BasicAgent입니다. [두 차로의 전후 검증 기록](../data/mapo-signal-tests/sangam-dmc-two-lane-verification.json) · [CARLA 0.9.15 기준 차량의 목표점 제거 거리](https://github.com/carla-simulator/carla/blob/0.9.15/PythonAPI/carla/agents/navigation/local_planner.py)
+
 ## 상암 네 방향 관측 신호 재생과 성암로 주행
 
 상암 일대 공개 파일에서 교차로 10곳의 신호 관측 8,102건을 보존했습니다. 디지털미디어시티의 1,020건에서는 직진 네 방향 네이티브 등화에 대응하는 완전한 적·황·녹 관측 구간 78개를 계산했습니다. 2026년 12월 2일 08:02:05 KST부터 180초를 재생해 초기 상태 네 개와 전환 16개를 확인했습니다. 3,601틱의 네 액터 상태 14,404회가 모두 일치했고 직교하는 네 접근로 쌍에서 녹색 동시 표본은 0개였습니다. 이 실험은 신호 상태를 검증했습니다. [서울시 합성 SPaT 원본](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10382) · [상암 네 방향 재생 시간표](../data/mapo-signal-tests/sangam-dmc-2026-12-02-replay.json)
@@ -127,6 +137,7 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 | [`smoke-mapo-linked-signals.py`](../scripts/seoul/smoke-mapo-linked-signals.py) | 고유 신호와 차로 연결, 적색 정지, 실제 차량 이동 검증 |
 | [`audit-mapo-cits-approaches.py`](../scripts/seoul/audit-mapo-cits-approaches.py) | 공개 차로 노드와 직진 신호그룹의 위치 대응 |
 | [`audit-mapo-cits-lane-coverage.py`](../scripts/seoul/audit-mapo-cits-lane-coverage.py) | 등록 차로 중심점과 모델의 접근로 차로 수 비교 |
+| [`stage-mapo-cits-two-lane-link.py`](../scripts/seoul/stage-mapo-cits-two-lane-link.py) 및 [`smoke-mapo-two-lanes.py`](../scripts/seoul/smoke-mapo-two-lanes.py) | 서울시 연결을 반영한 인접 직진 차로 생성 및 두 대의 기준 차량 차체 검사 |
 | [`stage-mapo-cits-signal-overlay.py`](../scripts/seoul/stage-mapo-cits-signal-overlay.py) | 확인된 직진 그룹을 원본 지형과 분리된 시험용 OpenDRIVE에 추가 |
 | [`stage-mapo-cits-straight-anchors.py`](../scripts/seoul/stage-mapo-cits-straight-anchors.py) | 후보 43곳의 원본 도로에서 직진 차로 연결을 추출 |
 | [`repair-mapo-signal-station-rounding.py`](../scripts/seoul/repair-mapo-signal-station-rounding.py) | 네이티브 차로 연결이 빠진 도로 끝 신호를 검증하고 수정 |

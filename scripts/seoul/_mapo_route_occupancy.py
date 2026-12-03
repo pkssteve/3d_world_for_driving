@@ -12,6 +12,10 @@ INTERVAL_M = .125
 LANE_BUFFER_M = .05
 
 
+def ground_footprint(pose, bounding_box):
+    return MultiPoint([(vertex.x, vertex.y) for vertex in bounding_box.get_world_vertices(pose)]).convex_hull
+
+
 class PlannedLaneOccupancy:
     def __init__(self, network, road_lanes):
         lengths = road_lengths(network)
@@ -45,7 +49,7 @@ class PlannedLaneOccupancy:
 
     def measure(self, pose, bounding_box, nearest_native_lane):
         center = Point(pose.location.x, pose.location.y)
-        body = MultiPoint([(vertex.x, vertex.y) for vertex in bounding_box.get_world_vertices(pose)]).convex_hull
+        body = ground_footprint(pose, bounding_box)
         progress = self.centerline.project(center)
         error = self.centerline.distance(center)
         outside = body.difference(self.surface).area
