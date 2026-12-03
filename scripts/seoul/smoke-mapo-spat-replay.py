@@ -231,6 +231,8 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
         observed_stops = sum("observed_red_hold" in approach for approach in replay.approaches)
         required_stops = len(replay.approaches) if args.min_red_holds is None else args.min_red_holds
         report.update({"route_exit": goal, "planned_lane_occupancy": occupancy, "completed_replay_tick": tick,
+                       "route_distance_m": (goal["planned_lane_occupancy"]["progress_m"] - footprint.initial_progress
+                                            if goal is not None else None),
                        "native_actor_state_readback_checks": replay.readback_checks, "red_crossings": red_crossings,
                        "yellow_crossings": yellow_crossings, "require_green_crossings": args.require_green_crossings,
                        "target_speed_kph": args.target_speed_kph, "required_red_holds": required_stops,
