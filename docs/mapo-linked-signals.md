@@ -66,6 +66,17 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 
 ![수동 노출에서 구분된 상암 DMC 적색, 황색, 녹색 램프](media/sangam-dmc-manual-signal-heads.png)
 
+같은 수동 노출의 원본 스냅샷을 면적 평균으로 축소했습니다. 원본 카메라의 수평 시야각은 65°였고 발광부 깊이 중앙값은 16.47m였습니다. 320×180까지는 세 색과 발광점의 상하 위치를 모두 구분했습니다. 240×135에서는 색은 유지됐지만 세 상태의 발광 위치 분리 기준을 충족하지 못했습니다. 아래 수치는 고정 시야각의 동일한 촬영을 축소한 결과입니다. [발광부 축소 검증 원자료](../data/mapo-signal-tests/sangam-dmc-signal-resampling.json)
+
+| 영상 크기 | 세 상태에 공통으로 남은 머리 부분 픽셀 | 구분한 색 | 발광 위치 분리 |
+| --- | ---: | ---: | --- |
+| 480×270 | 201 | 3/3 | 통과 |
+| 384×216 | 125 | 3/3 | 통과 |
+| 320×180 | 100 | 3/3 | 통과 |
+| 240×135 | 53 | 3/3 | 실패 |
+| 160×90 | 16 | 1/3 | 실패 |
+| 120×68 | 12 | 0/3 | 실패 |
+
 ## 서울시 신호 관측 자료
 
 2026년 12월 2일 서울시 합성 SPaT 공개 파일 1,062,644,720바이트를 스트리밍했습니다. ZIP64 디렉터리의 CRC를 38,470,153개 전체 행에 대해 검사한 뒤 오전 08:00–08:16 및 정오 12:00–12:08의 일곱 교차로 관측 5,580건을 보관했습니다. 이 가운데 검증 구간 네 접근로에서 전환 전후의 관측 간격이 2.2초를 넘지 않은 상·하한 구간 38개를 산출했습니다. 성산과 중동의 남동쪽 직진은 시 신호그룹 60, 창전과 광흥창의 동쪽 직진은 그룹 20으로 대응했습니다. 차로 노드가 해당 접근로 중심에서 최대 5.00m 떨어진 범위에서 후보를 확인했습니다. [서울시 T-DATA 합성 SPaT 자료](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10382) · [2026년 12월 2일 ZIP](https://t-data.seoul.go.kr/dataprovide/download.do?id=16370)
@@ -120,6 +131,7 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 | [`export-mapo-cits-district-layer.py`](../scripts/seoul/export-mapo-cits-district-layer.py) 및 [`smoke-mapo-junction.py`](../scripts/seoul/smoke-mapo-junction.py) | 구 전체 파생본의 원본 요소 보존과 격리 지도의 신호 상태·차로 연결을 각각 검증 |
 | [`extract-seoul-spat-samples.py`](../scripts/seoul/extract-seoul-spat-samples.py) 및 [`analyze-mapo-spat-phases.py`](../scripts/seoul/analyze-mapo-spat-phases.py) | 공개 ZIP 전체 길이와 CRC 검증, 소량 CSV 추출 및 지속 시간 계산 |
 | [`smoke-mapo-signal-vision.py`](../scripts/seoul/smoke-mapo-signal-vision.py) 및 [`audit-mapo-signal-exposures.py`](../scripts/seoul/audit-mapo-signal-exposures.py) | 네이티브 발광부의 동기 카메라와 램프별 광점 비교 |
+| [`audit-mapo-signal-resampling.py`](../scripts/seoul/audit-mapo-signal-resampling.py) | 같은 수동 노출 영상에서 해상도별 색상과 발광 위치 분리 검증 |
 | [`compile-mapo-spat-replay.py`](../scripts/seoul/compile-mapo-spat-replay.py) 및 [`smoke-mapo-spat-replay.py`](../scripts/seoul/smoke-mapo-spat-replay.py) | 관측 간격을 검사하고 실제 시간 순서대로 두 접근로의 네이티브 신호를 검증 |
 
 공개한 도로·차로 데이터의 출처는 © OpenStreetMap contributors이며, C-ITS 자료와 관측 시간표의 출처는 서울시 T-DATA입니다. [OpenStreetMap 저작권 및 ODbL](https://www.openstreetmap.org/copyright) · [서울시 T-DATA](https://t-data.seoul.go.kr/)

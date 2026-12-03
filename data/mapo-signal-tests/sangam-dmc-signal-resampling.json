@@ -1,0 +1,350 @@
+{
+  "scope": "Area-resampling of one native view. Camera pose, optics and world conditions are fixed in the source.",
+  "fixture_sha256": "23a6f276e885e927919b1f9f0d0a34c5384ef81f5048fa06bf8e2229b3b76030",
+  "source_signal_id": "cits_3600_50_71648",
+  "source_resolution": [
+    480,
+    270
+  ],
+  "source_fov_deg": 65.0,
+  "source_head_median_depth_m": 16.473532704921524,
+  "source_shutter": 4000.0,
+  "results": [
+    {
+      "resolution": [
+        480,
+        270
+      ],
+      "same_head_semantic_pixels": 201,
+      "rgb_hue_counts_by_native_state": {
+        "Red": {
+          "Red": 142,
+          "Green": 0,
+          "Yellow": 97
+        },
+        "Yellow": {
+          "Red": 128,
+          "Green": 0,
+          "Yellow": 119
+        },
+        "Green": {
+          "Red": 137,
+          "Green": 23,
+          "Yellow": 97
+        }
+      },
+      "detectable_colors": {
+        "Red": true,
+        "Yellow": true,
+        "Green": true
+      },
+      "distinct_bulb_positions": true,
+      "by_phase": [
+        {
+          "phase": "Red",
+          "brighter_pixels": 23,
+          "y_min_max_px": [
+            124,
+            129
+          ]
+        },
+        {
+          "phase": "Yellow",
+          "brighter_pixels": 22,
+          "y_min_max_px": [
+            132,
+            136
+          ]
+        },
+        {
+          "phase": "Green",
+          "brighter_pixels": 23,
+          "y_min_max_px": [
+            140,
+            144
+          ]
+        }
+      ]
+    },
+    {
+      "resolution": [
+        384,
+        216
+      ],
+      "same_head_semantic_pixels": 125,
+      "rgb_hue_counts_by_native_state": {
+        "Red": {
+          "Red": 91,
+          "Green": 0,
+          "Yellow": 59
+        },
+        "Yellow": {
+          "Red": 81,
+          "Green": 0,
+          "Yellow": 77
+        },
+        "Green": {
+          "Red": 83,
+          "Green": 17,
+          "Yellow": 62
+        }
+      },
+      "detectable_colors": {
+        "Red": true,
+        "Yellow": true,
+        "Green": true
+      },
+      "distinct_bulb_positions": true,
+      "by_phase": [
+        {
+          "phase": "Red",
+          "brighter_pixels": 17,
+          "y_min_max_px": [
+            99,
+            103
+          ]
+        },
+        {
+          "phase": "Yellow",
+          "brighter_pixels": 21,
+          "y_min_max_px": [
+            105,
+            109
+          ]
+        },
+        {
+          "phase": "Green",
+          "brighter_pixels": 18,
+          "y_min_max_px": [
+            112,
+            115
+          ]
+        }
+      ]
+    },
+    {
+      "resolution": [
+        320,
+        180
+      ],
+      "same_head_semantic_pixels": 100,
+      "rgb_hue_counts_by_native_state": {
+        "Red": {
+          "Red": 73,
+          "Green": 0,
+          "Yellow": 51
+        },
+        "Yellow": {
+          "Red": 67,
+          "Green": 0,
+          "Yellow": 59
+        },
+        "Green": {
+          "Red": 66,
+          "Green": 10,
+          "Yellow": 53
+        }
+      },
+      "detectable_colors": {
+        "Red": true,
+        "Yellow": true,
+        "Green": true
+      },
+      "distinct_bulb_positions": true,
+      "by_phase": [
+        {
+          "phase": "Red",
+          "brighter_pixels": 14,
+          "y_min_max_px": [
+            82,
+            86
+          ]
+        },
+        {
+          "phase": "Yellow",
+          "brighter_pixels": 10,
+          "y_min_max_px": [
+            88,
+            90
+          ]
+        },
+        {
+          "phase": "Green",
+          "brighter_pixels": 11,
+          "y_min_max_px": [
+            93,
+            96
+          ]
+        }
+      ]
+    },
+    {
+      "resolution": [
+        240,
+        135
+      ],
+      "same_head_semantic_pixels": 53,
+      "rgb_hue_counts_by_native_state": {
+        "Red": {
+          "Red": 43,
+          "Green": 0,
+          "Yellow": 25
+        },
+        "Yellow": {
+          "Red": 38,
+          "Green": 0,
+          "Yellow": 32
+        },
+        "Green": {
+          "Red": 36,
+          "Green": 6,
+          "Yellow": 29
+        }
+      },
+      "detectable_colors": {
+        "Red": true,
+        "Yellow": true,
+        "Green": true
+      },
+      "distinct_bulb_positions": false,
+      "by_phase": [
+        {
+          "phase": "Red",
+          "brighter_pixels": 8,
+          "y_min_max_px": [
+            62,
+            64
+          ]
+        },
+        {
+          "phase": "Yellow",
+          "brighter_pixels": 8,
+          "y_min_max_px": [
+            66,
+            68
+          ]
+        },
+        {
+          "phase": "Green",
+          "brighter_pixels": 7,
+          "y_min_max_px": [
+            70,
+            72
+          ]
+        }
+      ]
+    },
+    {
+      "resolution": [
+        160,
+        90
+      ],
+      "same_head_semantic_pixels": 16,
+      "rgb_hue_counts_by_native_state": {
+        "Red": {
+          "Red": 13,
+          "Green": 0,
+          "Yellow": 4
+        },
+        "Yellow": {
+          "Red": 10,
+          "Green": 0,
+          "Yellow": 8
+        },
+        "Green": {
+          "Red": 8,
+          "Green": 2,
+          "Yellow": 7
+        }
+      },
+      "detectable_colors": {
+        "Red": true,
+        "Yellow": false,
+        "Green": false
+      },
+      "distinct_bulb_positions": false,
+      "by_phase": [
+        {
+          "phase": "Red",
+          "brighter_pixels": 5,
+          "y_min_max_px": [
+            41,
+            43
+          ]
+        },
+        {
+          "phase": "Yellow",
+          "brighter_pixels": 4,
+          "y_min_max_px": [
+            44,
+            45
+          ]
+        },
+        {
+          "phase": "Green",
+          "brighter_pixels": 2,
+          "y_min_max_px": [
+            47,
+            47
+          ]
+        }
+      ]
+    },
+    {
+      "resolution": [
+        120,
+        68
+      ],
+      "same_head_semantic_pixels": 12,
+      "rgb_hue_counts_by_native_state": {
+        "Red": {
+          "Red": 12,
+          "Green": 0,
+          "Yellow": 2
+        },
+        "Yellow": {
+          "Red": 11,
+          "Green": 0,
+          "Yellow": 7
+        },
+        "Green": {
+          "Red": 8,
+          "Green": 1,
+          "Yellow": 6
+        }
+      },
+      "detectable_colors": {
+        "Red": false,
+        "Yellow": false,
+        "Green": false
+      },
+      "distinct_bulb_positions": false,
+      "by_phase": [
+        {
+          "phase": "Red",
+          "brighter_pixels": 4,
+          "y_min_max_px": [
+            31,
+            32
+          ]
+        },
+        {
+          "phase": "Yellow",
+          "brighter_pixels": 4,
+          "y_min_max_px": [
+            33,
+            34
+          ]
+        },
+        {
+          "phase": "Green",
+          "brighter_pixels": 4,
+          "y_min_max_px": [
+            35,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

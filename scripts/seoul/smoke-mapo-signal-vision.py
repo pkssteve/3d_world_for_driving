@@ -12,13 +12,13 @@ import numpy as np
 from PIL import Image
 
 from _mapo_runtime import signal_inventory
+from _mapo_signal_image import COLORS, detectable_colors, hue_pixel_counts
 from _output import write_json
 
 
 WIDTH, HEIGHT, FOV = 480, 270, 65.
 CAMERAS = {"rgb": "sensor.camera.rgb", "semantic": "sensor.camera.semantic_segmentation",
            "depth": "sensor.camera.depth"}
-COLORS = ("Red", "Yellow", "Green")
 
 
 def xyz(vector):
@@ -144,10 +144,7 @@ def measure_frames(images, roi, color, directory):
     cropped_tags = semantics[y0:y1, x0:x1]
     tag = int(carla.CityObjectLabel.TrafficLight)
     light = cropped_tags == tag
-    red, green, blue = (cropped[:, :, j] for j in range(3))
-    hues = {"Red": (red - np.maximum(green, blue) >= 30), "Green": (green - np.maximum(red, blue) >= 24),
-            "Yellow": (red >= 125) & (green >= 100) & (blue + 35 < np.minimum(red, green)) & (np.abs(red - green) <= 75)}
-    counts = {name: int(np.sum(light & predicate)) for name, predicate in hues.items()}
+    counts = hue_pixel_counts(cropped, light)
     pixels = depth_m[y0:y1, x0:x1][light]
     key = color.lower()
     Image.fromarray(rgbs).save(directory / f"{key}-rgb.png")
@@ -187,10 +184,8 @@ def capture(world, network, inventory, source, light, directory, report, args, v
         light.set_state(prior)
         light.freeze(frozen)
         world.tick()
-    for color in COLORS:
-        selected = [entry["matched_hue_pixels"][color] for entry in report["exposures"] if entry["recorded_color"] == color][0]
-        other = [entry["matched_hue_pixels"][color] for entry in report["exposures"] if entry["recorded_color"] != color]
-        report.setdefault("color_detectable", {})[color] = selected >= max(other) + 3
+    report["color_detectable"] = detectable_colors({row["recorded_color"]: row["matched_hue_pixels"]
+                                                      for row in report["exposures"]})
     report["passed"] = (all(report["color_detectable"].values())
                         and all(row["median_traffic_light_depth_m"] is not None for row in report["exposures"]))
     write_json(directory / "report.json", report)
