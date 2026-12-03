@@ -1,4 +1,4 @@
-"""Measure two CARLA reference vehicles crossing the isolated Hongik junction."""
+"""Measure two CARLA reference vehicles crossing an isolated signal junction."""
 
 import argparse
 import json
@@ -10,7 +10,8 @@ import carla
 from agents.navigation.basic_agent import BasicAgent
 from agents.navigation.global_route_planner import GlobalRoutePlanner
 
-from _mapo_runtime import read_vehicle, same_lane, signal_inventory, trace_plan
+from _mapo_route_occupancy import PlannedLaneOccupancy
+from _mapo_runtime import linked_lane_plan, read_vehicle, same_lane, signal_inventory, trace_plan
 from _output import write_json
 
 
@@ -51,6 +52,7 @@ def run_vehicles(world, network, routes, lights, inventory, crossing_xy, report,
     planner = GlobalRoutePlanner(network, 2.)
     library = world.get_blueprint_library()
     vehicles, agents, sensors = {}, {}, []
+    footprints = {}
     ego, crossing = routes["ego"], routes["crossing_actor"]
     approach_road = ego["start"]["road_id"]
     ego_lane = ego["start"]["lane_id"]
@@ -64,7 +66,13 @@ def run_vehicles(world, network, routes, lights, inventory, crossing_xy, report,
     contacts = report["contact_events"]
     try:
         for role, route in routes.items():
-            start_transform, path = trace_plan(planner, network, route)
+            if route.get("explicit_checked_lane_itinerary"):
+                start_transform, path, transitions = linked_lane_plan(network, route)
+                report.setdefault("verified_native_lane_transitions", {})[role] = transitions
+            else:
+                start_transform, path = trace_plan(planner, network, route)
+            if route.get("verify_planned_occupancy"):
+                footprints[role] = PlannedLaneOccupancy(network, route["planner_road_lanes"])
             start_transform.location.z += .35
             vehicle = world.spawn_actor(library.find("vehicle.tesla.model3"), start_transform)
             vehicles[role] = vehicle
@@ -90,6 +98,10 @@ def run_vehicles(world, network, routes, lights, inventory, crossing_xy, report,
                 vehicle.apply_control(control[role])
             frame = world.tick()
             observations = {role: read_vehicle(vehicle, network, control[role]) for role, vehicle in vehicles.items()}
+            for role, occupancy in footprints.items():
+                vehicle = vehicles[role]
+                observations[role]["planned_lane_occupancy"] = occupancy.measure(
+                    vehicle.get_transform(), vehicle.bounding_box, observations[role]["road_lane_s"][:2])
             primary, other = observations["ego"], observations["crossing_actor"]
             separation = hypot(primary["xyz_m"][0] - other["xyz_m"][0], primary["xyz_m"][1] - other["xyz_m"][1])
             minimum_center_separation = min(minimum_center_separation, separation)
@@ -124,6 +136,10 @@ def run_vehicles(world, network, routes, lights, inventory, crossing_xy, report,
                        "minimum_vehicle_center_distance_xy_m": minimum_center_separation, "last_sample": row})
         report["passed"] = (first_red_stop is not None and crossing_exit is not None and ego_exit is not None
                             and red_violation is None and not contacts)
+        if footprints:
+            report["planned_lane_occupancy"] = {role: measure.summary() for role, measure in footprints.items()}
+            report["passed"] = report["passed"] and all(row["recorded_body_outside_ticks"] == 0
+                                                       for row in report["planned_lane_occupancy"].values())
         write_json(output, report)
     finally:
         for sensor in sensors:
@@ -159,7 +175,7 @@ def main():
     settings = world.get_settings()
     if (not network.name.endswith("/OpenDriveMap") or not settings.synchronous_mode
             or abs((settings.fixed_delta_seconds or 0.) - STEP) > .0001):
-        raise ValueError("Generate the isolated synchronous Hongik junction fixture first.")
+        raise ValueError("Generate the intended isolated synchronous junction fixture first.")
     inventory_report, lights = signal_inventory(world, network, source, inventory)
     routes = {row["role"]: row for row in anchors["anchor_routes"]}
     report = {"scope": "Two CARLA BasicAgent reference cars, native approach signals, isolated procedural junction.",
