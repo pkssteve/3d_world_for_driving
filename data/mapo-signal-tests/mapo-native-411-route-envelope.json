@@ -1,0 +1,628 @@
+{
+  "source_archive_sha256": "c4e6dbaa86bc6d29e5e41bc086429a74691456c8a49ae9b390730e9400de1c07",
+  "input_envelope": {
+    "scope": "Original road and lane geometry from the district source used to test the catalog network.",
+    "roads": 1036,
+    "junctions": 250,
+    "retained_source_connections": 568,
+    "road_geometry_elements_sha256": "42e657be03b5681883d340f99e0ffe3fde5f7a2dad5c664a5230cf8ae75a46b1",
+    "fixture_sha256": "916281e495ca62258e7d402a34f13b1319694ba973cef5a044cba28ce6242619",
+    "uncompressed_bytes": 2173130
+  },
+  "baseline": {
+    "fixture_sha256": "916281e495ca62258e7d402a34f13b1319694ba973cef5a044cba28ce6242619",
+    "fixture_roads": 1036,
+    "route_candidates": 411,
+    "native_routes_passed": 397,
+    "native_route_count_by_public_signals": {
+      "2": 186,
+      "4": 58,
+      "3": 117,
+      "5": 30,
+      "6": 6
+    },
+    "native_lane_pieces": 1171,
+    "unique_lane_transitions": 1260,
+    "passed_lane_transitions": 1258,
+    "max_observed_join_gap_m": 4.04170608521768,
+    "rejected_transitions": [
+      {
+        "source": [
+          108618,
+          -1
+        ],
+        "target": [
+          73494,
+          -2
+        ],
+        "forward_choices": [
+          [
+            73494,
+            -2
+          ]
+        ],
+        "join_gap_m": 0.8863957547831152,
+        "height_gap_m": 0.0002104043960571289,
+        "pitch_delta_deg": 3.516885757446289,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          80177,
+          -3
+        ],
+        "target": [
+          83344,
+          -1
+        ],
+        "forward_choices": [
+          [
+            83344,
+            -1
+          ]
+        ],
+        "join_gap_m": 4.04170608521768,
+        "height_gap_m": 0.0,
+        "pitch_delta_deg": 0.0,
+        "result": "join_distance"
+      }
+    ],
+    "rejected_routes": [
+      {
+        "origin": "1491",
+        "destination": "2597",
+        "public_ids": [
+          "3598",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1492",
+        "destination": "2597",
+        "public_ids": [
+          "3599",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "150",
+        "destination": "2597",
+        "public_ids": [
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1656",
+        "destination": "2597",
+        "public_ids": [
+          "3589",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1663",
+        "destination": "2597",
+        "public_ids": [
+          "3593",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1671",
+        "destination": "2597",
+        "public_ids": [
+          "3085",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2465",
+        "destination": "2597",
+        "public_ids": [
+          "3600",
+          "3599",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4124",
+        "destination": "2597",
+        "public_ids": [
+          "3122",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4725",
+        "destination": "2597",
+        "public_ids": [
+          "3185",
+          "3593",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4726",
+        "destination": "2597",
+        "public_ids": [
+          "3592",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "522",
+        "destination": "2597",
+        "public_ids": [
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1567",
+        "destination": "1181",
+        "public_ids": [
+          "3863",
+          "3867",
+          "3850",
+          "3851"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80177,
+              -3
+            ],
+            [
+              83344,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1567",
+        "destination": "1482",
+        "public_ids": [
+          "3863",
+          "3867",
+          "3850"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80177,
+              -3
+            ],
+            [
+              83344,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1567",
+        "destination": "519",
+        "public_ids": [
+          "3863",
+          "3867"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80177,
+              -3
+            ],
+            [
+              83344,
+              -1
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "worldcup_only": {
+    "fixture_sha256": "80b0d557c7fdc0deda9847da8c0d0eaaf7f87c0763f5bdbf29feeb2e600562ff",
+    "fixture_roads": 1036,
+    "route_candidates": 411,
+    "native_routes_passed": 408,
+    "native_route_count_by_public_signals": {
+      "2": 189,
+      "4": 61,
+      "3": 121,
+      "5": 31,
+      "6": 6
+    },
+    "native_lane_pieces": 1171,
+    "unique_lane_transitions": 1260,
+    "passed_lane_transitions": 1259,
+    "max_observed_join_gap_m": 4.04170608521768,
+    "rejected_transitions": [
+      {
+        "source": [
+          80177,
+          -3
+        ],
+        "target": [
+          83344,
+          -1
+        ],
+        "forward_choices": [
+          [
+            83344,
+            -1
+          ]
+        ],
+        "join_gap_m": 4.04170608521768,
+        "height_gap_m": 0.0,
+        "pitch_delta_deg": 0.0,
+        "result": "join_distance"
+      }
+    ],
+    "rejected_routes": [
+      {
+        "origin": "1567",
+        "destination": "1181",
+        "public_ids": [
+          "3863",
+          "3867",
+          "3850",
+          "3851"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80177,
+              -3
+            ],
+            [
+              83344,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1567",
+        "destination": "1482",
+        "public_ids": [
+          "3863",
+          "3867",
+          "3850"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80177,
+              -3
+            ],
+            [
+              83344,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1567",
+        "destination": "519",
+        "public_ids": [
+          "3863",
+          "3867"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80177,
+              -3
+            ],
+            [
+              83344,
+              -1
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "both_local_corrections": {
+    "fixture_sha256": "2f09ab01707a3d22824a71c177ee089f72e3882c45884968d4333fb88e81faaf",
+    "fixture_roads": 1036,
+    "route_candidates": 411,
+    "native_routes_passed": 411,
+    "native_route_count_by_public_signals": {
+      "2": 190,
+      "4": 62,
+      "3": 122,
+      "5": 31,
+      "6": 6
+    },
+    "native_lane_pieces": 1171,
+    "unique_lane_transitions": 1260,
+    "passed_lane_transitions": 1260,
+    "max_observed_join_gap_m": 0.1703163588375436,
+    "rejected_transitions": [],
+    "rejected_routes": []
+  },
+  "retained_408_after_merge": {
+    "fixture_sha256": "2f09ab01707a3d22824a71c177ee089f72e3882c45884968d4333fb88e81faaf",
+    "fixture_roads": 1036,
+    "route_candidates": 408,
+    "native_routes_passed": 408,
+    "native_route_count_by_public_signals": {
+      "2": 189,
+      "4": 61,
+      "3": 121,
+      "5": 31,
+      "6": 6
+    },
+    "native_lane_pieces": 1130,
+    "unique_lane_transitions": 1220,
+    "passed_lane_transitions": 1220,
+    "max_observed_join_gap_m": 0.1703163588375436,
+    "rejected_transitions": [],
+    "rejected_routes": []
+  },
+  "new_3_after_merge": {
+    "fixture_sha256": "2f09ab01707a3d22824a71c177ee089f72e3882c45884968d4333fb88e81faaf",
+    "fixture_roads": 1036,
+    "route_candidates": 3,
+    "native_routes_passed": 3,
+    "native_route_count_by_public_signals": {
+      "4": 1,
+      "3": 1,
+      "2": 1
+    },
+    "native_lane_pieces": 41,
+    "unique_lane_transitions": 40,
+    "passed_lane_transitions": 40,
+    "max_observed_join_gap_m": 0.0030198527531379348,
+    "rejected_transitions": [],
+    "rejected_routes": []
+  },
+  "original_road_and_lane_link_attributes_match": true,
+  "original_junction_connections_match": true,
+  "worldcup_edit": {
+    "scope": "Trim one overlapping source connector. Road and lane connectivity is preserved.",
+    "source_fixture_sha256": "916281e495ca62258e7d402a34f13b1319694ba973cef5a044cba28ce6242619",
+    "candidate_fixture_sha256": "80b0d557c7fdc0deda9847da8c0d0eaaf7f87c0763f5bdbf29feeb2e600562ff",
+    "source_link": [
+      [
+        108618,
+        -1
+      ],
+      [
+        73494,
+        -2
+      ]
+    ],
+    "old_length_m": 28.77954937,
+    "new_length_m": 27.883928417125887,
+    "trim_length_m": 0.8956209528741148,
+    "normalized_parameter_at_trim": 0.9786261595543035,
+    "before": {
+      "gap_m": 0.8863957547831152,
+      "along_m": -0.8863957512557905,
+      "lateral_m": 7.907724799649518e-05,
+      "height_m": 0.0002104043960571289,
+      "heading_difference_deg": 0.0007781982421875
+    },
+    "after": {
+      "gap_m": 0.0024732421373724134,
+      "along_m": 0.0009289839824561781,
+      "lateral_m": 0.00229214210519643,
+      "height_m": 0.00020232796669006348,
+      "heading_difference_deg": 0.2984771728515625
+    },
+    "maximum_native_common_centerline_difference_m": 0.0006042172202521768,
+    "vertical": {
+      "blend_length_m": 5.0,
+      "maximum_height_change_m": 0.153143884104686,
+      "maximum_grade_m_per_m": 0.15428429229975185,
+      "maximum_vertical_curvature_inverse_m": 0.06432407215233206
+    }
+  },
+  "mangwon_edit": {
+    "scope": "Restricted source through movement. Other branches at original junction 518 require a separate survey.",
+    "source_fixture_sha256": "80b0d557c7fdc0deda9847da8c0d0eaaf7f87c0763f5bdbf29feeb2e600562ff",
+    "candidate_fixture_sha256": "2f09ab01707a3d22824a71c177ee089f72e3882c45884968d4333fb88e81faaf",
+    "connector": 83344,
+    "old_connector_length_m": 7.52511064,
+    "new_connector_length_m": 10.495481183506246,
+    "affected_roads": [
+      87529,
+      80177,
+      83344,
+      66308
+    ],
+    "survey_approach_shift_left_m": 0.95,
+    "survey_departure_shift_left_m": 0.75,
+    "constant_departure_offset_length_m": 36.0,
+    "road_links_preserved": true,
+    "source_through_lane_itinerary": [
+      [
+        80177,
+        -3
+      ],
+      [
+        83344,
+        -1
+      ],
+      [
+        66308,
+        -2
+      ]
+    ]
+  },
+  "peak_rss_kb": 105476,
+  "limitation": "Thin geometry envelope for 411 route pairs; it omits slopes not on these roads, carries no signal actors, and cannot validate omitted Mangwon sibling paths or full map motion.",
+  "formal_cli_native_checks_reproduced": true,
+  "formal_cli_catalog_reproduced": true,
+  "formal_cli_fixture_bytes_reproduced": true,
+  "controlled_runtime_included": false,
+  "source_links": [
+    "https://www.openstreetmap.org/copyright",
+    "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10146"
+  ],
+  "unqualified_mangwon_connectors_outside_selected_route_envelope": [
+    83345,
+    83346
+  ],
+  "changed_road_ids": [
+    66308,
+    80177,
+    83344,
+    87529,
+    108618
+  ],
+  "archive": {
+    "filename": "mapo-native-411-route-envelope.zip",
+    "bytes": 339468,
+    "sha256": "c3bc6e9b9e0fd32b77db66cfccd98854d411862ad1e4fc8d0f8a8226e0a10eb0"
+  }
+}
