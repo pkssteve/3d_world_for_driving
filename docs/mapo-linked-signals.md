@@ -406,3 +406,9 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 서울시 신호 그룹 60에 등록된 두 직진 차로 `62→25`, `61→26`을 별도 세 도로 시험도에 배치했습니다. 공개 진입점의 가로 간격은 3.121m, 연결로 안에 투영한 유출점 간격은 2.827m입니다. 바깥쪽 모델 차로 폭은 3.042m입니다. 두 경로의 연결 4개를 CARLA가 모두 읽었으며 최대 이음매는 0.0159m입니다. 기존 한 차로에서 바깥쪽 공개 진입·유출점까지의 거리 3.326m·3.391m는 새 차로에서 0.205m·0.198m로 줄었습니다. [서울시 직진 연결 원본](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10146) · [두 차로 시험도와 거리 결과](../data/mapo-signal-tests/mapo-worldcup9-paired-lanes-geometry.json)
 
 별도로 2021년 표시선을 대조하니 진입부의 기록된 중앙선 `11-0000349741`이 두 중심선을 모두 가로질렀습니다. 바깥 차로의 연결부와 유출부는 검사한 규제선과 겹치지 않았습니다. 현재 확인한 주행 범위는 앞서 실측한 한 차로입니다. 두 차로를 실제 도로와 맞추려면 최신 현장 표시선과 공개 차로 노드를 같은 좌표에서 다시 확인해야 합니다. [서울시 차선 조사](https://data.seoul.go.kr/dataList/OA-15537/S/1/datasetView.do) · [표시선과 차체 겹침 계산](../data/mapo-signal-tests/mapo-worldcup9-paired-lanes-geometry.json)
+
+## 공개 회전 연결과 신호 그룹 대조
+
+35곳에서 모델 좌·우회전 205개를 읽었습니다. 그중 203개가 CARLA 앞 차로 연결과 이음매 0.20m 조건을 충족했습니다. 서울시 MAP에 등록된 자동차 차로의 회전 허용, 진입·유출 위치 및 진행 방향을 대조해 좌회전 29개와 우회전 5개를 구별했습니다. 이 가운데 18곳의 좌회전 23개와 우회전 3개는 모델의 동일 진입 차로가 같은 공개 신호 그룹에도 묶여 있었습니다. [서울시 MAP 회전 연결](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10146) · [판정 도구](../scripts/seoul/audit-mapo-public-turns.py) · [차로와 신호 대조 결과](../data/mapo-signal-tests/mapo-public-turn-permissions-audit.json)
+
+망원2주민센터입구 그룹 70에는 같은 진입 차로에서 갈라지는 좌회전 `1→25`, 우회전 `1→67`이 있습니다. 원래 차로를 유지한 20도로·4신호 시험도에서 두 경로의 연결을 각각 확인했습니다. 이음매 최대값은 좌회전 0.0238m, 우회전 0.0112m이며 두 출발 자세의 정적 차체 이탈은 0㎡입니다. [좌회전·우회전 검증 준비 자료](../data/mapo-signal-tests/mapo-public-turn-permissions-audit.json)

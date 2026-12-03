@@ -1,0 +1,1395 @@
+{
+  "scope": "Published turning movements matched against native model lane endpoints and signal validity.",
+  "verified_city_sites": 35,
+  "source_fixture_sha256": "a5fb88667266ff7220e01a33e9c9ce6d034532ce4683d0e8b5e2ec0708c81285",
+  "native_turn_counts": {
+    "right": 104,
+    "left": 101
+  },
+  "native_link_and_seam_pass_counts": {
+    "right": 102,
+    "left": 101
+  },
+  "city_public_counts": {
+    "left": 110,
+    "right": 86
+  },
+  "max_source_anchor_distance_m": 2.25,
+  "max_source_bearing_error_deg": 38.0,
+  "minimum_alternative_score_margin": 0.35,
+  "native_turns_with_near_public_anchors": 83,
+  "unambiguous_native_turns_by_direction": {
+    "left": 29,
+    "right": 5
+  },
+  "signal_group_matches_by_direction": {
+    "left": 23,
+    "right": 3
+  },
+  "prepared_mangwon_controlled_trials": {
+    "fixture_sha256": "60991c157ff267168fbe36206c5480e1161d45c1c729d9f541c40ea0214b891b",
+    "roads": 20,
+    "native_signal_inventory": 4,
+    "trials": {
+      "right": {
+        "start_pose_checked": {
+          "progress_m": 19.904619052269062,
+          "center_error_m": 2.1277346698669183e-05,
+          "body_outside_area_m2": 0.0
+        },
+        "lane_connections": 2,
+        "max_gap_m": 0.011182600088475377,
+        "official_lane_pair": [
+          "1.0",
+          "67.0"
+        ]
+      },
+      "left": {
+        "start_pose_checked": {
+          "progress_m": 19.904619052269062,
+          "center_error_m": 2.1277346698669183e-05,
+          "body_outside_area_m2": 0.0
+        },
+        "lane_connections": 2,
+        "max_gap_m": 0.023802458901367347,
+        "official_lane_pair": [
+          "1.0",
+          "25.0"
+        ]
+      }
+    }
+  },
+  "qualified_movements": [
+    {
+      "public_id": "3610",
+      "public_name": "상암초교",
+      "junction_id": "2466",
+      "model_road_lane_path": [
+        [
+          77490,
+          -1
+        ],
+        [
+          81927,
+          -1
+        ],
+        [
+          71682,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.011554883626391467,
+      "candidate": {
+        "city_ingress_lane": "44.0",
+        "city_egress_lane": "65.0",
+        "city_signal_group": "50",
+        "turn": "left",
+        "bearing_enter_deg": -131.03881581848464,
+        "bearing_exit_deg": -42.051227238925954,
+        "public_name": "상암초교",
+        "endpoint_anchor_distances_m": [
+          1.8786209165341732,
+          1.6788778803415703
+        ],
+        "heading_errors_deg": [
+          0.1838811261018236,
+          5.4664188893165715
+        ],
+        "score": 3.6705047971841114,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3187",
+      "public_name": "성암삼거리",
+      "junction_id": "3204",
+      "model_road_lane_path": [
+        [
+          80300,
+          -1
+        ],
+        [
+          84902,
+          -1
+        ],
+        [
+          77486,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.010940180822758624,
+      "candidate": {
+        "city_ingress_lane": "42.0",
+        "city_egress_lane": "3.0",
+        "city_signal_group": "60",
+        "turn": "left",
+        "bearing_enter_deg": 150.4636868805739,
+        "bearing_exit_deg": -132.60137076089705,
+        "public_name": "성암삼거리",
+        "endpoint_anchor_distances_m": [
+          2.104974626109147,
+          1.1372981098373152
+        ],
+        "heading_errors_deg": [
+          10.35875218819109,
+          4.060004183748617
+        ],
+        "score": 3.5306478633852563,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3593",
+      "public_name": "우리은행상암동지점",
+      "junction_id": "1663",
+      "model_road_lane_path": [
+        [
+          71653,
+          -1
+        ],
+        [
+          87139,
+          -1
+        ],
+        [
+          78810,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.014376662303344721,
+      "candidate": {
+        "city_ingress_lane": "43.0",
+        "city_egress_lane": "63.0",
+        "city_signal_group": "50",
+        "turn": "left",
+        "bearing_enter_deg": -123.8031555309577,
+        "bearing_exit_deg": -25.636067029698033,
+        "public_name": "우리은행상암동지점",
+        "endpoint_anchor_distances_m": [
+          1.8035996266237841,
+          0.6908477402734023
+        ],
+        "heading_errors_deg": [
+          5.353140245409492,
+          1.5775705544783136
+        ],
+        "score": 2.6330615828949426,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3593",
+      "public_name": "우리은행상암동지점",
+      "junction_id": "1663",
+      "model_road_lane_path": [
+        [
+          75422,
+          -1
+        ],
+        [
+          87145,
+          -1
+        ],
+        [
+          70362,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.016225625473465625,
+      "candidate": {
+        "city_ingress_lane": "4.0",
+        "city_egress_lane": "23.0",
+        "city_signal_group": "70",
+        "turn": "left",
+        "bearing_enter_deg": 52.35823515686576,
+        "bearing_exit_deg": 153.59220193981238,
+        "public_name": "우리은행상암동지점",
+        "endpoint_anchor_distances_m": [
+          2.1153231792250993,
+          2.08253493941018
+        ],
+        "heading_errors_deg": [
+          1.551667011113807,
+          7.838050135382929
+        ],
+        "score": 4.385652461565214,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3593",
+      "public_name": "우리은행상암동지점",
+      "junction_id": "1663",
+      "model_road_lane_path": [
+        [
+          78808,
+          -1
+        ],
+        [
+          87148,
+          -1
+        ],
+        [
+          80318,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.009116178327603239,
+      "candidate": {
+        "city_ingress_lane": "22.0",
+        "city_egress_lane": "44.0",
+        "city_signal_group": "80",
+        "turn": "left",
+        "bearing_enter_deg": -19.520939319447976,
+        "bearing_exit_deg": 47.60933035314024,
+        "public_name": "우리은행상암동지점",
+        "endpoint_anchor_distances_m": [
+          2.0201047564958596,
+          1.548130825545139
+        ],
+        "heading_errors_deg": [
+          0.9511990240378054,
+          3.2343509823089676
+        ],
+        "score": 3.651946582167934,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3189",
+      "public_name": "중소기업DMC타워",
+      "junction_id": "4136",
+      "model_road_lane_path": [
+        [
+          80295,
+          -1
+        ],
+        [
+          87150,
+          -1
+        ],
+        [
+          78829,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.011093559414610002,
+      "candidate": {
+        "city_ingress_lane": "42.0",
+        "city_egress_lane": "3.0",
+        "city_signal_group": "60",
+        "turn": "left",
+        "bearing_enter_deg": 147.93590710755794,
+        "bearing_exit_deg": -134.67781531990278,
+        "public_name": "중소기업DMC타워",
+        "endpoint_anchor_distances_m": [
+          0.9652818342925731,
+          1.46573886120784
+        ],
+        "heading_errors_deg": [
+          8.5778901397845,
+          6.264271618730902
+        ],
+        "score": 2.727863930670721,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3189",
+      "public_name": "중소기업DMC타워",
+      "junction_id": "4136",
+      "model_road_lane_path": [
+        [
+          70382,
+          -1
+        ],
+        [
+          87152,
+          -1
+        ],
+        [
+          80296,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.010503113433351422,
+      "candidate": {
+        "city_ingress_lane": "2.0",
+        "city_egress_lane": "23.0",
+        "city_signal_group": "70",
+        "turn": "left",
+        "bearing_enter_deg": 55.6710367609771,
+        "bearing_exit_deg": 124.13541620683692,
+        "public_name": "중소기업DMC타워",
+        "endpoint_anchor_distances_m": [
+          1.7081263762032273,
+          1.5023967438474135
+        ],
+        "heading_errors_deg": [
+          4.084588091543509,
+          15.972249808788092
+        ],
+        "score": 3.6116598780572726,
+        "active_group_authorized_same_lane": false
+      }
+    },
+    {
+      "public_id": "3185",
+      "public_name": "상암MBC",
+      "junction_id": "4725",
+      "model_road_lane_path": [
+        [
+          80302,
+          -1
+        ],
+        [
+          87210,
+          -1
+        ],
+        [
+          71649,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.009562334438095293,
+      "candidate": {
+        "city_ingress_lane": "43.0",
+        "city_egress_lane": "4.0",
+        "city_signal_group": "60",
+        "turn": "left",
+        "bearing_enter_deg": 154.75056551086553,
+        "bearing_exit_deg": -132.52444089571281,
+        "public_name": "상암MBC",
+        "endpoint_anchor_distances_m": [
+          0.7860602347979662,
+          1.3561860611731875
+        ],
+        "heading_errors_deg": [
+          5.77780244934209,
+          3.683056008017502
+        ],
+        "score": 2.3314634651183455,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3186",
+      "public_name": "상암SBS",
+      "junction_id": "4724",
+      "model_road_lane_path": [
+        [
+          80312,
+          -1
+        ],
+        [
+          87224,
+          -1
+        ],
+        [
+          80302,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.01075142766446359,
+      "candidate": {
+        "city_ingress_lane": "3.0",
+        "city_egress_lane": "24.0",
+        "city_signal_group": "70",
+        "turn": "left",
+        "bearing_enter_deg": 52.20394063510827,
+        "bearing_exit_deg": 120.64310303431779,
+        "public_name": "상암SBS",
+        "endpoint_anchor_distances_m": [
+          1.3100308776099763,
+          0.17621205739561538
+        ],
+        "heading_errors_deg": [
+          1.3412697366707675,
+          20.19417723911971
+        ],
+        "score": 1.9169518745214011,
+        "active_group_authorized_same_lane": false
+      }
+    },
+    {
+      "public_id": "3599",
+      "public_name": "월드컵파크5단지",
+      "junction_id": "1492",
+      "model_road_lane_path": [
+        [
+          67450,
+          -1
+        ],
+        [
+          87241,
+          -1
+        ],
+        [
+          76580,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.010685753512489373,
+      "candidate": {
+        "city_ingress_lane": "1.0",
+        "city_egress_lane": "26.0",
+        "city_signal_group": "70",
+        "turn": "left",
+        "bearing_enter_deg": 55.854357304014144,
+        "bearing_exit_deg": 138.5905203998964,
+        "public_name": "월드컵파크5단지",
+        "endpoint_anchor_distances_m": [
+          1.8028215744490939,
+          0.638381735358354
+        ],
+        "heading_errors_deg": [
+          3.3070779461039876,
+          4.2131905376035945
+        ],
+        "score": 2.5916086794816,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3599",
+      "public_name": "월드컵파크5단지",
+      "junction_id": "1492",
+      "model_road_lane_path": [
+        [
+          68382,
+          -1
+        ],
+        [
+          87244,
+          -1
+        ],
+        [
+          75210,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.010380248284363711,
+      "candidate": {
+        "city_ingress_lane": "25.0",
+        "city_egress_lane": "44.0",
+        "city_signal_group": "80",
+        "turn": "left",
+        "bearing_enter_deg": -35.938992511445036,
+        "bearing_exit_deg": 48.45024677896241,
+        "public_name": "월드컵파크5단지",
+        "endpoint_anchor_distances_m": [
+          0.6667764828031492,
+          1.0239637862599698
+        ],
+        "heading_errors_deg": [
+          1.2572774775686355,
+          2.312128098967264
+        ],
+        "score": 1.7621283805938368,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3613",
+      "public_name": "수색역서측",
+      "junction_id": "4723",
+      "model_road_lane_path": [
+        [
+          80293,
+          -1
+        ],
+        [
+          87248,
+          -1
+        ],
+        [
+          80294,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.011200242207667051,
+      "candidate": {
+        "city_ingress_lane": "2.0",
+        "city_egress_lane": "24.0",
+        "city_signal_group": "70",
+        "turn": "left",
+        "bearing_enter_deg": 54.06375996513359,
+        "bearing_exit_deg": 129.58813084768298,
+        "public_name": "수색역서측",
+        "endpoint_anchor_distances_m": [
+          0.01932484572368866,
+          2.18043584062617
+        ],
+        "heading_errors_deg": [
+          4.429703873824991,
+          12.6352273066139
+        ],
+        "score": 2.5410593099586363,
+        "active_group_authorized_same_lane": false
+      }
+    },
+    {
+      "public_id": "3608",
+      "public_name": "월드컵파크2단지",
+      "junction_id": "1495",
+      "model_road_lane_path": [
+        [
+          69282,
+          -1
+        ],
+        [
+          87924,
+          -1
+        ],
+        [
+          78836,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.010794557986813379,
+      "candidate": {
+        "city_ingress_lane": "44.0",
+        "city_egress_lane": "64.0",
+        "city_signal_group": "50",
+        "turn": "left",
+        "bearing_enter_deg": -130.05298164168596,
+        "bearing_exit_deg": -42.718073767466706,
+        "public_name": "월드컵파크2단지",
+        "endpoint_anchor_distances_m": [
+          1.7535672493723544,
+          0.838527842136287
+        ],
+        "heading_errors_deg": [
+          1.0764496592640853,
+          4.500212591929596
+        ],
+        "score": 2.703628336532515,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3608",
+      "public_name": "월드컵파크2단지",
+      "junction_id": "1495",
+      "model_road_lane_path": [
+        [
+          70389,
+          -1
+        ],
+        [
+          87927,
+          -1
+        ],
+        [
+          69281,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.010481424812169607,
+      "candidate": {
+        "city_ingress_lane": "63.0",
+        "city_egress_lane": "5.0",
+        "city_signal_group": "60",
+        "turn": "left",
+        "bearing_enter_deg": 143.2798812408333,
+        "bearing_exit_deg": -135.938299397712,
+        "public_name": "월드컵파크2단지",
+        "endpoint_anchor_distances_m": [
+          0.839367025843492,
+          2.2309408053195803
+        ],
+        "heading_errors_deg": [
+          1.4977614898567424,
+          6.449239949469813
+        ],
+        "score": 3.2292478599496035,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3867",
+      "public_name": "망원우체국",
+      "junction_id": "519",
+      "model_road_lane_path": [
+        [
+          76483,
+          -1
+        ],
+        [
+          98846,
+          -1
+        ],
+        [
+          68342,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.01149277567962873,
+      "candidate": {
+        "city_ingress_lane": "64.0",
+        "city_egress_lane": "3.0",
+        "city_signal_group": "60",
+        "turn": "left",
+        "bearing_enter_deg": 127.85721351112484,
+        "bearing_exit_deg": -172.58749706969655,
+        "public_name": "망원우체국",
+        "endpoint_anchor_distances_m": [
+          1.533352164989997,
+          1.2841510883988567
+        ],
+        "heading_errors_deg": [
+          2.337659372941232,
+          6.706698729852803
+        ],
+        "score": 2.9983904154447343,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3867",
+      "public_name": "망원우체국",
+      "junction_id": "519",
+      "model_road_lane_path": [
+        [
+          76529,
+          -1
+        ],
+        [
+          98849,
+          -1
+        ],
+        [
+          73728,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.02221176593535737,
+      "candidate": {
+        "city_ingress_lane": "2.0",
+        "city_egress_lane": "25.0",
+        "city_signal_group": "40",
+        "turn": "left",
+        "bearing_enter_deg": 16.31519324296707,
+        "bearing_exit_deg": 116.78450948324574,
+        "public_name": "망원우체국",
+        "endpoint_anchor_distances_m": [
+          0.16121375935185042,
+          1.8938183412237417
+        ],
+        "heading_errors_deg": [
+          2.1960011195539835,
+          8.846555885406588
+        ],
+        "score": 2.2758832406748035,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3607",
+      "public_name": "월드컵파크3단지",
+      "junction_id": "936",
+      "model_road_lane_path": [
+        [
+          76465,
+          -1
+        ],
+        [
+          98874,
+          -1
+        ],
+        [
+          77584,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.01410179608222903,
+      "candidate": {
+        "city_ingress_lane": "4.0",
+        "city_egress_lane": "23.0",
+        "city_signal_group": "80",
+        "turn": "left",
+        "bearing_enter_deg": -41.66973375974872,
+        "bearing_exit_deg": 39.76429729488382,
+        "public_name": "월드컵파크3단지",
+        "endpoint_anchor_distances_m": [
+          1.8826964870947052,
+          1.2275281798751334
+        ],
+        "heading_errors_deg": [
+          1.2881100207688405,
+          10.75262851688376
+        ],
+        "score": 3.3510394377228905,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3585",
+      "public_name": "디지털미디어시티입구",
+      "junction_id": "2403",
+      "model_road_lane_path": [
+        [
+          76464,
+          -1
+        ],
+        [
+          98880,
+          -1
+        ],
+        [
+          77485,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.012134959128012943,
+      "candidate": {
+        "city_ingress_lane": "4.0",
+        "city_egress_lane": "24.0",
+        "city_signal_group": "80",
+        "turn": "left",
+        "bearing_enter_deg": -30.49960667926413,
+        "bearing_exit_deg": 44.550126512043484,
+        "public_name": "디지털미디어시티입구",
+        "endpoint_anchor_distances_m": [
+          0.539333885993438,
+          0.5009328903298916
+        ],
+        "heading_errors_deg": [
+          5.28651468914407,
+          6.654737989909648
+        ],
+        "score": 1.2790918299044038,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3600",
+      "public_name": "디지털미디어시티",
+      "junction_id": "2465",
+      "model_road_lane_path": [
+        [
+          68381,
+          -1
+        ],
+        [
+          98904,
+          -1
+        ],
+        [
+          80312,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.010554089220238398,
+      "candidate": {
+        "city_ingress_lane": "25.0",
+        "city_egress_lane": "44.0",
+        "city_signal_group": "80",
+        "turn": "left",
+        "bearing_enter_deg": -35.7089573545877,
+        "bearing_exit_deg": 47.74151860954246,
+        "public_name": "디지털미디어시티",
+        "endpoint_anchor_distances_m": [
+          2.088546966968678,
+          0.3786560109422059
+        ],
+        "heading_errors_deg": [
+          1.6567958192404149,
+          3.926816351395047
+        ],
+        "score": 2.5788752213235933,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3852",
+      "public_name": "합정역",
+      "junction_id": "3244",
+      "model_road_lane_path": [
+        [
+          69238,
+          -1
+        ],
+        [
+          99199,
+          -1
+        ],
+        [
+          75343,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.011601176143082736,
+      "candidate": {
+        "city_ingress_lane": "63.0",
+        "city_egress_lane": "8.0",
+        "city_signal_group": "20",
+        "turn": "left",
+        "bearing_enter_deg": 134.2678254224362,
+        "bearing_exit_deg": -162.20267952030045,
+        "public_name": "합정역",
+        "endpoint_anchor_distances_m": [
+          1.5572399619069648,
+          0.3272501670511107
+        ],
+        "heading_errors_deg": [
+          8.732508955151047,
+          8.862124556847988
+        ],
+        "score": 2.236382799198056,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3852",
+      "public_name": "합정역",
+      "junction_id": "3244",
+      "model_road_lane_path": [
+        [
+          79918,
+          -1
+        ],
+        [
+          99203,
+          -1
+        ],
+        [
+          77646,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.01607995488288585,
+      "candidate": {
+        "city_ingress_lane": "4.0",
+        "city_egress_lane": "25.0",
+        "city_signal_group": "40",
+        "turn": "left",
+        "bearing_enter_deg": 49.81315173773504,
+        "bearing_exit_deg": 109.85830870654354,
+        "public_name": "합정역",
+        "endpoint_anchor_distances_m": [
+          0.4227533817688136,
+          0.41364445125337806
+        ],
+        "heading_errors_deg": [
+          1.0998502764251157,
+          10.378774728515054
+        ],
+        "score": 1.065970333120995,
+        "active_group_authorized_same_lane": false
+      }
+    },
+    {
+      "public_id": "3602",
+      "public_name": "월드컵파크4단지",
+      "junction_id": "1494",
+      "model_road_lane_path": [
+        [
+          71646,
+          -1
+        ],
+        [
+          99238,
+          -1
+        ],
+        [
+          75211,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.010571778112116088,
+      "candidate": {
+        "city_ingress_lane": "44.0",
+        "city_egress_lane": "64.0",
+        "city_signal_group": "50",
+        "turn": "left",
+        "bearing_enter_deg": -128.79655209830818,
+        "bearing_exit_deg": -45.93686432695227,
+        "public_name": "월드컵파크4단지",
+        "endpoint_anchor_distances_m": [
+          1.6859655396756013,
+          0.4435111946383829
+        ],
+        "heading_errors_deg": [
+          0.09464780143318308,
+          6.726499031542119
+        ],
+        "score": 2.26589967097349,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "2259",
+      "public_name": "신수천주교회",
+      "junction_id": "3208",
+      "model_road_lane_path": [
+        [
+          71610,
+          -1
+        ],
+        [
+          99316,
+          -1
+        ],
+        [
+          69198,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.010986328125,
+      "candidate": {
+        "city_ingress_lane": "63.0",
+        "city_egress_lane": "2.0",
+        "city_signal_group": "20",
+        "turn": "left",
+        "bearing_enter_deg": -178.84654954889464,
+        "bearing_exit_deg": -104.11134712657471,
+        "public_name": "신수천주교회",
+        "endpoint_anchor_distances_m": [
+          0.07047071384522578,
+          1.060644954357685
+        ],
+        "heading_errors_deg": [
+          3.063789806574107,
+          14.151958393664557
+        ],
+        "score": 1.4754306322076842,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3603",
+      "public_name": "월드컵경기장사거리",
+      "junction_id": "4799",
+      "model_road_lane_path": [
+        [
+          74454,
+          -1
+        ],
+        [
+          108251,
+          -1
+        ],
+        [
+          73181,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.04290108337815578,
+      "candidate": {
+        "city_ingress_lane": "24.0",
+        "city_egress_lane": "47.0",
+        "city_signal_group": "80",
+        "turn": "left",
+        "bearing_enter_deg": -39.340061768861574,
+        "bearing_exit_deg": 36.097303686298616,
+        "public_name": "월드컵경기장사거리",
+        "endpoint_anchor_distances_m": [
+          1.415770237475946,
+          0.6173981088586187
+        ],
+        "heading_errors_deg": [
+          5.228717222837645,
+          19.085115136943557
+        ],
+        "score": 2.5194449935301884,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3590",
+      "public_name": "월드컵파크7단지",
+      "junction_id": "150",
+      "model_road_lane_path": [
+        [
+          73258,
+          -1
+        ],
+        [
+          108417,
+          -1
+        ],
+        [
+          73630,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.015134872816185956,
+      "candidate": {
+        "city_ingress_lane": "63.0",
+        "city_egress_lane": "6.0",
+        "city_signal_group": "60",
+        "turn": "left",
+        "bearing_enter_deg": 146.76351219391603,
+        "bearing_exit_deg": -162.48898279291106,
+        "public_name": "월드컵파크7단지",
+        "endpoint_anchor_distances_m": [
+          1.0692739561882314,
+          1.359195249238649
+        ],
+        "heading_errors_deg": [
+          1.312050401923841,
+          16.23959314447356
+        ],
+        "score": 2.7795020763548286,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3863",
+      "public_name": "망원2주민센터입구",
+      "junction_id": "1567",
+      "model_road_lane_path": [
+        [
+          75299,
+          -1
+        ],
+        [
+          108901,
+          -1
+        ],
+        [
+          80172,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.025223696784843284,
+      "candidate": {
+        "city_ingress_lane": "41.0",
+        "city_egress_lane": "65.0",
+        "city_signal_group": "50",
+        "turn": "left",
+        "bearing_enter_deg": -152.57602270776295,
+        "bearing_exit_deg": -58.3924977537511,
+        "public_name": "망원2주민센터입구",
+        "endpoint_anchor_distances_m": [
+          1.1699061594081714,
+          1.9262777417452432
+        ],
+        "heading_errors_deg": [
+          0.6474727756354923,
+          3.757644390714006
+        ],
+        "score": 3.184286244480405,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3863",
+      "public_name": "망원2주민센터입구",
+      "junction_id": "1567",
+      "model_road_lane_path": [
+        [
+          73719,
+          -1
+        ],
+        [
+          108904,
+          -1
+        ],
+        [
+          68286,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.016791657813032795,
+      "candidate": {
+        "city_ingress_lane": "64.0",
+        "city_egress_lane": "2.0",
+        "city_signal_group": "60",
+        "turn": "left",
+        "bearing_enter_deg": 129.2562157440434,
+        "bearing_exit_deg": -154.90228904663093,
+        "public_name": "망원2주민센터입구",
+        "endpoint_anchor_distances_m": [
+          2.0972376294720863,
+          0.6444498203520606
+        ],
+        "heading_errors_deg": [
+          3.962453537012152,
+          5.069143905029364
+        ],
+        "score": 2.922319398664977,
+        "active_group_authorized_same_lane": false
+      }
+    },
+    {
+      "public_id": "3863",
+      "public_name": "망원2주민센터입구",
+      "junction_id": "1567",
+      "model_road_lane_path": [
+        [
+          76463,
+          -1
+        ],
+        [
+          108905,
+          -1
+        ],
+        [
+          80172,
+          -3
+        ]
+      ],
+      "native_max_gap_m": 0.011182600088475377,
+      "candidate": {
+        "city_ingress_lane": "1.0",
+        "city_egress_lane": "67.0",
+        "city_signal_group": "70",
+        "turn": "right",
+        "bearing_enter_deg": 35.13173327159481,
+        "bearing_exit_deg": -74.21308425265126,
+        "public_name": "망원2주민센터입구",
+        "endpoint_anchor_distances_m": [
+          0.4231300986219609,
+          1.8869870180487127
+        ],
+        "heading_errors_deg": [
+          4.964886042590905,
+          19.578230889614133
+        ],
+        "score": 2.800979455314774,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3863",
+      "public_name": "망원2주민센터입구",
+      "junction_id": "1567",
+      "model_road_lane_path": [
+        [
+          76463,
+          -1
+        ],
+        [
+          108907,
+          -1
+        ],
+        [
+          73716,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.023802458901367347,
+      "candidate": {
+        "city_ingress_lane": "1.0",
+        "city_egress_lane": "25.0",
+        "city_signal_group": "70",
+        "turn": "left",
+        "bearing_enter_deg": 35.13173327159481,
+        "bearing_exit_deg": 101.07387115134408,
+        "public_name": "망원2주민센터입구",
+        "endpoint_anchor_distances_m": [
+          0.4231300986219609,
+          0.04284784923867214
+        ],
+        "heading_errors_deg": [
+          4.964886042590905,
+          24.36639831887078
+        ],
+        "score": 1.0526036350898667,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3863",
+      "public_name": "망원2주민센터입구",
+      "junction_id": "1567",
+      "model_road_lane_path": [
+        [
+          73713,
+          -4
+        ],
+        [
+          108908,
+          -1
+        ],
+        [
+          68286,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.009756465431000042,
+      "candidate": {
+        "city_ingress_lane": "21.0",
+        "city_egress_lane": "2.0",
+        "city_signal_group": "80",
+        "turn": "right",
+        "bearing_enter_deg": -24.106982402929674,
+        "bearing_exit_deg": -154.90228904663093,
+        "public_name": "망원2주민센터입구",
+        "endpoint_anchor_distances_m": [
+          0.19974346245159666,
+          0.6444498203520606
+        ],
+        "heading_errors_deg": [
+          30.403385944238295,
+          5.069143905029364
+        ],
+        "score": 1.5536438797890104,
+        "active_group_authorized_same_lane": true
+      }
+    },
+    {
+      "public_id": "3863",
+      "public_name": "망원2주민센터입구",
+      "junction_id": "1567",
+      "model_road_lane_path": [
+        [
+          73713,
+          -1
+        ],
+        [
+          108910,
+          -1
+        ],
+        [
+          67343,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.015504371395808035,
+      "candidate": {
+        "city_ingress_lane": "24.0",
+        "city_egress_lane": "42.0",
+        "city_signal_group": "80",
+        "turn": "left",
+        "bearing_enter_deg": -64.6933141739948,
+        "bearing_exit_deg": 15.876682226674479,
+        "public_name": "망원2주민센터입구",
+        "endpoint_anchor_distances_m": [
+          0.1311112742731965,
+          2.127721344366664
+        ],
+        "heading_errors_deg": [
+          10.182945826826824,
+          10.899810845835276
+        ],
+        "score": 2.6804877520931023,
+        "active_group_authorized_same_lane": false
+      }
+    },
+    {
+      "public_id": "3850",
+      "public_name": "홍익지구대",
+      "junction_id": "1482",
+      "model_road_lane_path": [
+        [
+          75204,
+          -1
+        ],
+        [
+          109157,
+          -1
+        ],
+        [
+          76690,
+          -2
+        ]
+      ],
+      "native_max_gap_m": 0.008586672556186023,
+      "candidate": {
+        "city_ingress_lane": "61.0",
+        "city_egress_lane": "46.0",
+        "city_signal_group": "20",
+        "turn": "right",
+        "bearing_enter_deg": -155.89457527514742,
+        "bearing_exit_deg": 82.59363649510031,
+        "public_name": "홍익지구대",
+        "endpoint_anchor_distances_m": [
+          2.2490131740787813,
+          1.1602642586803968
+        ],
+        "heading_errors_deg": [
+          12.850084148680708,
+          21.136794107927017
+        ],
+        "score": 4.089014997891333,
+        "active_group_authorized_same_lane": false
+      }
+    },
+    {
+      "public_id": "3589",
+      "public_name": "상암동가스충전소",
+      "junction_id": "1656",
+      "model_road_lane_path": [
+        [
+          67447,
+          -1
+        ],
+        [
+          109975,
+          -1
+        ],
+        [
+          81646,
+          -2
+        ]
+      ],
+      "native_max_gap_m": 0.008448079240898961,
+      "candidate": {
+        "city_ingress_lane": "41.0",
+        "city_egress_lane": "28.0",
+        "city_signal_group": "60",
+        "turn": "right",
+        "bearing_enter_deg": 128.61323053735052,
+        "bearing_exit_deg": 3.234341498261739,
+        "public_name": "상암동가스충전소",
+        "endpoint_anchor_distances_m": [
+          1.5658912528223055,
+          1.8793057241849387
+        ],
+        "heading_errors_deg": [
+          7.148623298580986,
+          29.981051568144522
+        ],
+        "score": 4.187790474341754,
+        "active_group_authorized_same_lane": false
+      }
+    },
+    {
+      "public_id": "3589",
+      "public_name": "상암동가스충전소",
+      "junction_id": "1656",
+      "model_road_lane_path": [
+        [
+          81644,
+          -2
+        ],
+        [
+          109977,
+          -1
+        ],
+        [
+          75414,
+          -1
+        ]
+      ],
+      "native_max_gap_m": 0.009091165522730076,
+      "candidate": {
+        "city_ingress_lane": "2.0",
+        "city_egress_lane": "42.0",
+        "city_signal_group": "70",
+        "turn": "right",
+        "bearing_enter_deg": 66.41529331304886,
+        "bearing_exit_deg": -62.981322835147644,
+        "public_name": "상암동가스충전소",
+        "endpoint_anchor_distances_m": [
+          1.1914730366300097,
+          1.7186354946447373
+        ],
+        "heading_errors_deg": [
+          32.93928012945511,
+          4.445941518008965
+        ],
+        "score": 3.6578129642240285,
+        "active_group_authorized_same_lane": true
+      }
+    }
+  ],
+  "archive": {
+    "name": "mapo-public-turn-permissions-audit.zip",
+    "sha256": "54d9a604d497b303397814510e4a51701cbdecbd8fb7f050fe2747f24b847c79",
+    "bytes": 12784
+  }
+}
