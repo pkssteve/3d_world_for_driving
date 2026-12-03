@@ -320,6 +320,24 @@ python scripts/seoul/smoke-mapo-pedestrian.py --port 2708 --cache out/yanghwa-wa
 `499bc6a605ef0995c555c6e080fdf192d6ae567fe23effdaeb74729a5faa4750`
 [CARLA 보행자 컨트롤러](https://github.com/carla-simulator/carla/blob/0.9.15/LibCarla/source/carla/client/WalkerAIController.cpp#L18-L44)
 
+후속 시험에서는 같은 목표에 닿은 17.45초에 보행자 컨트롤러를 정지했습니다.
+그 뒤 보행자의 수평 위치 변화는 0.000m였습니다. 차량 중심 대신 차체 전체 외곽을
+사용해 공유 지점의 2m 범위를 벗어날 때까지 기록했습니다. 보행자 외곽은
+3.40~6.65초, 차량 외곽은 27.30~29.60초에 범위 안에 있었습니다. 두 외곽의 최소
+간격은 15.250m였고, 동시 점유와 접촉 이벤트는 0건이었습니다. 이전 시험과
+후속 시험은 보행자의 대기 여부와 관측 종료 조건이 다릅니다. 후속 시험의 원본은
+`mapo-hongik-curb-hold.zip`에 넣었습니다.
+`690ac0370f4499c05ccc8d51c0dd192713c060411ceb04912ae8a584977d321e`
+
+```bash
+PYTHONPATH=/path/to/CARLA/PythonAPI/carla python scripts/seoul/smoke-mapo-walker-and-vehicle.py \
+  --port 2722 --cache out/hongik-curb-cache --opendrive out/hongik/HongikJunction.runtime.xodr \
+  --nav out/hongik/Nav/HongikJunction.bin --mapped-tile out/mapo-final/tiles/tile_4_-5.glb \
+  --crosswalk-route out/hongik/Hongik/crosswalk-plan.json --anchors out/hongik/Hongik/approach-anchors.json \
+  --source-inventory out/hongik/Hongik/source-inventory.json --runtime-aliases out/hongik/Hongik/runtime-aliases.json \
+  --hold-at-curb --report out/hongik-curb-hold.json
+```
+
 ## 양화로 경로 검증
 
 합정에서 홍대입구까지 양화로를 포함하는 0.827㎢의 시험 구간을 만들었습니다.
