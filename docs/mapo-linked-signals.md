@@ -58,6 +58,8 @@ CARLA 0.9.15에서 원본 신호 식별자와 차로 연결을 유지한 두 구
 
 RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)`이었고, 녹색 색조 임계값을 충족한 픽셀은 0개였습니다. 각 상태에서 다른 두 상태보다 밝기가 20단계 이상 증가한 픽셀은 적·황·녹 순서로 23·22·23개였습니다. 그 픽셀들의 중간 행은 127·134·142로 서로 겹치지 않았습니다. 접근 방향의 스냅샷에서는 켜진 램프의 위치가 세 상태를 구분했고, 반대편에서는 그 기준을 충족하지 못했습니다. 아래 이미지는 원본 480×270 스냅샷의 발광부를 5배 확대한 것입니다. [원본 CARLA OpenDRIVE 조명 구현](https://github.com/carla-simulator/carla/blob/0.9.15/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Traffic/TrafficLightManager.cpp)
 
+같은 노출의 RGB와 의미 분할에서 활성 광점을 선택하고, 동기 깊이와 카메라 보정값으로 월드 좌표에 역투영했습니다. 68개 점의 적·황·녹 높이 중앙값은 5.901m, 5.580m, 5.226m입니다. 세 높이 구간은 서로 겹치지 않으며 네이티브 램프 상자 안에 들어갔습니다. 점 파일의 `signal_phase` 값 0·1·2는 각 촬영의 적·황·녹 상태입니다. 이 실험의 3D 좌표는 시뮬레이터 깊이에서 계산했습니다. [상암 DMC의 3D 신호 점](../data/mapo-signal-tests/sangam-dmc-native-signal-points.ply)
+
 ![상암 DMC의 적색, 황색, 녹색에 따라 밝아진 세 램프](media/sangam-dmc-native-signal-heads.png)
 
 ## 서울시 신호 관측 자료
