@@ -168,6 +168,8 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 
 11월 30일 신호 상태 ZIP 전체 1,262,574,047바이트와 74,143,945행을 검증했습니다. 여섯 교차로의 관측 시각 182,562개에서 공통창은 09:50:00.850–09:54:59.740 KST의 298.890초까지 늘었습니다. 전체 통제 주행 340.30초를 담기에는 41.410초가 더 필요했습니다. [11월 30일 신호 상태 ZIP](https://t-data.seoul.go.kr/dataprovide/download.do?id=16351) · [11월 30일 공통창 감사](../data/mapo-signal-tests/joongdong-sangam-signal-only-20261130-coverage.json)
 
+같은 날 합성 ZIP의 43,802,040행과 CRC도 확인했습니다. 여섯 교차로의 합성본 관측 시각 109,537개에서 공통창은 최대 179.131초였습니다. 두 제품에서 시각·장비가 같은 유효 관측 104,188건에는 상태 충돌이 없었습니다. 합성본으로 추가된 유효 시각은 0개였고, 두 제품을 합쳐도 최장 공통창은 298.890초였습니다. [11월 30일 합성 ZIP](https://t-data.seoul.go.kr/dataprovide/download.do?id=16350) · [합성본 교집합 검증](../data/mapo-signal-tests/joongdong-sangam-signal-only-20261130-coverage.json)
+
 ### 중동교–성암삼거리 네 신호 과거 주행
 
 2026년 12월 2일 08:53:01 KST부터 중동교, 수색역 서측, 중소기업DMC타워, 성암삼거리의 실제 남동쪽 직진 신호를 227초간 재생했습니다. CARLA 0.9.15에서 초기 상태 4개와 전환 28개, 신호 상태 조회 3,072회가 공식 관측 일정과 일치했습니다. 네 교차로의 차로 전환 20곳을 원본 지도에서 확인했고 최대 이음매 틈은 2.04mm였습니다. [실제 과거 신호 주행 기록](../data/mapo-signal-tests/joongdong-sangam-four-signals-historical-runtime.json)

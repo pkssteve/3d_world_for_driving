@@ -276,5 +276,164 @@
       "duration_s": 0.584
     }
   ],
-  "windows_with_screened_departures": []
+  "windows_with_screened_departures": [],
+  "same_day_combined_audit": {
+    "archive_source": {
+      "archive_bytes": 1269372851,
+      "archive_sha256": "3550b45dbca5250ccfa7ff3ecac90427e74d3dadb15b03e6610a854d7356f7f1",
+      "csv_entry": "signalPhaseTimeFusion.csv",
+      "csv_crc32": "515d0f1a",
+      "csv_uncompressed_bytes": 15611161474,
+      "source_rows": 43802040,
+      "source_rows_per_requested_junction": {
+        "3185": 17745,
+        "3186": 18439,
+        "3187": 17760,
+        "3189": 19541,
+        "3613": 18233,
+        "3614": 17819
+      },
+      "sample_rows_per_junction": {
+        "3185": 17745,
+        "3186": 18439,
+        "3187": 17760,
+        "3189": 19541,
+        "3613": 18233,
+        "3614": 17819
+      },
+      "selected_windows_utc_ms": [
+        [
+          1795964400000,
+          1796050800000
+        ]
+      ],
+      "source_url": "https://t-data.seoul.go.kr/dataprovide/download.do?id=16350",
+      "selected_window_labels_kst": [
+        [
+          "2026-11-30T00:00:00",
+          "2026-12-01T00:00:00"
+        ]
+      ],
+      "source_filename": "attachment;filename=\"signalPhaseTimeFusion_20261130.zip\";",
+      "licence": "Seoul T-DATA, attribution required (BY)",
+      "selected_columns": [
+        "TRSM_UTC_TIME",
+        "ITST_ID",
+        "EQMN_ID",
+        "SE_STSG_STAT_NM",
+        "REG_DT"
+      ],
+      "sample_compression": "gzip",
+      "sample_sha256": "17701bc40741c01da405b204ce6d5fd73699fbae606cfac7f43891fec0d58747"
+    },
+    "sample_sha256": "17701bc40741c01da405b204ce6d5fd73699fbae606cfac7f43891fec0d58747",
+    "distinct_junction_times": 109537,
+    "longest_common_window": {
+      "start_kst": "2026-11-30T09:52:00.609000+09:00",
+      "end_kst": "2026-11-30T09:54:59.740000+09:00",
+      "duration_s": 179.131
+    }
+  },
+  "same_day_archive_comparison": {
+    "matching_admissible_exact_payloads": 104188,
+    "conflicting_signal_states": 0,
+    "additional_supported_times_from_combined": 0,
+    "longest_union_window": {
+      "start_kst": "2026-11-30T09:50:00.850000+09:00",
+      "end_kst": "2026-11-30T09:54:59.740000+09:00",
+      "duration_s": 298.89
+    },
+    "per_site": [
+      {
+        "public_id": "3614",
+        "device": "CIB1130002900",
+        "combined_times": 17819,
+        "signal_only_times": 29915,
+        "union_times": 29915,
+        "additional_supported_states_beyond_signal_only": 0,
+        "clock_exclusions_by_input": [
+          0,
+          0
+        ],
+        "right_only_times": 12096,
+        "shared_times": 17819,
+        "two_supported_states": 17819
+      },
+      {
+        "public_id": "3613",
+        "device": "CIB1130002500",
+        "combined_times": 18233,
+        "signal_only_times": 31012,
+        "union_times": 31012,
+        "additional_supported_states_beyond_signal_only": 0,
+        "clock_exclusions_by_input": [
+          0,
+          0
+        ],
+        "right_only_times": 12779,
+        "shared_times": 18233,
+        "two_supported_states": 18233
+      },
+      {
+        "public_id": "3189",
+        "device": "CIB1130002300",
+        "combined_times": 19541,
+        "signal_only_times": 31144,
+        "union_times": 31144,
+        "additional_supported_states_beyond_signal_only": 0,
+        "clock_exclusions_by_input": [
+          0,
+          0
+        ],
+        "shared_times": 19541,
+        "two_supported_states": 19541,
+        "right_only_times": 11603
+      },
+      {
+        "public_id": "3187",
+        "device": "CIB1130001700",
+        "combined_times": 17760,
+        "signal_only_times": 30279,
+        "union_times": 30279,
+        "additional_supported_states_beyond_signal_only": 0,
+        "clock_exclusions_by_input": [
+          0,
+          0
+        ],
+        "right_only_times": 12519,
+        "shared_times": 17760,
+        "two_supported_states": 17760
+      },
+      {
+        "public_id": "3186",
+        "device": "CIB1130001200",
+        "combined_times": 18439,
+        "signal_only_times": 31047,
+        "union_times": 31047,
+        "additional_supported_states_beyond_signal_only": 0,
+        "clock_exclusions_by_input": [
+          0,
+          0
+        ],
+        "right_only_times": 12608,
+        "shared_times": 18439,
+        "two_supported_states": 18439
+      },
+      {
+        "public_id": "3185",
+        "device": "CIB1130000900",
+        "combined_times": 17745,
+        "signal_only_times": 29165,
+        "union_times": 29165,
+        "additional_supported_states_beyond_signal_only": 0,
+        "clock_exclusions_by_input": [
+          5349,
+          5552
+        ],
+        "right_only_times": 11420,
+        "shared_times": 17745,
+        "two_supported_states": 12396
+      }
+    ]
+  }
 }
