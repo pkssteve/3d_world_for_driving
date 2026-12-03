@@ -162,6 +162,8 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 
 합성 SPaT의 검색 범위를 하루 전체로 넓혔습니다. 12월 2일 여섯 접근로의 관측 91,617건에서 최장 공통 창은 08:53:00.417–08:54:59.432 KST의 119.015초였습니다. 상암MBC의 3,203건은 전송과 등록 타임스탬프가 1초 넘게 달라 연속 신호 상태 근거에서 제외했습니다. 12월 1일 공개 원본의 26,657건에서는 최장 공통 창이 58.577초였습니다. 두 날짜 모두 340.30초의 통제 주행을 뒷받침할 길이의 공통 창은 없었습니다. [두 날짜의 압축 원본 해시와 공통 구간](../data/mapo-signal-tests/joongdong-sangam-combined-spat-days.json) · [12월 1일 공식 ZIP](https://t-data.seoul.go.kr/dataprovide/download.do?id=16360) · [12월 2일 공식 ZIP](https://t-data.seoul.go.kr/dataprovide/download.do?id=16370)
 
+서울시의 12월 2일 신호 상태 원본에서도 같은 방향을 확인했습니다. 공개 ZIP 1,261,279,252바이트와 CSV 74,226,516행의 CRC를 검사했습니다. 여섯 교차로의 179,580개 관측 시각에서 유효한 연속 공통 창은 238.638초까지 늘었습니다. 두 제품에 같은 전송 시각과 장비 ID로 기록된 유효 관측 88,414건의 상태가 모두 일치했습니다. 신호 상태 원본이 이날 합성본의 유효 관측을 모두 포함했고, 두 제품을 합친 최장 공통 창도 238.638초였습니다. [서울시 신호 상태 원본 목록](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10384) · [12월 2일 신호 상태 ZIP](https://t-data.seoul.go.kr/dataprovide/download.do?id=16371) · [원본과 합성본의 교집합 검증](../data/mapo-signal-tests/joongdong-sangam-signal-only-20261202-coverage.json)
+
 ## 재현 자료
 
 | 도구 | 입력과 결과 |
@@ -179,6 +181,7 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 | [`export-mapo-cits-district-layer.py`](../scripts/seoul/export-mapo-cits-district-layer.py) 및 [`smoke-mapo-junction.py`](../scripts/seoul/smoke-mapo-junction.py) | 구 전체 파생본의 원본 요소 보존과 격리 지도의 신호 상태·차로 연결을 각각 검증 |
 | [`extract-seoul-spat-samples.py`](../scripts/seoul/extract-seoul-spat-samples.py) 및 [`analyze-mapo-spat-phases.py`](../scripts/seoul/analyze-mapo-spat-phases.py) | 공식 ZIP 전체 길이와 CRC를 스트리밍으로 검증. `--column`으로 필요한 열을 선택하고 `.csv.gz`로 압축해 추출한 뒤 상태 지속 시간을 계산 |
 | [`audit-mapo-spat-shared-windows.py`](../scripts/seoul/audit-mapo-spat-shared-windows.py) | 각 직진 방향의 연속 관측 창을 교차해 전체 경로의 관측 범위와 가능한 출발 시각을 오프라인으로 계산 |
+| [`merge-mapo-spat-archives.py`](../scripts/seoul/merge-mapo-spat-archives.py) | 같은 날짜와 장비의 정확한 전송 시각을 대조해 두 공식 제품의 고유 관측을 합침 |
 | [`smoke-mapo-signal-vision.py`](../scripts/seoul/smoke-mapo-signal-vision.py) 및 [`audit-mapo-signal-exposures.py`](../scripts/seoul/audit-mapo-signal-exposures.py) | 네이티브 발광부의 동기 카메라와 램프별 광점 비교 |
 | [`audit-mapo-signal-resampling.py`](../scripts/seoul/audit-mapo-signal-resampling.py) | 같은 수동 노출 영상에서 해상도별 색상과 발광 위치 분리 검증 |
 | [`compile-mapo-spat-replay.py`](../scripts/seoul/compile-mapo-spat-replay.py) 및 [`smoke-mapo-spat-replay.py`](../scripts/seoul/smoke-mapo-spat-replay.py) | 관측 간격을 검사하고 실제 시간 순서대로 두 접근로의 네이티브 신호를 검증 |

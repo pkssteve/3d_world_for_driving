@@ -6,6 +6,7 @@ from hashlib import sha256
 
 
 KST = timezone(timedelta(hours=9))
+MAX_CLOCK_DIFFERENCE_MS = 1000
 STATES = {"stop-and-remain": "Red", "protected-clearance": "Yellow",
           "protected-movement-allowed": "Green"}
 

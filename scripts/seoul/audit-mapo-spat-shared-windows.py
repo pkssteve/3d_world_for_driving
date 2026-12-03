@@ -8,13 +8,12 @@ import json
 from math import ceil
 from pathlib import Path
 
-from _mapo_spat import KST, STATES, open_sample, sample_digest
+from _mapo_spat import KST, MAX_CLOCK_DIFFERENCE_MS, STATES, open_sample, sample_digest
 from _output import write_json
 
 
 GREEN_MARGIN_MS = 3000
 FINISH_MARGIN_MS = 15000
-MAX_CLOCK_DIFFERENCE_MS = 1000
 
 
 def local_time(timestamp):
@@ -142,6 +141,9 @@ def find_starts(records, common, travel_ms, duration_s):
 
 
 def audit(sample, source, direction_audit, route, controlled, gap_ms):
+    digest = sample_digest(sample)
+    if source.get("sample_sha256", digest) != digest:
+        raise ValueError("The audited sample must match its source manifest digest.")
     stops = [row["public_id"] for row in route["stops"]]
     fields = {site: direction_audit["selected_fields"][site] for site in stops}
     if (not stops or len(fields) != len(stops) or route["fixture_sha256"] != controlled["fixture_sha256"]
@@ -156,7 +158,7 @@ def audit(sample, source, direction_audit, route, controlled, gap_ms):
         raise ValueError("Controlled route milestones must advance through all signal stops.")
     selected = find_starts(records, common, travel_ms, controlled["elapsed_s"])
     return {"scope": "Offline shared observations and conservative timing screen; native driving is a separate test.",
-            "fixture_sha256": route["fixture_sha256"], "archive_source": source, "sample_sha256": sample_digest(sample),
+            "fixture_sha256": route["fixture_sha256"], "archive_source": source, "sample_sha256": digest,
             "maximum_sample_gap_ms": gap_ms, "controlled_travel_time_s": controlled["elapsed_s"],
             "maximum_registration_and_transmission_difference_ms": MAX_CLOCK_DIFFERENCE_MS,
             "green_margin_ms": GREEN_MARGIN_MS, "finish_margin_ms": FINISH_MARGIN_MS,

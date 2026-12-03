@@ -16,6 +16,7 @@ from tempfile import NamedTemporaryFile
 from urllib.request import urlopen
 import zlib
 
+from _mapo_spat import sample_digest
 from _output import write_json
 
 DOWNLOAD = "https://t-data.seoul.go.kr/dataprovide/download.do?id="
@@ -197,6 +198,8 @@ def main():
         report["selected_columns"] = args.column
     if compressed:
         report["sample_compression"] = "gzip"
+    if args.column or compressed:
+        report["sample_sha256"] = sample_digest(args.output)
     write_json(args.report, report)
 
 

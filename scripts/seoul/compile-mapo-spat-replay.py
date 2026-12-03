@@ -40,8 +40,14 @@ def timeline(rows, start, finish, gap_limit):
 
 
 def compile_schedule(sample_path, timing, route, start, duration):
-    archive = timing["source_archive_sha256"]
-    if not archive or len(archive) != 64 or timing["sample_sha256"] != sample_digest(sample_path):
+    if "source_archive_sha256s" in timing:
+        archives = timing["source_archive_sha256s"]
+        attribution = {"source_archive_sha256s": archives}
+    else:
+        archives = [timing["source_archive_sha256"]]
+        attribution = {"source_archive_sha256": archives[0]}
+    if (not archives or any(not archive or len(archive) != 64 for archive in archives)
+            or timing["sample_sha256"] != sample_digest(sample_path)):
         raise ValueError("Use the verified Seoul archive sample referenced by the timing report.")
     by_id = defaultdict(dict)
     for row in timing["approaches"]:
@@ -88,7 +94,7 @@ def compile_schedule(sample_path, timing, route, start, duration):
     scope = ("Historical replay of two matched straight approaches. Other signal movements are out of scope."
              if len(approaches) == 2 else "Historical replay of matched straight approaches.")
     return {"scope": scope,
-            "fixture_sha256": route["fixture_sha256"], "source_archive_sha256": archive,
+            "fixture_sha256": route["fixture_sha256"], **attribution,
             "source_sample_sha256": timing["sample_sha256"], "fixed_tick_ms": STEP_MS,
             "start_utc_ms": start, "start_kst": datetime.fromtimestamp(start / 1000, tz=KST).isoformat(),
             "end_tick": duration * 1000 // STEP_MS, "maximum_source_gap_ms": timing["max_transition_gap_ms"],
