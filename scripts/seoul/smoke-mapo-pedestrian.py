@@ -52,7 +52,7 @@ def navigation_cache(cache, payload):
         os.close(handle)
 
 
-def walk(world, route):
+def walk(world, route, max_ticks):
     start, destination = route["start_carla_m"], route["finish_carla_m"]
     library = world.get_blueprint_library()
     blueprint = min(library.filter("walker.pedestrian.*"), key=lambda entry: entry.id)
@@ -68,9 +68,9 @@ def walk(world, route):
         controller.set_max_speed(1.35)
         controller.go_to_location(carla.Location(*destination))
         samples = []
-        for tick in range(601):
+        for tick in range(max_ticks):
             frame = world.tick()
-            if tick % 10:
+            if tick % 10 and tick + 1 != max_ticks:
                 continue
             location = xyz(walker.get_location())
             error = horizontal_distance(location, destination)
@@ -95,7 +95,8 @@ def walk(world, route):
 
 def probe(client, args, opendrive):
     report = {"scope": "Native walker-controller test in the isolated Yanghwa OpenDRIVE scene.",
-              "opendrive_sha256": sha256(opendrive).hexdigest()}
+              "opendrive_sha256": sha256(opendrive).hexdigest(),
+              "walking_time_limit_s": .05 * args.max_walk_ticks}
     payload = args.nav.read_bytes()
     with navigation_cache(args.cache, payload) as (cached, handle):
         world = client.get_world()
@@ -127,7 +128,7 @@ def probe(client, args, opendrive):
         write_json(args.report, report)
         if covered != 5:
             raise ValueError("Start a fresh CARLA client after map generation to sample the corridor navigation.")
-        report.update(walk(world, json.loads(args.detour_report.read_text())["crosswalk_route"]))
+        report.update(walk(world, json.loads(args.detour_report.read_text())["crosswalk_route"], args.max_walk_ticks))
         write_json(args.report, report)
         if not report["passed"]:
             raise SystemExit(2)
@@ -143,7 +144,11 @@ def main():
     parser.add_argument("--nav-bounds", type=Path)
     parser.add_argument("--detour-report", type=Path)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--max-walk-ticks", type=int, default=601,
+                        help="Maximum 0.05-second walker ticks (default 601; success still requires <1 m residual).")
     args = parser.parse_args()
+    if args.max_walk_ticks <= 0:
+        parser.error("Choose a positive walking time limit in simulation ticks.")
     if not args.generate_only and None in (args.nav, args.nav_bounds, args.detour_report, args.report):
         parser.error("Probing requires --nav, --nav-bounds, --detour-report, and --report.")
     args.cache.mkdir(parents=True, exist_ok=True)
