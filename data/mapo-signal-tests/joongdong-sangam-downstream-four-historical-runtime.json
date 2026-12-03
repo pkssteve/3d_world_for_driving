@@ -1,0 +1,122 @@
+{
+  "scope": "Downstream four-signal historical CARLA 0.9.15 BasicAgent traversal. The downstream and upstream trials use separate historical excerpts and share two geographic approaches.",
+  "fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+  "runtime_report_sha256": "a0b97a3ece703f68a632e1ef2471aff10011faec28b68dd445e02026316caaad",
+  "historical_start_kst": "2026-12-02T08:29:01+09:00",
+  "historical_replay_window_s": 334.0,
+  "official_archive": {
+    "archive_bytes": 1261279252,
+    "archive_sha256": "42ad2bfdff9395d6461aacf410d2eb1ffc5797c1c29ba67b41c57ad5e1b8c47c",
+    "csv_entry": "signalPhase.csv",
+    "csv_crc32": "7f199d16",
+    "csv_uncompressed_bytes": 20666871576,
+    "source_rows": 74226516,
+    "source_rows_per_requested_junction": {
+      "3185": 30259,
+      "3186": 30546,
+      "3613": 29403,
+      "3614": 29849,
+      "3187": 28999,
+      "3189": 30524
+    },
+    "sample_rows_per_junction": {
+      "3185": 30259,
+      "3186": 30546,
+      "3613": 29403,
+      "3614": 29849,
+      "3187": 28999,
+      "3189": 30524
+    },
+    "selected_windows_utc_ms": [
+      [
+        1796137200000,
+        1796223600000
+      ]
+    ],
+    "source_url": "https://t-data.seoul.go.kr/dataprovide/download.do?id=16371",
+    "selected_window_labels_kst": [
+      [
+        "2026-12-02T00:00:00",
+        "2026-12-03T00:00:00"
+      ]
+    ],
+    "source_filename": "attachment;filename=\"signalPhase_20261202.zip\";",
+    "licence": "Seoul T-DATA, attribution required (BY)",
+    "selected_columns": [
+      "TRSM_UTC_TIME",
+      "ITST_ID",
+      "EQMN_ID",
+      "SE_STSG_STAT_NM",
+      "ET_STSG_STAT_NM",
+      "REG_DT"
+    ],
+    "sample_compression": "gzip"
+  },
+  "archived_sample_sha256": "fa01b823e606f28ce66bb0e8e91a661df752d63b82cd08bf81f146035aa1dda7",
+  "initial_states": 4,
+  "phase_transitions": 32,
+  "actor_state_reads": 4404,
+  "reference_waypoint_distance_floor_m": 0.65,
+  "body_occupancy": {
+    "source_lane_sample_step_at_most_m": 0.125,
+    "lane_boundary_buffer_m": 0.05,
+    "evaluated_ticks": 6365,
+    "recorded_body_outside_ticks": 0,
+    "maximum_body_outside_area_m2": 0.0,
+    "maximum_center_error_m": 0.032343107620827094,
+    "largest_backwards_step_m": 7.456973958142044e-05,
+    "nearer_non_route_labels": 6,
+    "max_center_error_when_nearer_non_route_label_m": 0.026871088662085575,
+    "net_forward_distance_m": 904.1590445922421
+  },
+  "contact_count": 0,
+  "red_crossings_count": 0,
+  "route_completed_s": 318.25,
+  "approaches": [
+    {
+      "public_id": "3189",
+      "site_name_ko": "중소기업DMC타워",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 5.0,
+      "crossing_historical_time_kst": "2026-12-02T08:29:06+09:00",
+      "parked_red_for_at_least_one_second": false,
+      "bumper_stop_distance_m": null,
+      "stop_observed_simulation_s": null
+    },
+    {
+      "public_id": "3187",
+      "site_name_ko": "성암삼거리",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 97.10000000000001,
+      "crossing_historical_time_kst": "2026-12-02T08:30:38.100000+09:00",
+      "parked_red_for_at_least_one_second": false,
+      "bumper_stop_distance_m": null,
+      "stop_observed_simulation_s": null
+    },
+    {
+      "public_id": "3186",
+      "site_name_ko": "상암SBS",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 188.10000000000002,
+      "crossing_historical_time_kst": "2026-12-02T08:32:09.100000+09:00",
+      "parked_red_for_at_least_one_second": true,
+      "bumper_stop_distance_m": 3.502776573206461,
+      "stop_observed_simulation_s": 148.5
+    },
+    {
+      "public_id": "3185",
+      "site_name_ko": "상암MBC",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 308.85,
+      "crossing_historical_time_kst": "2026-12-02T08:34:09.850000+09:00",
+      "parked_red_for_at_least_one_second": true,
+      "bumper_stop_distance_m": 3.9890819310752477,
+      "stop_observed_simulation_s": 267.25
+    }
+  ],
+  "shared_upstream_sites": [
+    "3187",
+    "3189"
+  ],
+  "distinct_sites_physically_crossed_across_both_windows": 6
+}
