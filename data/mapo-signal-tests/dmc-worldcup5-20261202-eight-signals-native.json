@@ -1,0 +1,187 @@
+{
+  "scope": "Historical reference drive while the selected straight approaches replay official phases.",
+  "passed": true,
+  "native_runtime_passed": true,
+  "fixture_sha256": "f6e4d843b6539917a4ceef86192f48c54b9ee23d013f065997be07873f05f4b7",
+  "source_archive": {
+    "archive_bytes": 1062644720,
+    "archive_sha256": "d6b23fbe03b3a65d9fd58db2cf66434296cdeb33f5a82c544a70ae317d8179c5",
+    "csv_entry": "signalPhaseTimeFusion.csv",
+    "csv_crc32": "255df57b",
+    "csv_uncompressed_bytes": 13687538719,
+    "source_rows": 38470153,
+    "source_rows_per_requested_junction": {
+      "3185": 15681,
+      "3599": 15910,
+      "3186": 15555,
+      "3600": 15683,
+      "3585": 13864,
+      "3187": 14805,
+      "3617": 14753,
+      "3603": 14866,
+      "3619": 15437,
+      "2928": 13153
+    },
+    "sample_rows_per_junction": {
+      "3599": 780,
+      "3600": 1020
+    },
+    "selected_windows_utc_ms": [
+      [
+        1796166000000,
+        1796166960000
+      ],
+      [
+        1796180400000,
+        1796180880000
+      ],
+      [
+        1796200200000,
+        1796201100000
+      ]
+    ],
+    "source_url": "https://t-data.seoul.go.kr/dataprovide/download.do?id=16370",
+    "selected_window_labels_kst": [
+      [
+        "2026-12-02T08:00:00",
+        "2026-12-02T08:16:00"
+      ],
+      [
+        "2026-12-02T12:00:00",
+        "2026-12-02T12:08:00"
+      ],
+      [
+        "2026-12-02T17:30:00",
+        "2026-12-02T17:45:00"
+      ]
+    ],
+    "source_filename": "attachment;filename=\"signalPhaseTimeFusion_20261202.zip\";",
+    "licence": "Seoul T-DATA, attribution required (BY)",
+    "sample_sha256": "45d6da69ea01379183eb0688bdcb1094c6c692c30673783b9ac607589b5ef3c2"
+  },
+  "start_kst": "2026-12-02T08:12:31.000+09:00",
+  "replay_end_kst": "2026-12-02T08:15:59.000+09:00",
+  "finish_kst": "2026-12-02T08:15:31.650+09:00",
+  "distance_m": 351.63386898649867,
+  "duration_s": 180.65,
+  "maximum_speed_kph": 17.823799896240235,
+  "target_speed_kph": 17.0,
+  "maximum_allowed_speed_kph": 30.0,
+  "observed_approaches": 8,
+  "official_initial_and_transition_events": 44,
+  "driven_approach_fields": [
+    "SE_STSG_STAT_NM"
+  ],
+  "observed_perpendicular_phase_checks": [
+    {
+      "public_id": "3599",
+      "fields": [
+        "NE_STSG_STAT_NM",
+        "NW_STSG_STAT_NM"
+      ],
+      "simultaneous_protected_green_ticks": 0
+    },
+    {
+      "public_id": "3599",
+      "fields": [
+        "NE_STSG_STAT_NM",
+        "SE_STSG_STAT_NM"
+      ],
+      "simultaneous_protected_green_ticks": 0
+    },
+    {
+      "public_id": "3599",
+      "fields": [
+        "SW_STSG_STAT_NM",
+        "NW_STSG_STAT_NM"
+      ],
+      "simultaneous_protected_green_ticks": 0
+    },
+    {
+      "public_id": "3599",
+      "fields": [
+        "SW_STSG_STAT_NM",
+        "SE_STSG_STAT_NM"
+      ],
+      "simultaneous_protected_green_ticks": 0
+    },
+    {
+      "public_id": "3600",
+      "fields": [
+        "NW_STSG_STAT_NM",
+        "NE_STSG_STAT_NM"
+      ],
+      "simultaneous_protected_green_ticks": 0
+    },
+    {
+      "public_id": "3600",
+      "fields": [
+        "NW_STSG_STAT_NM",
+        "SW_STSG_STAT_NM"
+      ],
+      "simultaneous_protected_green_ticks": 0
+    },
+    {
+      "public_id": "3600",
+      "fields": [
+        "NE_STSG_STAT_NM",
+        "SE_STSG_STAT_NM"
+      ],
+      "simultaneous_protected_green_ticks": 0
+    },
+    {
+      "public_id": "3600",
+      "fields": [
+        "SE_STSG_STAT_NM",
+        "SW_STSG_STAT_NM"
+      ],
+      "simultaneous_protected_green_ticks": 0
+    }
+  ],
+  "confirmed_against_native_and_official_events": 44,
+  "native_state_readbacks": 1816,
+  "red_holds": 2,
+  "red_crossings": 0,
+  "yellow_crossings": 0,
+  "contacts": 0,
+  "body_occupancy": {
+    "source_lane_sample_step_at_most_m": 0.125,
+    "lane_boundary_buffer_m": 0.05,
+    "evaluated_ticks": 3613,
+    "recorded_body_outside_ticks": 0,
+    "maximum_body_outside_area_m2": 0.0,
+    "maximum_center_error_m": 0.012284299642437262,
+    "largest_backwards_step_m": 5.643834896318367e-05,
+    "nearer_non_route_labels": 4,
+    "max_center_error_when_nearer_non_route_label_m": 0.011148426054748795,
+    "net_forward_distance_m": 351.63386898649867
+  },
+  "crossings": [
+    {
+      "public_id": "3600",
+      "driven_field": "SE_STSG_STAT_NM",
+      "crossing_kst": "2026-12-02T08:13:29.300+09:00",
+      "crossing_simulation_s": 58.300000000000004,
+      "native_crossing_state": "Green",
+      "observed_green_on_both_sides": true,
+      "last_observed_green_margin_s": 49.343,
+      "first_observed_green_margin_s": 1.652,
+      "adjacent_support_gap_s": 0.991,
+      "opposing_replay_state_at_crossing": "Green",
+      "red_hold_bumper_clearance_m": 4.7452022622534855
+    },
+    {
+      "public_id": "3599",
+      "driven_field": "SE_STSG_STAT_NM",
+      "crossing_kst": "2026-12-02T08:15:23.900+09:00",
+      "crossing_simulation_s": 172.9,
+      "native_crossing_state": "Green",
+      "observed_green_on_both_sides": true,
+      "last_observed_green_margin_s": 35.747,
+      "first_observed_green_margin_s": 2.247,
+      "adjacent_support_gap_s": 1.01,
+      "opposing_replay_state_at_crossing": "Green",
+      "red_hold_bumper_clearance_m": 7.315947685888489
+    }
+  ]
+}

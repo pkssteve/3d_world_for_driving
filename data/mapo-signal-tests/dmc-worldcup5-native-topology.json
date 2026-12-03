@@ -1,0 +1,304 @@
+{
+  "fixture_sha256": "f6e4d843b6539917a4ceef86192f48c54b9ee23d013f065997be07873f05f4b7",
+  "source_overlay_sha256": "a5fb88667266ff7220e01a33e9c9ce6d034532ce4683d0e8b5e2ec0708c81285",
+  "source_road_count": 38,
+  "mapped_signal_count": 8,
+  "routes": [
+    {
+      "orientation": "southeast",
+      "route": {
+        "fixture_sha256": "f6e4d843b6539917a4ceef86192f48c54b9ee23d013f065997be07873f05f4b7",
+        "explicit_checked_lane_itinerary": true,
+        "start": {
+          "road_id": 76578,
+          "lane_id": -1,
+          "s_m": 158.19549117
+        },
+        "goal": {
+          "road_id": 76580,
+          "lane_id": -1,
+          "s_m": 18.0
+        },
+        "stops": [
+          {
+            "junction_id": "2465",
+            "public_id": "3600",
+            "road_id": 76578,
+            "lane_id": -1,
+            "source_signal_id": "cits_3600_60_76578",
+            "source_stop_s_m": 180.19549117,
+            "spat_straight_status_field": "SE_STSG_STAT_NM"
+          },
+          {
+            "junction_id": "1492",
+            "public_id": "3599",
+            "road_id": 76579,
+            "lane_id": -1,
+            "source_signal_id": "cits_3599_60_76579",
+            "source_stop_s_m": 284.41658726,
+            "spat_straight_status_field": "SE_STSG_STAT_NM"
+          }
+        ],
+        "planner_road_lanes": [
+          [
+            76578,
+            -1
+          ],
+          [
+            98897,
+            -1
+          ],
+          [
+            76579,
+            -1
+          ],
+          [
+            87237,
+            -1
+          ],
+          [
+            76580,
+            -1
+          ]
+        ],
+        "route_catalog_distance_m": 409.23986601999997
+      },
+      "forward_transitions": [
+        {
+          "source": [
+            76578,
+            -1
+          ],
+          "target": [
+            98897,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              98898,
+              -1
+            ],
+            [
+              98897,
+              -1
+            ],
+            [
+              98896,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.0020020002266529905
+        },
+        {
+          "source": [
+            98897,
+            -1
+          ],
+          "target": [
+            76579,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              76579,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.002002101985700284
+        },
+        {
+          "source": [
+            76579,
+            -1
+          ],
+          "target": [
+            87237,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              87238,
+              -1
+            ],
+            [
+              87237,
+              -1
+            ],
+            [
+              87236,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.0020004295739015584
+        },
+        {
+          "source": [
+            87237,
+            -1
+          ],
+          "target": [
+            76580,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              76580,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.0019951450200783928
+        }
+      ],
+      "max_gap_m": 0.002002101985700284,
+      "sampled_waypoints": 242
+    },
+    {
+      "orientation": "northwest",
+      "route": {
+        "fixture_sha256": "f6e4d843b6539917a4ceef86192f48c54b9ee23d013f065997be07873f05f4b7",
+        "explicit_checked_lane_itinerary": true,
+        "start": {
+          "road_id": 68382,
+          "lane_id": -1,
+          "s_m": 73.73344963
+        },
+        "goal": {
+          "road_id": 68380,
+          "lane_id": -1,
+          "s_m": 18.0
+        },
+        "stops": [
+          {
+            "junction_id": "1492",
+            "public_id": "3599",
+            "road_id": 68382,
+            "lane_id": -1,
+            "source_signal_id": "cits_3599_80_68382",
+            "source_stop_s_m": 95.73344963,
+            "spat_straight_status_field": "NW_STSG_STAT_NM"
+          },
+          {
+            "junction_id": "2465",
+            "public_id": "3600",
+            "road_id": 68381,
+            "lane_id": -1,
+            "source_signal_id": "cits_3600_80_68381",
+            "source_stop_s_m": 284.41658726,
+            "spat_straight_status_field": "NW_STSG_STAT_NM"
+          }
+        ],
+        "planner_road_lanes": [
+          [
+            68382,
+            -1
+          ],
+          [
+            87243,
+            -1
+          ],
+          [
+            68381,
+            -1
+          ],
+          [
+            98903,
+            -1
+          ],
+          [
+            68380,
+            -1
+          ]
+        ],
+        "route_catalog_distance_m": 493.70190756
+      },
+      "forward_transitions": [
+        {
+          "source": [
+            68382,
+            -1
+          ],
+          "target": [
+            87243,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              87244,
+              -1
+            ],
+            [
+              87243,
+              -1
+            ],
+            [
+              87242,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.001990530087764301
+        },
+        {
+          "source": [
+            87243,
+            -1
+          ],
+          "target": [
+            68381,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              68381,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.002005007205305685
+        },
+        {
+          "source": [
+            68381,
+            -1
+          ],
+          "target": [
+            98903,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              98904,
+              -1
+            ],
+            [
+              98903,
+              -1
+            ],
+            [
+              98902,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.002002101985700284
+        },
+        {
+          "source": [
+            98903,
+            -1
+          ],
+          "target": [
+            68380,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              68380,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.0020020002266529905
+        }
+      ],
+      "max_gap_m": 0.002005007205305685,
+      "sampled_waypoints": 242
+    }
+  ]
+}
