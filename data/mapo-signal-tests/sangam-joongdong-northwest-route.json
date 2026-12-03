@@ -1,0 +1,174 @@
+{
+  "fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+  "source_derivative_sha256": "c4e6dbaa86bc6d29e5e41bc086429a74691456c8a49ae9b390730e9400de1c07",
+  "explicit_checked_lane_itinerary": true,
+  "start": {
+    "road_id": 71639,
+    "lane_id": -1,
+    "s_m": 13.8951224
+  },
+  "goal": {
+    "road_id": 68370,
+    "lane_id": -1,
+    "s_m": 18.0
+  },
+  "stops": [
+    {
+      "junction_id": "4725",
+      "public_id": "3185",
+      "road_id": 71639,
+      "lane_id": -1,
+      "source_signal_id": "cits_3185_80_71639",
+      "source_stop_s_m": 35.8951224,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "4724",
+      "public_id": "3186",
+      "road_id": 71638,
+      "lane_id": -1,
+      "source_signal_id": "cits_3186_80_71638",
+      "source_stop_s_m": 287.73890712,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "3204",
+      "public_id": "3187",
+      "road_id": 71637,
+      "lane_id": -1,
+      "source_signal_id": "cits_3187_80_71637",
+      "source_stop_s_m": 181.58972682,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "4136",
+      "public_id": "3189",
+      "road_id": 71632,
+      "lane_id": -1,
+      "source_signal_id": "cits_3189_80_71632",
+      "source_stop_s_m": 102.74715587,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "4723",
+      "public_id": "3613",
+      "road_id": 71630,
+      "lane_id": -1,
+      "source_signal_id": "cits_3613_80_71630",
+      "source_stop_s_m": 81.15845204,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "2455",
+      "public_id": "3614",
+      "road_id": 72820,
+      "lane_id": -1,
+      "source_signal_id": "cits_3614_80_72820",
+      "source_stop_s_m": 61.8707431,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    }
+  ],
+  "planner_road_lanes": [
+    [
+      71639,
+      -1
+    ],
+    [
+      87214,
+      -1
+    ],
+    [
+      71638,
+      -1
+    ],
+    [
+      87226,
+      -1
+    ],
+    [
+      71637,
+      -1
+    ],
+    [
+      84906,
+      -1
+    ],
+    [
+      71636,
+      -1
+    ],
+    [
+      112888,
+      -1
+    ],
+    [
+      71635,
+      -1
+    ],
+    [
+      104677,
+      -1
+    ],
+    [
+      71634,
+      -1
+    ],
+    [
+      107996,
+      -1
+    ],
+    [
+      71633,
+      -1
+    ],
+    [
+      109916,
+      -1
+    ],
+    [
+      71632,
+      -1
+    ],
+    [
+      87154,
+      -1
+    ],
+    [
+      71631,
+      -1
+    ],
+    [
+      100333,
+      -1
+    ],
+    [
+      71630,
+      -1
+    ],
+    [
+      87250,
+      -1
+    ],
+    [
+      71659,
+      -1
+    ],
+    [
+      87915,
+      -1
+    ],
+    [
+      72820,
+      -1
+    ],
+    [
+      90841,
+      -1
+    ],
+    [
+      68370,
+      -1
+    ]
+  ],
+  "route_catalog_distance_m": 1388.6924161399998
+}

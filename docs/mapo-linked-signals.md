@@ -242,3 +242,9 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 | 상암MBC | 09:54:11.050 | 40.186초 |
 
 ![2026년 11월 30일 서울시 남동향 직진 신호와 중동교부터 상암MBC까지 기준 차량 정지선 통과 시각](media/mapo-joongdong-sangam-six-historical-replay.png)
+
+## 상암MBC에서 중동교까지 북서쪽 직진
+
+같은 OpenDRIVE의 반대 방향에서 상암MBC, 상암SBS, 성암삼거리, 중소기업DMC타워, 수색역 서측, 중동교를 지나는 차로 25개를 확인했습니다. 24개 CARLA 연결의 최대 이음매 틈은 2.04mm입니다. 여섯 교차로의 시험 차로는 서울시 그룹 80의 북서쪽 직진에 대응합니다. 상암 일대 3개 신호에 이어 북서 방향의 물리 주행 검증 범위를 6개로 늘렸습니다. [반대편 연결과 방향](../data/mapo-signal-tests/sangam-joongdong-northwest-topology.json) · [경로 설정](../data/mapo-signal-tests/sangam-joongdong-northwest-route.json) · [서울시 방향 코드](https://t-data.seoul.go.kr/dataprovide/download.do?id=10000)
+
+목표 속도 14km/h의 기준 차량이 통제 신호에서 1,259.67m를 340.25초에 완주했습니다. 여섯 정지선에서 정차를 확인한 뒤 녹색으로 바꿨습니다. 앞 범퍼 여유는 3.62–4.48m였고 접촉 0회, 적색 통과 0회, 차체 이탈 0/6,799틱입니다. 차로 중심 최대 편차는 0.038m였습니다. [북서 방향 통제 주행](../data/mapo-signal-tests/sangam-joongdong-northwest-controlled-runtime.json)

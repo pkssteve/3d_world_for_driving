@@ -1,0 +1,74 @@
+{
+  "scope": "Native CARLA BasicAgent controlled signal baseline in the northwest direction.",
+  "fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+  "elapsed_s": 340.2500050701201,
+  "distance_m": 1259.6661869405202,
+  "body_occupancy": {
+    "source_lane_sample_step_at_most_m": 0.125,
+    "lane_boundary_buffer_m": 0.05,
+    "evaluated_ticks": 6799,
+    "recorded_body_outside_ticks": 0,
+    "maximum_body_outside_area_m2": 0.0,
+    "maximum_center_error_m": 0.037993966151324825,
+    "largest_backwards_step_m": 7.235988664433535e-05,
+    "nearer_non_route_labels": 20,
+    "max_center_error_when_nearer_non_route_label_m": 0.037519654936017034,
+    "net_forward_distance_m": 1259.6661869405202
+  },
+  "target_speed_kph": 14.0,
+  "native_phase_transitions": 7,
+  "matched_native_signal_inventory": 12,
+  "contact_events": [],
+  "red_violations": [],
+  "runtime_audit_gzip_sha256": "0c5c1c4b0cd3de9f3d10a65aebeed41411dee088b8f95b18d02b1d08063e85be",
+  "red_holds": [
+    {
+      "geographic_site": "3185",
+      "control_road_id": 71639,
+      "lane_id": -1,
+      "simulation_s": 5.100000075995922,
+      "front_bumper_distance_m": 4.107791900634769,
+      "native_stop_s_m": 32.895095825195334
+    },
+    {
+      "geographic_site": "3186",
+      "control_road_id": 71638,
+      "lane_id": -1,
+      "simulation_s": 85.80000127851963,
+      "front_bumper_distance_m": 3.7899208068847656,
+      "native_stop_s_m": 284.710033416748
+    },
+    {
+      "geographic_site": "3187",
+      "control_road_id": 71637,
+      "lane_id": -1,
+      "simulation_s": 138.80000206828117,
+      "front_bumper_distance_m": 3.62445068359375,
+      "native_stop_s_m": 178.58930969238276
+    },
+    {
+      "geographic_site": "3189",
+      "control_road_id": 71632,
+      "lane_id": -1,
+      "simulation_s": 232.55000346526504,
+      "front_bumper_distance_m": 4.103523254394531,
+      "native_stop_s_m": 99.74713897705081
+    },
+    {
+      "geographic_site": "3613",
+      "control_road_id": 71630,
+      "lane_id": -1,
+      "simulation_s": 286.750004272908,
+      "front_bumper_distance_m": 4.094635009765625,
+      "native_stop_s_m": 78.1584396362305
+    },
+    {
+      "geographic_site": "3614",
+      "control_road_id": 72820,
+      "lane_id": -1,
+      "simulation_s": 329.95000491663814,
+      "front_bumper_distance_m": 4.476042270660315,
+      "native_stop_s_m": 58.87233209609979
+    }
+  ]
+}

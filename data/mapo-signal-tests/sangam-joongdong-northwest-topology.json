@@ -1,0 +1,528 @@
+{
+  "geometry_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+  "road_count": 135,
+  "direction_group_code": 80,
+  "signal_source_field": "NW_STSG_STAT_NM",
+  "route_direction": "Sangam MBC to Joongdong Bridge",
+  "controlled_approaches": [
+    {
+      "junction_id": "4725",
+      "public_id": "3185",
+      "road_id": 71639,
+      "lane_id": -1,
+      "source_signal_id": "cits_3185_80_71639",
+      "source_stop_s_m": 35.8951224,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "4724",
+      "public_id": "3186",
+      "road_id": 71638,
+      "lane_id": -1,
+      "source_signal_id": "cits_3186_80_71638",
+      "source_stop_s_m": 287.73890712,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "3204",
+      "public_id": "3187",
+      "road_id": 71637,
+      "lane_id": -1,
+      "source_signal_id": "cits_3187_80_71637",
+      "source_stop_s_m": 181.58972682,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "4136",
+      "public_id": "3189",
+      "road_id": 71632,
+      "lane_id": -1,
+      "source_signal_id": "cits_3189_80_71632",
+      "source_stop_s_m": 102.74715587,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "4723",
+      "public_id": "3613",
+      "road_id": 71630,
+      "lane_id": -1,
+      "source_signal_id": "cits_3613_80_71630",
+      "source_stop_s_m": 81.15845204,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "2455",
+      "public_id": "3614",
+      "road_id": 72820,
+      "lane_id": -1,
+      "source_signal_id": "cits_3614_80_72820",
+      "source_stop_s_m": 61.8707431,
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    }
+  ],
+  "source_road_lane_count": 25,
+  "native_forward_transitions": [
+    {
+      "source": [
+        71639,
+        -1
+      ],
+      "target": [
+        87214,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          87214,
+          -1
+        ],
+        [
+          87213,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.001994878783618679
+    },
+    {
+      "source": [
+        87214,
+        -1
+      ],
+      "target": [
+        71638,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          71638,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0020058344223788213
+    },
+    {
+      "source": [
+        71638,
+        -1
+      ],
+      "target": [
+        87226,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          87226,
+          -1
+        ],
+        [
+          87225,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0019732865185946302
+    },
+    {
+      "source": [
+        87226,
+        -1
+      ],
+      "target": [
+        71637,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          71637,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0020097626740755562
+    },
+    {
+      "source": [
+        71637,
+        -1
+      ],
+      "target": [
+        84906,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          84906,
+          -1
+        ],
+        [
+          84905,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0019869886200866616
+    },
+    {
+      "source": [
+        84906,
+        -1
+      ],
+      "target": [
+        71636,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          71636,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.00201745287917515
+    },
+    {
+      "source": [
+        71636,
+        -1
+      ],
+      "target": [
+        112888,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          112888,
+          -1
+        ],
+        [
+          112887,
+          -1
+        ],
+        [
+          112886,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0019952325421135984
+    },
+    {
+      "source": [
+        112888,
+        -1
+      ],
+      "target": [
+        71635,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          71635,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.002030336559758446
+    },
+    {
+      "source": [
+        71635,
+        -1
+      ],
+      "target": [
+        104677,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          104677,
+          -1
+        ],
+        [
+          104676,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.001976881977693712
+    },
+    {
+      "source": [
+        104677,
+        -1
+      ],
+      "target": [
+        71634,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          71634,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0020225235668231
+    },
+    {
+      "source": [
+        71634,
+        -1
+      ],
+      "target": [
+        107996,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          107997,
+          -1
+        ],
+        [
+          107996,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.001937340492366092
+    },
+    {
+      "source": [
+        107996,
+        -1
+      ],
+      "target": [
+        71633,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          71633,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0019871607172973274
+    },
+    {
+      "source": [
+        71633,
+        -1
+      ],
+      "target": [
+        109916,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          109916,
+          -1
+        ],
+        [
+          109915,
+          -1
+        ],
+        [
+          109914,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0020225235668231
+    },
+    {
+      "source": [
+        109916,
+        -1
+      ],
+      "target": [
+        71632,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          71632,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.001992776820961244
+    },
+    {
+      "source": [
+        71632,
+        -1
+      ],
+      "target": [
+        87154,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          87154,
+          -1
+        ],
+        [
+          87153,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.001992776820961244
+    },
+    {
+      "source": [
+        87154,
+        -1
+      ],
+      "target": [
+        71631,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          71631,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0020125411491452084
+    },
+    {
+      "source": [
+        71631,
+        -1
+      ],
+      "target": [
+        100333,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          100333,
+          -1
+        ],
+        [
+          100332,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0019464378319216278
+    },
+    {
+      "source": [
+        100333,
+        -1
+      ],
+      "target": [
+        71630,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          71630,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0019732865185946302
+    },
+    {
+      "source": [
+        71630,
+        -1
+      ],
+      "target": [
+        87250,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          87250,
+          -1
+        ],
+        [
+          87249,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.002002101985700284
+    },
+    {
+      "source": [
+        87250,
+        -1
+      ],
+      "target": [
+        71659,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          71659,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.002039889522347217
+    },
+    {
+      "source": [
+        71659,
+        -1
+      ],
+      "target": [
+        87915,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          87915,
+          -1
+        ],
+        [
+          87914,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.002039889522347217
+    },
+    {
+      "source": [
+        87915,
+        -1
+      ],
+      "target": [
+        72820,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          72820,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.00195407844159938
+    },
+    {
+      "source": [
+        72820,
+        -1
+      ],
+      "target": [
+        90841,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          90841,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.0019464378319216278
+    },
+    {
+      "source": [
+        90841,
+        -1
+      ],
+      "target": [
+        68370,
+        -1
+      ],
+      "native_forward_choices": [
+        [
+          68370,
+          -1
+        ]
+      ],
+      "endpoint_gap_xy_m": 0.002039889522347217
+    }
+  ],
+  "max_join_gap_m": 0.002039889522347217,
+  "waypoints": 879
+}
