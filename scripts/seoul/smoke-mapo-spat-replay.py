@@ -22,14 +22,20 @@ STATES = {color: getattr(carla.TrafficLightState, color) for color in ("Red", "Y
 SECTORS = {label: index for index, label in enumerate(("NT", "NE", "ET", "SE", "ST", "SW", "WT", "NW"))}
 
 
+class SignalReadbackError(ValueError):
+    pass
+
+
 class SignalReplay:
-    def __init__(self, schedule, inventory, lights, groups, network, centerline):
+    def __init__(self, schedule, inventory, lights, groups, network, centerline, readback_barrier):
         self.lights = lights
         self.approaches = []
         self.events = defaultdict(dict)
         self.expected = {identity: "Red" for identity in lights}
         self.observed_changes = []
         self.readback_checks = 0
+        self.readback_failure = None
+        self.readback_barrier = readback_barrier
         assigned = set()
         for index, approach in enumerate(schedule["approaches"]):
             junction = approach["junction_id"]
@@ -71,6 +77,10 @@ class SignalReplay:
                 self.lights[identity].set_state(STATES[state])
                 self.expected[identity] = state
             approach["current_state"] = state
+        if changes:
+            # CARLA's Python set_state RPC is asynchronous. Complete a blocking episode
+            # request before advancing physics, then still verify the exact frame below.
+            self.readback_barrier()
         return changes
 
     def verify(self, tick, frame, changes, *, every_tick=False):
@@ -79,7 +89,13 @@ class SignalReplay:
         actual = {identity: str(light.get_state()) for identity, light in self.lights.items()}
         self.readback_checks += len(actual)
         if actual != self.expected:
-            raise ValueError(f"Signal actor readback disagreed with the replay at tick {tick}.")
+            self.readback_failure = {"replay_tick": tick, "frame": frame,
+                                     "mismatches": {identity: {"expected": expected, "observed": actual[identity],
+                                                                "actor_state": str(self.lights[identity].actor_state),
+                                                                "frozen": self.lights[identity].is_frozen()}
+                                                    for identity, expected in self.expected.items()
+                                                    if actual[identity] != expected}}
+            raise SignalReadbackError(f"Signal actor readback disagreed with the replay: {self.readback_failure}.")
         for index, event in changes.items():
             approach = self.approaches[index]
             self.observed_changes.append({**event, "junction_id": approach["junction_id"], "frame": frame,
@@ -88,7 +104,7 @@ class SignalReplay:
 
 
 def states_only(world, network, lights, inventory, groups, source, schedule, output):
-    replay = SignalReplay(schedule, inventory, lights, groups, network, None)
+    replay = SignalReplay(schedule, inventory, lights, groups, network, None, world.get_settings)
     cross_pairs = []
     for first, second in combinations(replay.approaches, 2):
         a, b = (SECTORS[row["source_field"].split("_", 1)[0]] for row in (first, second))
@@ -99,7 +115,14 @@ def states_only(world, network, lights, inventory, groups, source, schedule, out
     for tick in range(schedule["end_tick"] + 1):
         changes = replay.apply(tick)
         frame = world.tick()
-        actual = replay.verify(tick, frame, changes, every_tick=True)
+        try:
+            actual = replay.verify(tick, frame, changes, every_tick=True)
+        except SignalReadbackError:
+            write_json(output, {"scope": "Historical signal state readback", "passed": False,
+                                "native_signal_inventory": source, "native_phase_changes": replay.observed_changes,
+                                "native_actor_state_readback_checks": replay.readback_checks,
+                                "phase_readback_failure": replay.readback_failure})
+            raise
         for identity, color in actual.items():
             color_ticks[identity][color] += 1
         for first, second in cross_pairs:
@@ -142,11 +165,12 @@ def check_line(replay, footprint, progress, next_approach, reached, row, waiting
 def drive(world, network, lights, inventory, groups, source, schedule, route, args):
     transform, plan, transitions = linked_lane_plan(network, route)
     footprint = PlannedLaneOccupancy(network, route["planner_road_lanes"])
-    replay = SignalReplay(schedule, inventory, lights, groups, network, footprint.centerline)
+    replay = SignalReplay(schedule, inventory, lights, groups, network, footprint.centerline, world.get_settings)
     transform.location.z += .35
     vehicle = world.spawn_actor(world.get_blueprint_library().find("vehicle.tesla.model3"), transform)
     sensor = None
     contacts = []
+    maximum_speed_mps = 0.
     report = {"scope": "Historical public straight-phase replay with one native BasicAgent reference vehicle.",
               "source_schedule": schedule, "native_signal_inventory": source, "native_lane_transitions": transitions,
               "native_phase_changes": replay.observed_changes, "approaches": replay.approaches, "samples": [],
@@ -161,6 +185,8 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
         sensor.listen(lambda event: contacts.append({"frame": event.frame, "other_type": event.other_actor.type_id,
                                                     "impulse_ns": event.normal_impulse.length()}))
         options = {} if args.reference_lookahead_floor_m is None else {"base_min_distance": args.reference_lookahead_floor_m}
+        if args.reference_red_lookahead_m is not None:
+            options["base_tlight_threshold"] = args.reference_red_lookahead_m
         agent = BasicAgent(vehicle, target_speed=args.target_speed_kph, map_inst=network, opt_dict=options)
         agent.set_global_plan(plan)
         crossed = 0
@@ -177,6 +203,7 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
                 continue
             row = {"frame": frame, "replay_tick": tick, "replay_time_s": tick * STEP,
                    **read_vehicle(vehicle, network, control)}
+            maximum_speed_mps = max(maximum_speed_mps, row["speed_mps"])
             hazard = agent._last_traffic_light
             row["reference_detected_red_signal_id"] = hazard.get_opendrive_id() if hazard else None
             progress = footprint.measure(vehicle.get_transform(), vehicle.bounding_box, row["road_lane_s"][:2])
@@ -200,19 +227,33 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
         sleep(.12)
         occupancy = footprint.summary()
         red_crossings = [event for event in report["line_crossings"] if event["phase_at_crossing"] == "Red"]
+        yellow_crossings = [event for event in report["line_crossings"] if event["phase_at_crossing"] == "Yellow"]
         observed_stops = sum("observed_red_hold" in approach for approach in replay.approaches)
         required_stops = len(replay.approaches) if args.min_red_holds is None else args.min_red_holds
         report.update({"route_exit": goal, "planned_lane_occupancy": occupancy, "completed_replay_tick": tick,
                        "native_actor_state_readback_checks": replay.readback_checks, "red_crossings": red_crossings,
+                       "yellow_crossings": yellow_crossings, "require_green_crossings": args.require_green_crossings,
                        "target_speed_kph": args.target_speed_kph, "required_red_holds": required_stops,
+                       "maximum_speed_kph": maximum_speed_mps * 3.6,
+                       "maximum_allowed_speed_kph": args.maximum_speed_kph,
                        "reference_lookahead_floor_override_m": args.reference_lookahead_floor_m,
+                       "reference_red_lookahead_override_m": args.reference_red_lookahead_m,
                        "observed_red_holds": observed_stops})
         report["passed"] = (goal is not None and not contacts and not red_crossings
+                            and (not args.require_green_crossings or not yellow_crossings)
+                            and (args.maximum_speed_kph is None or maximum_speed_mps * 3.6 <= args.maximum_speed_kph)
                             and occupancy["recorded_body_outside_ticks"] == 0
                             and observed_stops >= required_stops
                             and len(replay.observed_changes) == sum(len(row["changes"]) for row in schedule["approaches"]))
         write_json(args.output, report)
         return report["passed"]
+    except SignalReadbackError:
+        report["phase_readback_failure"] = replay.readback_failure
+        report["native_actor_state_readback_checks"] = replay.readback_checks
+        report["maximum_speed_kph"] = maximum_speed_mps * 3.6
+        report["planned_lane_occupancy"] = footprint.summary()
+        write_json(args.output, report)
+        raise
     finally:
         if sensor is not None:
             sensor.stop()
@@ -233,6 +274,9 @@ def main():
     parser.add_argument("--state-only", action="store_true", help="Validate observed native signal phases without a vehicle.")
     parser.add_argument("--target-speed-kph", type=float, default=14.)
     parser.add_argument("--reference-lookahead-floor-m", type=float, help="The existing reference planner waypoint removal distance floor.")
+    parser.add_argument("--reference-red-lookahead-m", type=float, help="Base red-light detection distance for the reference agent.")
+    parser.add_argument("--maximum-speed-kph", type=float, help="Maximum measured speed during a successful reference drive.")
+    parser.add_argument("--require-green-crossings", action="store_true", help="Require all front-bumper crossings to occur on green.")
     parser.add_argument("--min-red-holds", type=int, help="Minimum physically observed red holds before crossing.")
     args = parser.parse_args()
     source, schedule, route = (json.loads(path.read_text()) for path in (args.source_inventory, args.schedule, args.route))
@@ -242,6 +286,12 @@ def main():
     if args.reference_lookahead_floor_m is not None and (not isfinite(args.reference_lookahead_floor_m)
             or args.reference_lookahead_floor_m <= 0.):
         parser.error("Choose a positive reference planner waypoint distance floor.")
+    if args.reference_red_lookahead_m is not None and (not isfinite(args.reference_red_lookahead_m)
+            or args.reference_red_lookahead_m <= 0.):
+        parser.error("Choose a positive reference red-light detection distance.")
+    if args.maximum_speed_kph is not None and (not isfinite(args.maximum_speed_kph)
+            or args.maximum_speed_kph < args.target_speed_kph):
+        parser.error("The maximum measured speed must be at least the reference target speed.")
     if (schedule["fixture_sha256"] != source["fixture_sha256"] or route["fixture_sha256"] != source["fixture_sha256"]
             or schedule["fixed_tick_ms"] != round(STEP * 1000) or schedule["end_tick"] <= 0):
         raise ValueError("The historical schedule, lane route and native fixture must match.")
