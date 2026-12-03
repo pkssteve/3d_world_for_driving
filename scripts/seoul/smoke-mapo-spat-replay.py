@@ -2,7 +2,9 @@
 
 import argparse
 from collections import Counter, defaultdict
+from itertools import combinations
 import json
+from math import isfinite
 from pathlib import Path
 from time import sleep
 
@@ -17,6 +19,7 @@ from _output import write_json
 
 STEP = .05
 STATES = {color: getattr(carla.TrafficLightState, color) for color in ("Red", "Yellow", "Green")}
+SECTORS = {label: index for index, label in enumerate(("NT", "NE", "ET", "SE", "ST", "SW", "WT", "NW"))}
 
 
 class SignalReplay:
@@ -27,6 +30,7 @@ class SignalReplay:
         self.expected = {identity: "Red" for identity in lights}
         self.observed_changes = []
         self.readback_checks = 0
+        assigned = set()
         for index, approach in enumerate(schedule["approaches"]):
             junction = approach["junction_id"]
             road, lane = approach["road_id"], approach["lane_id"]
@@ -37,13 +41,16 @@ class SignalReplay:
                      if wp is not None and (wp.road_id, wp.lane_id) == (road, lane)]
             if not stops or max(wp.s for wp in stops) - min(wp.s for wp in stops) > .25:
                 raise ValueError(f"Missing consistent stop line for native approach {road}/{lane}.")
+            if assigned.intersection(signal_ids):
+                raise ValueError("A native signal actor cannot replay two public movements.")
+            assigned.update(signal_ids)
             stop = min(stops, key=lambda wp: wp.s)
             location = stop.transform.location
             source_waypoint = network.get_waypoint_xodr(road, lane, stop.s)
             if source_waypoint is None:
                 raise ValueError("Computed stop line is absent from the native source lane.")
             new_approach = {**approach, "native_signal_ids": sorted(signal_ids), "native_stop_s_m": stop.s,
-                            "route_stop_m": centerline.project(Point(location.x, location.y))}
+                            "route_stop_m": centerline.project(Point(location.x, location.y)) if centerline else None}
             self.approaches.append(new_approach)
             for change in approach["changes"]:
                 tick = change["at_tick"]
@@ -66,9 +73,9 @@ class SignalReplay:
             approach["current_state"] = state
         return changes
 
-    def verify(self, tick, frame, changes):
-        if not changes and tick % 20:
-            return
+    def verify(self, tick, frame, changes, *, every_tick=False):
+        if not every_tick and not changes and tick % 20:
+            return None
         actual = {identity: str(light.get_state()) for identity, light in self.lights.items()}
         self.readback_checks += len(actual)
         if actual != self.expected:
@@ -77,6 +84,37 @@ class SignalReplay:
             approach = self.approaches[index]
             self.observed_changes.append({**event, "junction_id": approach["junction_id"], "frame": frame,
                 "observed_by_id": {identity: actual[identity] for identity in approach["native_signal_ids"]}})
+        return actual
+
+
+def states_only(world, network, lights, inventory, groups, source, schedule, output):
+    replay = SignalReplay(schedule, inventory, lights, groups, network, None)
+    cross_pairs = []
+    for first, second in combinations(replay.approaches, 2):
+        a, b = (SECTORS[row["source_field"].split("_", 1)[0]] for row in (first, second))
+        if first["junction_id"] == second["junction_id"] and abs(a - b) in (2, 6):
+            cross_pairs.append((first, second))
+    color_ticks = defaultdict(Counter)
+    conflict_events = []
+    for tick in range(schedule["end_tick"] + 1):
+        changes = replay.apply(tick)
+        frame = world.tick()
+        actual = replay.verify(tick, frame, changes, every_tick=True)
+        for identity, color in actual.items():
+            color_ticks[identity][color] += 1
+        for first, second in cross_pairs:
+            if all(actual[identity] == "Green" for row in (first, second) for identity in row["native_signal_ids"]):
+                conflict_events.append({"tick": tick, "frame": frame, "roads": [first["road_id"], second["road_id"]]})
+    active = {identity for row in replay.approaches for identity in row["native_signal_ids"]}
+    complete = len(replay.observed_changes) == sum(len(row["changes"]) for row in schedule["approaches"])
+    passed = (complete and not conflict_events and all(color_ticks[key][color] > 0 for key in active for color in STATES))
+    write_json(output, {"scope": "Native historic state readback for selected through signals.",
+        "source_schedule": schedule, "native_signal_inventory": source, "approaches": replay.approaches,
+        "native_phase_changes": replay.observed_changes, "native_actor_state_readback_checks": replay.readback_checks,
+        "checked_perpendicular_approach_pairs": [[a["road_id"], b["road_id"]] for a, b in cross_pairs],
+        "native_state_ticks_per_actor": {key: dict(value) for key, value in color_ticks.items()},
+        "simultaneous_protected_green_events_on_perpendicular_approaches": conflict_events, "passed": passed})
+    return passed
 
 
 def check_line(replay, footprint, progress, next_approach, reached, row, waiting):
@@ -101,7 +139,7 @@ def check_line(replay, footprint, progress, next_approach, reached, row, waiting
     return next_approach
 
 
-def drive(world, network, lights, inventory, groups, source, schedule, route, output):
+def drive(world, network, lights, inventory, groups, source, schedule, route, args):
     transform, plan, transitions = linked_lane_plan(network, route)
     footprint = PlannedLaneOccupancy(network, route["planner_road_lanes"])
     replay = SignalReplay(schedule, inventory, lights, groups, network, footprint.centerline)
@@ -122,7 +160,7 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ou
                                    carla.Transform(), attach_to=vehicle)
         sensor.listen(lambda event: contacts.append({"frame": event.frame, "other_type": event.other_actor.type_id,
                                                     "impulse_ns": event.normal_impulse.length()}))
-        agent = BasicAgent(vehicle, target_speed=14., map_inst=network)
+        agent = BasicAgent(vehicle, target_speed=args.target_speed_kph, map_inst=network)
         agent.set_global_plan(plan)
         crossed = 0
         waiting = Counter()
@@ -157,13 +195,17 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ou
         sleep(.12)
         occupancy = footprint.summary()
         red_crossings = [event for event in report["line_crossings"] if event["phase_at_crossing"] == "Red"]
+        observed_stops = sum("observed_red_hold" in approach for approach in replay.approaches)
+        required_stops = len(replay.approaches) if args.min_red_holds is None else args.min_red_holds
         report.update({"route_exit": goal, "planned_lane_occupancy": occupancy, "completed_replay_tick": tick,
-                       "native_actor_state_readback_checks": replay.readback_checks, "red_crossings": red_crossings})
+                       "native_actor_state_readback_checks": replay.readback_checks, "red_crossings": red_crossings,
+                       "target_speed_kph": args.target_speed_kph, "required_red_holds": required_stops,
+                       "observed_red_holds": observed_stops})
         report["passed"] = (goal is not None and not contacts and not red_crossings
                             and occupancy["recorded_body_outside_ticks"] == 0
-                            and all("observed_red_hold" in approach for approach in replay.approaches)
+                            and observed_stops >= required_stops
                             and len(replay.observed_changes) == sum(len(row["changes"]) for row in schedule["approaches"]))
-        write_json(output, report)
+        write_json(args.output, report)
         return report["passed"]
     finally:
         if sensor is not None:
@@ -182,8 +224,14 @@ def main():
     parser.add_argument("--schedule", type=Path, required=True)
     parser.add_argument("--route", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--state-only", action="store_true", help="Validate observed native signal phases without a vehicle.")
+    parser.add_argument("--target-speed-kph", type=float, default=14.)
+    parser.add_argument("--min-red-holds", type=int, help="Minimum physically observed red holds before crossing.")
     args = parser.parse_args()
     source, schedule, route = (json.loads(path.read_text()) for path in (args.source_inventory, args.schedule, args.route))
+    if (not isfinite(args.target_speed_kph) or args.target_speed_kph <= 0.
+            or args.min_red_holds is not None and not 0 <= args.min_red_holds <= len(schedule["approaches"])):
+        parser.error("Choose a positive reference speed and a red-hold count within the schedule.")
     if (schedule["fixture_sha256"] != source["fixture_sha256"] or route["fixture_sha256"] != source["fixture_sha256"]
             or schedule["fixed_tick_ms"] != round(STEP * 1000) or schedule["end_tick"] <= 0):
         raise ValueError("The historical schedule, lane route and native fixture must match.")
@@ -201,13 +249,19 @@ def main():
     write_json(args.output, {"native_signal_inventory": observed, "passed": False})
     if not observed["passed"]:
         raise ValueError("Native fixture signal IDs, lane associations or groups did not match.")
-    groups = {row["junction_id"]: row["signal_ids"] for row in source["junctions"]}
+    group_rows = source.get("junctions")
+    if group_rows is None:
+        group_rows = [{"junction_id": source["junction_id"], "signal_ids": list(inventory)}]
+    groups = {row["junction_id"]: row["signal_ids"] for row in group_rows}
     original = {identity: light.get_state() for identity, light in lights.items()}
     first_light = next(iter(lights.values()))
     frozen = first_light.is_frozen()
     first_light.freeze(True)
     try:
-        passed = drive(world, network, lights, inventory, groups, observed, schedule, route, args.output)
+        if args.state_only:
+            passed = states_only(world, network, lights, inventory, groups, observed, schedule, args.output)
+        else:
+            passed = drive(world, network, lights, inventory, groups, observed, schedule, route, args)
     finally:
         for identity, state in original.items():
             lights[identity].set_state(state)

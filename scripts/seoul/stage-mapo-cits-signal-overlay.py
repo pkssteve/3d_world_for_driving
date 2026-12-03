@@ -36,11 +36,12 @@ def transverse_offset(road, lane, s):
     return polynomial(lanes.findall("laneOffset"), "s", s) - sum(widths[:-1]) - widths[-1] / 2.
 
 
-def preserve_original_geometry(overlay, original, controller, junction, added):
+def preserve_original_geometry(overlay, original, controls, added):
     copy = ET.fromstring(ET.tostring(overlay, encoding="utf-8"))
-    junction_copy = copy.find(f"junction[@id='{junction}']")
-    junction_copy.remove(junction_copy.find(f"controller[@id='{controller}']"))
-    copy.remove(copy.find(f"controller[@id='{controller}']"))
+    for junction, controller in controls:
+        junction_copy = copy.find(f"junction[@id='{junction}']")
+        junction_copy.remove(junction_copy.find(f"controller[@id='{controller}']"))
+        copy.remove(copy.find(f"controller[@id='{controller}']"))
     original_road_ids = {row.get("id") for row in original.findall("road") if row.find("signals") is not None}
     for row in copy.findall("road"):
         signals = row.find("signals")
@@ -54,20 +55,12 @@ def preserve_original_geometry(overlay, original, controller, junction, added):
     return ET.tostring(copy, encoding="utf-8") == ET.tostring(original, encoding="utf-8")
 
 
-def overlay(source, inventory, approaches, coverage, public_id):
-    digest = sha256(source).hexdigest()
-    if digest != inventory["fixture_sha256"] or digest != approaches["fixture_sha256"]:
-        raise ValueError("The baseline inventory and approach audit must match the same source fixture.")
-    public = [row for row in coverage["public_coverage"] if row["intersection_id"] == public_id]
-    if len(public) != 1 or not public[0]["unique_unbound_geometry_candidate"]:
-        raise ValueError("Select a unique, audited public intersection without a modeled controller.")
-    junction_id = public[0]["nearest_eligible_junction_id"]
-    original = ET.fromstring(source)
-    root = ET.fromstring(source)
+def add_junction(root, roads, public, approaches):
+    public_id = public["intersection_id"]
+    junction_id = public["nearest_eligible_junction_id"]
     junction = root.find(f"junction[@id='{junction_id}']")
-    if junction is None or junction.find("controller") is not None or inventory["source_signals"]:
+    if junction is None or junction.find("controller") is not None:
         raise ValueError("Use the unbound source fixture, before adding traffic light actors.")
-    roads = {int(row.get("id")): row for row in root.findall("road")}
     georeferenced = [row for row in approaches["approaches"] if row["public_id"] == public_id
                      and row["junction_id"] == junction_id and row["qualified_group_code"] is not None
                      and row["qualified_ingress_sector"] is not None]
@@ -102,14 +95,38 @@ def overlay(source, inventory, approaches, coverage, public_id):
         source_signals.append({"id": signal_id, "road_id": road_id, "lane_validity": [[lane, lane]], "s_m": s,
             "approximate_signal_t_m": t, "published_signal_group": group, "approach_field": row["spat_straight_status_field"],
             "city_candidates": row["close_public_movements"]})
-    if not preserve_original_geometry(root, original, controller_id, junction_id, {row["id"] for row in source_signals}):
+    return junction_id, controller_id, source_signals
+
+
+def overlay(source, inventory, approaches, coverage, public_ids):
+    digest = sha256(source).hexdigest()
+    if digest != inventory["fixture_sha256"] or digest != approaches["fixture_sha256"] or inventory["source_signals"]:
+        raise ValueError("The baseline inventory and approach audit must match the uncontrolled source fixture.")
+    if not public_ids or len(set(public_ids)) != len(public_ids):
+        raise ValueError("Choose distinct public intersections for the signal overlay.")
+    eligible = {row["intersection_id"]: row for row in coverage["public_coverage"]
+                if row["unique_unbound_geometry_candidate"]}
+    if not set(public_ids) <= eligible.keys():
+        raise ValueError("Select audited public intersections without modeled controllers.")
+    original = ET.fromstring(source)
+    root = ET.fromstring(source)
+    roads = {int(row.get("id")): row for row in root.findall("road")}
+    public = [eligible[identity] for identity in public_ids]
+    records = [add_junction(root, roads, row, approaches) for row in public]
+    source_signals = [signal for _, _, rows in records for signal in rows]
+    controls = [(junction_id, controller_id) for junction_id, controller_id, _ in records]
+    if not preserve_original_geometry(root, original, controls, {row["id"] for row in source_signals}):
         raise ValueError("The reversible signal change must preserve baseline road and connection geometry.")
     payload = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     report = {"scope": "Municipal through-group proposal. Lamp dimensions and stop positions follow the procedural convention.",
-              "source_sha256": digest, "fixture_sha256": sha256(payload).hexdigest(), "public_intersection": public[0],
-              "junction_id": junction_id, "controller_id": controller_id,
+              "source_sha256": digest, "fixture_sha256": sha256(payload).hexdigest(),
               "unchanged_geometry_after_removing_overlay": True, "source_signals": source_signals,
               "attribution": "Seoul T-DATA MAP, BY; original road data by OpenStreetMap contributors, ODbL."}
+    if len(records) == 1:
+        report.update(public_intersection=public[0], junction_id=controls[0][0], controller_id=controls[0][1])
+    else:
+        report.update(public_intersections=public, junctions=[{"junction_id": junction_id, "controller_ids": [controller_id],
+            "signal_ids": sorted(signal["id"] for signal in signals)} for junction_id, controller_id, signals in records])
     return payload, report
 
 
@@ -119,7 +136,7 @@ def main():
     parser.add_argument("--baseline-inventory", type=Path, required=True)
     parser.add_argument("--approach-audit", type=Path, required=True)
     parser.add_argument("--coverage-audit", type=Path, required=True)
-    parser.add_argument("--public-id", required=True)
+    parser.add_argument("--public-id", action="append", required=True, help="Public C-ITS intersection ID, repeat for a linked corridor.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()

@@ -50,8 +50,19 @@ def qualified_intervals(samples, max_gap_ms):
 
 
 def analyze(sample_path, source, joins, max_gap_ms):
-    fields = {row["public_id"]: row for report in joins for row in report["approaches"]
-              if row["spat_straight_status_field"] is not None}
+    fields = defaultdict(dict)
+    for report in joins:
+        for row in report["approaches"]:
+            field = row["spat_straight_status_field"]
+            if field is not None:
+                alternatives = fields[row["public_id"]]
+                if field in alternatives and alternatives[field]["qualified_group_code"] != row["qualified_group_code"]:
+                    raise ValueError("One public movement was matched to two incompatible signal groups.")
+                alternatives[field] = row
+    return analyze_fields(sample_path, source, fields, max_gap_ms)
+
+
+def analyze_fields(sample_path, source, fields, max_gap_ms):
     windows = expected_windows(source)
     readings, identity_counts, states, time_mismatches = defaultdict(list), defaultdict(Counter), defaultdict(Counter), Counter()
     with sample_path.open(encoding="utf-8-sig", newline="") as stream:
@@ -65,18 +76,22 @@ def analyze(sample_path, source, joins, max_gap_ms):
                 raise ValueError("Each source sample must fall in exactly one selected window.")
             metadata_time = datetime.fromisoformat(row["REG_DT"]).replace(tzinfo=KST).timestamp() * 1000
             time_mismatches[identity] += abs(when - metadata_time) > 1000
-            incoming_state = row[fields[identity]["spat_straight_status_field"]]
-            states[identity][incoming_state] += 1
-            identity_counts[identity][equipment] += 1
-            readings[identity, equipment, matches[0]].append((when, STATE.get(incoming_state.lower())))
+            for field in fields[identity]:
+                incoming_state = row[field]
+                key = (identity, field)
+                states[key][incoming_state] += 1
+                identity_counts[key][equipment] += 1
+                readings[key, equipment, matches[0]].append((when, STATE.get(incoming_state.lower())))
 
     approaches = []
-    for identity, approach in sorted(fields.items()):
+    qualified = [((identity, field), approach) for identity, mapping in fields.items() for field, approach in mapping.items()]
+    for subject, approach in sorted(qualified):
+        identity, field = subject
         phases = []
         raw_conflicts = duplicates = 0
         sample_windows = []
         for (key, equipment, index), rows in sorted(readings.items()):
-            if key != identity:
+            if key != subject:
                 continue
             unique = []
             for when, entries in groupby(sorted(rows, key=lambda item: item[0]), key=lambda item: item[0]):
@@ -100,11 +115,11 @@ def analyze(sample_path, source, joins, max_gap_ms):
                     "duration_upper_median_s": median(row["duration_upper_s"] for row in matched),
                     "duration_lower_min_s": min(row["duration_lower_s"] for row in matched),
                     "duration_upper_max_s": max(row["duration_upper_s"] for row in matched)}
-        if source["sample_rows_per_junction"].get(identity, 0) != sum(identity_counts[identity].values()):
+        if source["sample_rows_per_junction"].get(identity, 0) != sum(identity_counts[subject].values()):
             raise ValueError("Measured SPaT observations do not match the validated source row count.")
         approaches.append({"public_id": identity, "public_name": approach["public_name"],
-            "signal_group_code": approach["qualified_group_code"], "field": approach["spat_straight_status_field"],
-            "state_counts": dict(states[identity]), "equipment_counts": dict(identity_counts[identity]),
+            "signal_group_code": approach["qualified_group_code"], "field": field,
+            "state_counts": dict(states[subject]), "equipment_counts": dict(identity_counts[subject]),
             "registration_and_transmission_mismatch_count_over_1s": time_mismatches[identity],
             "duplicate_timestamp_samples": duplicates, "conflicting_timestamp_samples": raw_conflicts,
             "sample_windows": sample_windows, "duration_statistics": summary, "intervals": phases})

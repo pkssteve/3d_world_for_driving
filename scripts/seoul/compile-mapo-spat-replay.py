@@ -47,9 +47,21 @@ def compile_schedule(sample_path, timing, route, start, duration):
     archive = timing["source_archive_sha256"]
     if not archive or len(archive) != 64 or timing["sample_sha256"] != sha256(payload).hexdigest():
         raise ValueError("Use the verified Seoul archive sample referenced by the timing report.")
-    by_id = {row["public_id"]: row for row in timing["approaches"]}
-    controls = [(stop, by_id[stop["public_id"]]) for stop in route["stops"]]
-    headers = {stop["public_id"]: definition["field"] for stop, definition in controls}
+    by_id = defaultdict(dict)
+    for row in timing["approaches"]:
+        by_id[row["public_id"]][row["field"]] = row
+    controls = []
+    for stop in route["stops"]:
+        definitions = by_id[stop["public_id"]]
+        field = stop.get("spat_straight_status_field")
+        if field is None and len(definitions) == 1:
+            field = next(iter(definitions))
+        if field not in definitions:
+            raise ValueError("Choose the independently audited field for each source intersection approach.")
+        controls.append((stop, definitions[field]))
+    headers = defaultdict(set)
+    for stop, definition in controls:
+        headers[stop["public_id"]].add(definition["field"])
     observations = defaultdict(dict)
     equipment = defaultdict(set)
     with sample_path.open(encoding="utf-8-sig", newline="") as stream:
@@ -58,23 +70,28 @@ def compile_schedule(sample_path, timing, route, start, duration):
             if identity not in headers:
                 continue
             when = int(row["TRSM_UTC_TIME"])
-            color = row[headers[identity]].lower()
-            records = observations[identity]
-            if when in records and records[when] != color:
-                raise ValueError("Conflicting public SPaT colors share the same time and approach.")
-            records[when] = color
-            equipment[identity].add(row["EQMN_ID"])
+            for field in headers[identity]:
+                color = row[field].lower()
+                key = (identity, field)
+                records = observations[key]
+                if when in records and records[when] != color:
+                    raise ValueError("Conflicting public SPaT colors share the same time and approach.")
+                records[when] = color
+                equipment[key].add(row["EQMN_ID"])
     finish = start + duration * 1000
     approaches = []
     for stop, reference in controls:
         identity = stop["public_id"]
-        if len(equipment[identity]) != 1:
+        key = (identity, reference["field"])
+        if len(equipment[key]) != 1:
             raise ValueError("This replay requires one unambiguous reporting device per approach.")
-        changes, count = timeline(observations[identity], start, finish, timing["max_transition_gap_ms"])
-        approaches.append({**stop, "source_field": reference["field"], "device": next(iter(equipment[identity])),
+        changes, count = timeline(observations[key], start, finish, timing["max_transition_gap_ms"])
+        approaches.append({**stop, "source_field": reference["field"], "device": next(iter(equipment[key])),
                            "source_signal_group": reference["signal_group_code"], "observations_with_bounds": count,
                            "changes": changes})
-    return {"scope": "Historical replay of two matched straight approaches. Other signal movements are out of scope.",
+    scope = ("Historical replay of two matched straight approaches. Other signal movements are out of scope."
+             if len(approaches) == 2 else "Historical replay of matched straight approaches.")
+    return {"scope": scope,
             "fixture_sha256": route["fixture_sha256"], "source_archive_sha256": archive,
             "source_sample_sha256": timing["sample_sha256"], "fixed_tick_ms": STEP_MS,
             "start_utc_ms": start, "start_kst": datetime.fromtimestamp(start / 1000, tz=KST).isoformat(),
