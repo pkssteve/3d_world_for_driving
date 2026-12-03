@@ -78,8 +78,8 @@ def drive(world, network, lights, inventory, source, route, report, path, args):
     else:
         transform, plan = trace_plan(planner, network, route)
     stops = route["stops"]
-    if len(stops) < 2 or len({stop["junction_id"] for stop in stops}) != len(stops):
-        raise ValueError("Each stop line must belong to a distinct junction in a multi-junction corridor.")
+    if not stops or len({stop["junction_id"] for stop in stops}) != len(stops):
+        raise ValueError("Provide at least one stop line, with at most one per junction.")
     groups = {group["junction_id"]: group["signal_ids"] for group in source["junctions"]}
     phases = [set_red_except(world, lights, inventory, source["junctions"], {})]
     for stop in stops:
@@ -162,7 +162,7 @@ def drive(world, network, lights, inventory, source, route, report, path, args):
                 break
         sleep(.12)
         report.update({"route_exit": final, "latest_sample": row, "visited_center_road_lanes": visited})
-        # Physically crossed both connectors in order as well as stopping at each signal group.
+        # Verify the route exit after stopping at every requested signal group.
         complete = (final is not None and current == len(stops) and not contacts
                     and not report["red_stop_line_violations"])
         report["native_nearest_sequence_passed"] = complete and visited == route["planner_road_lanes"]

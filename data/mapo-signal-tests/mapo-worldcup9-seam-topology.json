@@ -1,0 +1,736 @@
+{
+  "scope": "Native in-memory geometry regression. The trial preserves the declared straight movement and all links.",
+  "source_xodr_gzip_sha256": "c4e6dbaa86bc6d29e5e41bc086429a74691456c8a49ae9b390730e9400de1c07",
+  "public_seoul_map": {
+    "crossroad-map.csv": {
+      "sha256": "0f3e178a597dd05345ef0a9ef5d6ba1e317424f71ddff94f05c90fcf7a5248eb",
+      "url": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10144"
+    },
+    "lane-map.csv": {
+      "sha256": "bf2ba4911849ef2bc789e115e1a9aa4fd7ee67b150cb6a4d71608f94aab4f897",
+      "url": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10145"
+    },
+    "signal-connection.csv": {
+      "sha256": "647aaabcc2c612b67b22601564058fe8aba3792b69ff4e95e77847d42242efc4",
+      "url": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10146"
+    },
+    "node-map.csv": {
+      "sha256": "6d93f4ca9b41f030fc9629f3374116ab8c92f0c589abb60c605cba0552fabe9a",
+      "url": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10147"
+    }
+  },
+  "city_site_and_group": [
+    "3083",
+    "60"
+  ],
+  "public_group_connections": [
+    {
+      "ITST_ID": "3083",
+      "LANE_ID": "61.0",
+      "LANE_CNNC_ID": "26.0",
+      "SIGNL_PERM_MUVR_NM": "maneuverStraightAllowed",
+      "SIGNLGROUP_CD": "60",
+      "RGTR_ID": "V2X",
+      "REG_DT": "2026-10-20 01:31:03.000"
+    },
+    {
+      "ITST_ID": "3083",
+      "LANE_ID": "62.0",
+      "LANE_CNNC_ID": "25.0",
+      "SIGNL_PERM_MUVR_NM": "maneuverStraightAllowed",
+      "SIGNLGROUP_CD": "60",
+      "RGTR_ID": "V2X",
+      "REG_DT": "2026-10-20 01:31:03.000"
+    },
+    {
+      "ITST_ID": "3083",
+      "LANE_ID": "63.0",
+      "LANE_CNNC_ID": "2.0",
+      "SIGNL_PERM_MUVR_NM": "maneuverLeftAllowed",
+      "SIGNLGROUP_CD": "60",
+      "RGTR_ID": "V2X",
+      "REG_DT": "2026-10-20 01:31:03.000"
+    }
+  ],
+  "selected_source_route": [
+    [
+      76778,
+      -1
+    ],
+    [
+      108618,
+      -1
+    ],
+    [
+      73494,
+      -2
+    ]
+  ],
+  "nearby_anchor": {
+    "close_public_movements": [
+      {
+        "catalog_ingress_lane": "62.0",
+        "catalog_departure_lane": "25.0",
+        "catalog_signal_group_code": "60",
+        "approach_sector_from_offsets": "SE",
+        "city_anchor_xy_offset_m": [
+          14.28,
+          -11.43
+        ],
+        "city_anchor_to_expected_lane_m": 0.20461499760690566,
+        "city_radial_versus_open_drive_heading_deg": 2.1767250071562785,
+        "city_first_leg_heading_deg": 140.18558287113487,
+        "opendrive_heading_deg": 143.50224058035616
+      },
+      {
+        "catalog_ingress_lane": "61.0",
+        "catalog_departure_lane": "26.0",
+        "catalog_signal_group_code": "60",
+        "approach_sector_from_offsets": "SE",
+        "city_anchor_xy_offset_m": [
+          16.0,
+          -8.82
+        ],
+        "city_anchor_to_expected_lane_m": 3.325783236857154,
+        "city_radial_versus_open_drive_heading_deg": 7.631989269365562,
+        "city_first_leg_heading_deg": 161.45875115152307,
+        "opendrive_heading_deg": 143.50225966001125
+      }
+    ],
+    "all_spatial_candidates": [
+      {
+        "catalog_ingress_lane": "62.0",
+        "catalog_departure_lane": "25.0",
+        "catalog_signal_group_code": "60",
+        "approach_sector_from_offsets": "SE",
+        "city_anchor_xy_offset_m": [
+          14.28,
+          -11.43
+        ],
+        "city_anchor_to_expected_lane_m": 0.20461499760690566,
+        "city_radial_versus_open_drive_heading_deg": 2.1767250071562785,
+        "city_first_leg_heading_deg": 140.18558287113487,
+        "opendrive_heading_deg": 143.50224058035616
+      },
+      {
+        "catalog_ingress_lane": "61.0",
+        "catalog_departure_lane": "26.0",
+        "catalog_signal_group_code": "60",
+        "approach_sector_from_offsets": "SE",
+        "city_anchor_xy_offset_m": [
+          16.0,
+          -8.82
+        ],
+        "city_anchor_to_expected_lane_m": 3.325783236857154,
+        "city_radial_versus_open_drive_heading_deg": 7.631989269365562,
+        "city_first_leg_heading_deg": 161.45875115152307,
+        "opendrive_heading_deg": 143.50225966001125
+      }
+    ]
+  },
+  "edit": {
+    "scope": "Trim one overlapping source connector. Road and lane connectivity is preserved.",
+    "source_fixture_sha256": "3133246a538c0b1889ec770c3d349ae4932f2161e77855d895accd9a79c647c0",
+    "candidate_fixture_sha256": "bf3c9aafee8c3bd8166dd5941bf79b7587c30f80f9b25984711a5c92b4ff033c",
+    "source_link": [
+      [
+        108618,
+        -1
+      ],
+      [
+        73494,
+        -2
+      ]
+    ],
+    "old_length_m": 28.77954937,
+    "new_length_m": 27.883928417125887,
+    "trim_length_m": 0.8956209528741148,
+    "normalized_parameter_at_trim": 0.9786261595543035,
+    "before": {
+      "gap_m": 0.8863957547831152,
+      "along_m": -0.8863957512557905,
+      "lateral_m": 7.907724799649518e-05,
+      "height_m": 0.0002104043960571289,
+      "heading_difference_deg": 0.0007781982421875
+    },
+    "after": {
+      "gap_m": 0.0024732421373724134,
+      "along_m": 0.0009289839824561781,
+      "lateral_m": 0.00229214210519643,
+      "height_m": 0.00020232796669006348,
+      "heading_difference_deg": 0.2984771728515625
+    },
+    "maximum_native_common_centerline_difference_m": 0.0006042172202521768,
+    "vertical": {
+      "blend_length_m": 5.0,
+      "maximum_height_change_m": 0.153143884104686,
+      "maximum_grade_m_per_m": 0.15428429229975185,
+      "maximum_vertical_curvature_inverse_m": 0.06432407215233206
+    }
+  },
+  "prior_routes_with_alternates": 397,
+  "district_catalog_pairs": 411,
+  "targeted_before": {
+    "fixture_sha256": "6d79fcafb6d0f5563b8ec1da821423797ace10d2bbe884e56334955d1894d8bc",
+    "route_candidates": 11,
+    "native_routes_passed": 0,
+    "unique_lane_transitions": 90,
+    "passed_lane_transitions": 89,
+    "max_allowed_join_gap_m": 0.2,
+    "max_observed_join_gap_m": 0.8863957547831152,
+    "rejected_transitions": [
+      {
+        "source": [
+          108618,
+          -1
+        ],
+        "target": [
+          73494,
+          -2
+        ],
+        "forward_choices": [
+          [
+            73494,
+            -2
+          ]
+        ],
+        "join_gap_m": 0.8863957547831152,
+        "height_gap_m": 0.0002104043960571289,
+        "pitch_delta_deg": 3.516885757446289,
+        "result": "join_distance"
+      }
+    ],
+    "rejected_routes": [
+      {
+        "origin": "1491",
+        "destination": "2597",
+        "public_ids": [
+          "3598",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1492",
+        "destination": "2597",
+        "public_ids": [
+          "3599",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "150",
+        "destination": "2597",
+        "public_ids": [
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1656",
+        "destination": "2597",
+        "public_ids": [
+          "3589",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1663",
+        "destination": "2597",
+        "public_ids": [
+          "3593",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1671",
+        "destination": "2597",
+        "public_ids": [
+          "3085",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2465",
+        "destination": "2597",
+        "public_ids": [
+          "3600",
+          "3599",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4124",
+        "destination": "2597",
+        "public_ids": [
+          "3122",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4725",
+        "destination": "2597",
+        "public_ids": [
+          "3185",
+          "3593",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4726",
+        "destination": "2597",
+        "public_ids": [
+          "3592",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "522",
+        "destination": "2597",
+        "public_ids": [
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "targeted_after": {
+    "fixture_sha256": "f32cdb6d1469cb986321521a860dc9c752050f31553bb1cd3bf4bb8bfaab90a9",
+    "route_candidates": 11,
+    "native_routes_passed": 11,
+    "unique_lane_transitions": 90,
+    "passed_lane_transitions": 90,
+    "max_allowed_join_gap_m": 0.2,
+    "max_observed_join_gap_m": 0.029187379305833008,
+    "rejected_transitions": [],
+    "rejected_routes": []
+  },
+  "combined_before": {
+    "fixture_sha256": "2a7946f7fb14de6959528a8dcf0168f03c03b069722c3038e4a10dc884499c4f",
+    "route_candidates": 408,
+    "native_routes_passed": 397,
+    "unique_lane_transitions": 1220,
+    "passed_lane_transitions": 1219,
+    "max_allowed_join_gap_m": 0.2,
+    "max_observed_join_gap_m": 0.8863957547831152,
+    "rejected_transitions": [
+      {
+        "source": [
+          108618,
+          -1
+        ],
+        "target": [
+          73494,
+          -2
+        ],
+        "forward_choices": [
+          [
+            73494,
+            -2
+          ]
+        ],
+        "join_gap_m": 0.8863957547831152,
+        "height_gap_m": 0.0002104043960571289,
+        "pitch_delta_deg": 3.516885757446289,
+        "result": "join_distance"
+      }
+    ],
+    "rejected_routes": [
+      {
+        "origin": "1491",
+        "destination": "2597",
+        "public_ids": [
+          "3598",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1492",
+        "destination": "2597",
+        "public_ids": [
+          "3599",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "150",
+        "destination": "2597",
+        "public_ids": [
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1656",
+        "destination": "2597",
+        "public_ids": [
+          "3589",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1663",
+        "destination": "2597",
+        "public_ids": [
+          "3593",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1671",
+        "destination": "2597",
+        "public_ids": [
+          "3085",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2465",
+        "destination": "2597",
+        "public_ids": [
+          "3600",
+          "3599",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4124",
+        "destination": "2597",
+        "public_ids": [
+          "3122",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4725",
+        "destination": "2597",
+        "public_ids": [
+          "3185",
+          "3593",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4726",
+        "destination": "2597",
+        "public_ids": [
+          "3592",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "522",
+        "destination": "2597",
+        "public_ids": [
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "combined_after": {
+    "fixture_sha256": "56f255a26f39deb7d6a1f11f643f7ea5fca9d1e52e13d195f2274df2e24117a2",
+    "route_candidates": 408,
+    "native_routes_passed": 408,
+    "unique_lane_transitions": 1220,
+    "passed_lane_transitions": 1220,
+    "max_allowed_join_gap_m": 0.2,
+    "max_observed_join_gap_m": 0.1703163588375436,
+    "rejected_transitions": [],
+    "rejected_routes": []
+  },
+  "runtime_fixture_roads": 20,
+  "runtime_source_signal_count": 4,
+  "combined_geometry_fixture_roads": 1025,
+  "combined_geometry_fixture_junctions": 245,
+  "archive": {
+    "filename": "mapo-worldcup9-seam-topology.zip",
+    "bytes": 191794,
+    "sha256": "9ff2e8208430b0f5d27f447c282fac9b5f0d6f8d82e9b810d6cd139a31545734"
+  }
+}
