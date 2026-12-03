@@ -1,0 +1,550 @@
+{
+  "scope": "Static initial projected footprint on each isolated route's first lane. No vehicle controller or motion.",
+  "reference_vehicle": "CARLA Tesla Model 3 bounding box",
+  "reference_vehicle_extents_m": [
+    2.3958897590637207,
+    1.081725001335144,
+    0.7438300251960754
+  ],
+  "reference_vehicle_box_center_m": [
+    0.029218414798378944,
+    -4.843771421292331e-06,
+    0.7358605265617371
+  ],
+  "centerline_station_m_from_first_lane_entry": [
+    1.5,
+    3.0,
+    5.0
+  ],
+  "test_lateral_offsets_m_and_heading_offsets_deg": {
+    "center": [
+      0.0,
+      0.0
+    ],
+    "left_0_55_yaw_3": [
+      -0.55,
+      -3.0
+    ],
+    "right_0_55_yaw_3": [
+      0.55,
+      3.0
+    ],
+    "left_0_55_straight": [
+      -0.55,
+      0.0
+    ],
+    "right_0_55_straight": [
+      0.55,
+      0.0
+    ],
+    "left_0_40_yaw_3": [
+      -0.4,
+      -3.0
+    ],
+    "right_0_40_yaw_3": [
+      0.4,
+      3.0
+    ]
+  },
+  "lane_sample_interval_max_m": 0.125,
+  "lane_edge_buffer_m": 0.05,
+  "distinct_visible_initial_lanes": 82,
+  "tested_route_pairs": 411,
+  "trial_fixtures": [
+    {
+      "fixture_sha256": "56f255a26f39deb7d6a1f11f643f7ea5fca9d1e52e13d195f2274df2e24117a2",
+      "catalog_sha256": "5ab2de337e686036f2cbc95825e04e970e6ec49a444a111781998bfbd50ed714",
+      "distinct_entries": 81,
+      "route_pairs": 408,
+      "results": {
+        "1.5": {
+          "center": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "left_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "right_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "left_0_55_straight": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "right_0_55_straight": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "left_0_40_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "right_0_40_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          }
+        },
+        "3.0": {
+          "center": {
+            "distinct_entries_passing": 81,
+            "route_pairs_passing": 408
+          },
+          "left_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "right_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "left_0_55_straight": {
+            "distinct_entries_passing": 80,
+            "route_pairs_passing": 394
+          },
+          "right_0_55_straight": {
+            "distinct_entries_passing": 81,
+            "route_pairs_passing": 408
+          },
+          "left_0_40_yaw_3": {
+            "distinct_entries_passing": 81,
+            "route_pairs_passing": 408
+          },
+          "right_0_40_yaw_3": {
+            "distinct_entries_passing": 81,
+            "route_pairs_passing": 408
+          }
+        },
+        "5.0": {
+          "center": {
+            "distinct_entries_passing": 81,
+            "route_pairs_passing": 408
+          },
+          "left_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "right_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "left_0_55_straight": {
+            "distinct_entries_passing": 80,
+            "route_pairs_passing": 394
+          },
+          "right_0_55_straight": {
+            "distinct_entries_passing": 81,
+            "route_pairs_passing": 408
+          },
+          "left_0_40_yaw_3": {
+            "distinct_entries_passing": 81,
+            "route_pairs_passing": 408
+          },
+          "right_0_40_yaw_3": {
+            "distinct_entries_passing": 81,
+            "route_pairs_passing": 408
+          }
+        }
+      }
+    },
+    {
+      "fixture_sha256": "0b4b410a6143ed0006ef5a7e97c4e870c237d86bf6cb0388a5b61c39b15159dd",
+      "catalog_sha256": "12697e4ed1299deed01d3a2a8ef32b16798aceb515c8ea8a07e9d0367161b960",
+      "distinct_entries": 1,
+      "route_pairs": 3,
+      "results": {
+        "1.5": {
+          "center": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "left_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "right_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "left_0_55_straight": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "right_0_55_straight": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "left_0_40_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "right_0_40_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          }
+        },
+        "3.0": {
+          "center": {
+            "distinct_entries_passing": 1,
+            "route_pairs_passing": 3
+          },
+          "left_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "right_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "left_0_55_straight": {
+            "distinct_entries_passing": 1,
+            "route_pairs_passing": 3
+          },
+          "right_0_55_straight": {
+            "distinct_entries_passing": 1,
+            "route_pairs_passing": 3
+          },
+          "left_0_40_yaw_3": {
+            "distinct_entries_passing": 1,
+            "route_pairs_passing": 3
+          },
+          "right_0_40_yaw_3": {
+            "distinct_entries_passing": 1,
+            "route_pairs_passing": 3
+          }
+        },
+        "5.0": {
+          "center": {
+            "distinct_entries_passing": 1,
+            "route_pairs_passing": 3
+          },
+          "left_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "right_0_55_yaw_3": {
+            "distinct_entries_passing": 0,
+            "route_pairs_passing": 0
+          },
+          "left_0_55_straight": {
+            "distinct_entries_passing": 1,
+            "route_pairs_passing": 3
+          },
+          "right_0_55_straight": {
+            "distinct_entries_passing": 1,
+            "route_pairs_passing": 3
+          },
+          "left_0_40_yaw_3": {
+            "distinct_entries_passing": 1,
+            "route_pairs_passing": 3
+          },
+          "right_0_40_yaw_3": {
+            "distinct_entries_passing": 1,
+            "route_pairs_passing": 3
+          }
+        }
+      }
+    }
+  ],
+  "combined": {
+    "1.5": {
+      "center": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      },
+      "left_0_55_yaw_3": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      },
+      "right_0_55_yaw_3": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      },
+      "left_0_55_straight": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      },
+      "right_0_55_straight": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      },
+      "left_0_40_yaw_3": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      },
+      "right_0_40_yaw_3": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      }
+    },
+    "3.0": {
+      "center": {
+        "distinct_entries_passing": 82,
+        "route_pairs_passing": 411
+      },
+      "left_0_55_yaw_3": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      },
+      "right_0_55_yaw_3": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      },
+      "left_0_55_straight": {
+        "distinct_entries_passing": 81,
+        "route_pairs_passing": 397
+      },
+      "right_0_55_straight": {
+        "distinct_entries_passing": 82,
+        "route_pairs_passing": 411
+      },
+      "left_0_40_yaw_3": {
+        "distinct_entries_passing": 82,
+        "route_pairs_passing": 411
+      },
+      "right_0_40_yaw_3": {
+        "distinct_entries_passing": 82,
+        "route_pairs_passing": 411
+      }
+    },
+    "5.0": {
+      "center": {
+        "distinct_entries_passing": 82,
+        "route_pairs_passing": 411
+      },
+      "left_0_55_yaw_3": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      },
+      "right_0_55_yaw_3": {
+        "distinct_entries_passing": 0,
+        "route_pairs_passing": 0
+      },
+      "left_0_55_straight": {
+        "distinct_entries_passing": 81,
+        "route_pairs_passing": 397
+      },
+      "right_0_55_straight": {
+        "distinct_entries_passing": 82,
+        "route_pairs_passing": 411
+      },
+      "left_0_40_yaw_3": {
+        "distinct_entries_passing": 82,
+        "route_pairs_passing": 411
+      },
+      "right_0_40_yaw_3": {
+        "distinct_entries_passing": 82,
+        "route_pairs_passing": 411
+      }
+    }
+  },
+  "m34_route_entrance": {
+    "road_lane": [
+      73258,
+      -1
+    ],
+    "lane_length_m": 24.80812309,
+    "route_pairs": 1,
+    "starts": {
+      "1.5": {
+        "center": {
+          "outside_area_m2": 1.7689820172602788,
+          "passed": false
+        },
+        "left_0_55_yaw_3": {
+          "outside_area_m2": 1.8741830482806754,
+          "passed": false
+        },
+        "right_0_55_yaw_3": {
+          "outside_area_m2": 1.8741695048835454,
+          "passed": false
+        },
+        "left_0_55_straight": {
+          "outside_area_m2": 1.7691262741671838,
+          "passed": false
+        },
+        "right_0_55_straight": {
+          "outside_area_m2": 1.7690681846912322,
+          "passed": false
+        },
+        "left_0_40_yaw_3": {
+          "outside_area_m2": 1.764264435110326,
+          "passed": false
+        },
+        "right_0_40_yaw_3": {
+          "outside_area_m2": 1.7644223283783327,
+          "passed": false
+        }
+      },
+      "3.0": {
+        "center": {
+          "outside_area_m2": 0.0,
+          "passed": true
+        },
+        "left_0_55_yaw_3": {
+          "outside_area_m2": 0.10982199337893919,
+          "passed": false
+        },
+        "right_0_55_yaw_3": {
+          "outside_area_m2": 0.10984378957183179,
+          "passed": false
+        },
+        "left_0_55_straight": {
+          "outside_area_m2": 0.0,
+          "passed": true
+        },
+        "right_0_55_straight": {
+          "outside_area_m2": 0.0,
+          "passed": true
+        },
+        "left_0_40_yaw_3": {
+          "outside_area_m2": 0.0,
+          "passed": true
+        },
+        "right_0_40_yaw_3": {
+          "outside_area_m2": 0.0,
+          "passed": true
+        }
+      },
+      "5.0": {
+        "center": {
+          "outside_area_m2": 0.0,
+          "passed": true
+        },
+        "left_0_55_yaw_3": {
+          "outside_area_m2": 0.10984148618544858,
+          "passed": false
+        },
+        "right_0_55_yaw_3": {
+          "outside_area_m2": 0.10982429482341663,
+          "passed": false
+        },
+        "left_0_55_straight": {
+          "outside_area_m2": 0.0,
+          "passed": true
+        },
+        "right_0_55_straight": {
+          "outside_area_m2": 0.0,
+          "passed": true
+        },
+        "left_0_40_yaw_3": {
+          "outside_area_m2": 0.0,
+          "passed": true
+        },
+        "right_0_40_yaw_3": {
+          "outside_area_m2": 0.0,
+          "passed": true
+        }
+      }
+    }
+  },
+  "left_0_55_straight_3m_failures": [
+    {
+      "road_lane": [
+        75442,
+        -1
+      ],
+      "lane_length_m": 89.62491529,
+      "route_pairs": 14,
+      "starts": {
+        "1.5": {
+          "center": {
+            "outside_area_m2": 1.8427646621143638,
+            "passed": false
+          },
+          "left_0_55_yaw_3": {
+            "outside_area_m2": 1.962982197790723,
+            "passed": false
+          },
+          "right_0_55_yaw_3": {
+            "outside_area_m2": 1.9317394366874128,
+            "passed": false
+          },
+          "left_0_55_straight": {
+            "outside_area_m2": 1.8305566351201235,
+            "passed": false
+          },
+          "right_0_55_straight": {
+            "outside_area_m2": 1.8683792889901543,
+            "passed": false
+          },
+          "left_0_40_yaw_3": {
+            "outside_area_m2": 1.8232423036174092,
+            "passed": false
+          },
+          "right_0_40_yaw_3": {
+            "outside_area_m2": 1.853225034212457,
+            "passed": false
+          }
+        },
+        "3.0": {
+          "center": {
+            "outside_area_m2": 0.0,
+            "passed": true
+          },
+          "left_0_55_yaw_3": {
+            "outside_area_m2": 0.1303741540585726,
+            "passed": false
+          },
+          "right_0_55_yaw_3": {
+            "outside_area_m2": 0.08887008759375047,
+            "passed": false
+          },
+          "left_0_55_straight": {
+            "outside_area_m2": 0.010466121507876373,
+            "passed": false
+          },
+          "right_0_55_straight": {
+            "outside_area_m2": 0.0,
+            "passed": true
+          },
+          "left_0_40_yaw_3": {
+            "outside_area_m2": 0.0,
+            "passed": true
+          },
+          "right_0_40_yaw_3": {
+            "outside_area_m2": 0.0,
+            "passed": true
+          }
+        },
+        "5.0": {
+          "center": {
+            "outside_area_m2": 0.0,
+            "passed": true
+          },
+          "left_0_55_yaw_3": {
+            "outside_area_m2": 0.12128235459500558,
+            "passed": false
+          },
+          "right_0_55_yaw_3": {
+            "outside_area_m2": 0.09829851922645226,
+            "passed": false
+          },
+          "left_0_55_straight": {
+            "outside_area_m2": 0.0002608763067200612,
+            "passed": false
+          },
+          "right_0_55_straight": {
+            "outside_area_m2": 0.0,
+            "passed": true
+          },
+          "left_0_40_yaw_3": {
+            "outside_area_m2": 0.0,
+            "passed": true
+          },
+          "right_0_40_yaw_3": {
+            "outside_area_m2": 0.0,
+            "passed": true
+          }
+        }
+      }
+    }
+  ],
+  "archive": {
+    "filename": "mapo-native-spawn-footprint.zip",
+    "bytes": 14687,
+    "sha256": "780ba623beebd80c8acb15ddd1beecb9c387a6a165ba60e108cb3dc15df49517"
+  }
+}
