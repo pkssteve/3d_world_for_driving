@@ -1,4 +1,4 @@
-"""Replay two verified Seoul C-ITS signal traces in an isolated CARLA corridor."""
+"""Replay verified Seoul C-ITS signal traces in an isolated CARLA corridor."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -160,7 +160,8 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
                                    carla.Transform(), attach_to=vehicle)
         sensor.listen(lambda event: contacts.append({"frame": event.frame, "other_type": event.other_actor.type_id,
                                                     "impulse_ns": event.normal_impulse.length()}))
-        agent = BasicAgent(vehicle, target_speed=args.target_speed_kph, map_inst=network)
+        options = {} if args.reference_lookahead_floor_m is None else {"base_min_distance": args.reference_lookahead_floor_m}
+        agent = BasicAgent(vehicle, target_speed=args.target_speed_kph, map_inst=network, opt_dict=options)
         agent.set_global_plan(plan)
         crossed = 0
         waiting = Counter()
@@ -182,8 +183,12 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
             row["planned_lane_occupancy"] = progress
             if tick % 5 == 0:
                 report["samples"].append(row)
-            crossed = check_line(replay, footprint, progress["progress_m"] - footprint.initial_progress,
+            reached = check_line(replay, footprint, progress["progress_m"] - footprint.initial_progress,
                                  crossed, report["line_crossings"], row, waiting)
+            if reached != crossed:
+                crossed = reached
+                report["latest_crossing_tick"] = tick
+                write_json(args.output, report)
             if (crossed == len(replay.approaches) and same_lane(row["road_lane_s"], route["goal"])
                     and row["road_lane_s"][2] >= route["goal"]["s_m"] - 2.):
                 goal = row
@@ -200,6 +205,7 @@ def drive(world, network, lights, inventory, groups, source, schedule, route, ar
         report.update({"route_exit": goal, "planned_lane_occupancy": occupancy, "completed_replay_tick": tick,
                        "native_actor_state_readback_checks": replay.readback_checks, "red_crossings": red_crossings,
                        "target_speed_kph": args.target_speed_kph, "required_red_holds": required_stops,
+                       "reference_lookahead_floor_override_m": args.reference_lookahead_floor_m,
                        "observed_red_holds": observed_stops})
         report["passed"] = (goal is not None and not contacts and not red_crossings
                             and occupancy["recorded_body_outside_ticks"] == 0
@@ -226,12 +232,16 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--state-only", action="store_true", help="Validate observed native signal phases without a vehicle.")
     parser.add_argument("--target-speed-kph", type=float, default=14.)
+    parser.add_argument("--reference-lookahead-floor-m", type=float, help="The existing reference planner waypoint removal distance floor.")
     parser.add_argument("--min-red-holds", type=int, help="Minimum physically observed red holds before crossing.")
     args = parser.parse_args()
     source, schedule, route = (json.loads(path.read_text()) for path in (args.source_inventory, args.schedule, args.route))
     if (not isfinite(args.target_speed_kph) or args.target_speed_kph <= 0.
             or args.min_red_holds is not None and not 0 <= args.min_red_holds <= len(schedule["approaches"])):
         parser.error("Choose a positive reference speed and a red-hold count within the schedule.")
+    if args.reference_lookahead_floor_m is not None and (not isfinite(args.reference_lookahead_floor_m)
+            or args.reference_lookahead_floor_m <= 0.):
+        parser.error("Choose a positive reference planner waypoint distance floor.")
     if (schedule["fixture_sha256"] != source["fixture_sha256"] or route["fixture_sha256"] != source["fixture_sha256"]
             or schedule["fixed_tick_ms"] != round(STEP * 1000) or schedule["end_tick"] <= 0):
         raise ValueError("The historical schedule, lane route and native fixture must match.")

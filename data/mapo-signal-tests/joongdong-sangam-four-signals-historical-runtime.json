@@ -1,0 +1,117 @@
+{
+  "scope": "Four consecutive municipal through movement states on a Seoul C-ITS path, replayed in CARLA 0.9.15 with one BasicAgent reference vehicle.",
+  "fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+  "runtime_report_sha256": "db6e1b1d78ced8e6ea6a6a94a4a837d2892462ee3ff552ab585c2fbba47265fb",
+  "historical_start_kst": "2026-12-02T08:53:01+09:00",
+  "historical_replay_window_s": 227.0,
+  "official_archive": {
+    "archive_bytes": 1261279252,
+    "archive_sha256": "42ad2bfdff9395d6461aacf410d2eb1ffc5797c1c29ba67b41c57ad5e1b8c47c",
+    "csv_entry": "signalPhase.csv",
+    "csv_crc32": "7f199d16",
+    "csv_uncompressed_bytes": 20666871576,
+    "source_rows": 74226516,
+    "source_rows_per_requested_junction": {
+      "3185": 30259,
+      "3186": 30546,
+      "3613": 29403,
+      "3614": 29849,
+      "3187": 28999,
+      "3189": 30524
+    },
+    "sample_rows_per_junction": {
+      "3185": 30259,
+      "3186": 30546,
+      "3613": 29403,
+      "3614": 29849,
+      "3187": 28999,
+      "3189": 30524
+    },
+    "selected_windows_utc_ms": [
+      [
+        1796137200000,
+        1796223600000
+      ]
+    ],
+    "source_url": "https://t-data.seoul.go.kr/dataprovide/download.do?id=16371",
+    "selected_window_labels_kst": [
+      [
+        "2026-12-02T00:00:00",
+        "2026-12-03T00:00:00"
+      ]
+    ],
+    "source_filename": "attachment;filename=\"signalPhase_20261202.zip\";",
+    "licence": "Seoul T-DATA, attribution required (BY)",
+    "selected_columns": [
+      "TRSM_UTC_TIME",
+      "ITST_ID",
+      "EQMN_ID",
+      "SE_STSG_STAT_NM",
+      "ET_STSG_STAT_NM",
+      "REG_DT"
+    ],
+    "sample_compression": "gzip"
+  },
+  "archived_sample_sha256": "fa01b823e606f28ce66bb0e8e91a661df752d63b82cd08bf81f146035aa1dda7",
+  "initial_states": 4,
+  "phase_transitions": 28,
+  "actor_state_reads": 3072,
+  "reference_waypoint_distance_floor_m": 0.65,
+  "body_occupancy": {
+    "source_lane_sample_step_at_most_m": 0.125,
+    "lane_boundary_buffer_m": 0.05,
+    "evaluated_ticks": 4162,
+    "recorded_body_outside_ticks": 0,
+    "maximum_body_outside_area_m2": 0.0,
+    "maximum_center_error_m": 0.03159405808197644,
+    "largest_backwards_step_m": 3.8850169119086786e-05,
+    "nearer_non_route_labels": 15,
+    "max_center_error_when_nearer_non_route_label_m": 0.02643845104123904,
+    "net_forward_distance_m": 761.5703852707622
+  },
+  "contact_count": 0,
+  "red_crossings_count": 0,
+  "route_completed_s": 208.10000000000002,
+  "approaches": [
+    {
+      "public_id": "3614",
+      "site_name_ko": "중동교",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 5.0,
+      "crossing_historical_time_kst": "2026-12-02T08:53:06+09:00",
+      "parked_red_for_at_least_one_second": false,
+      "bumper_stop_distance_m": null,
+      "stop_observed_simulation_s": null
+    },
+    {
+      "public_id": "3613",
+      "site_name_ko": "수색역 서측",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 54.300000000000004,
+      "crossing_historical_time_kst": "2026-12-02T08:53:55.300000+09:00",
+      "parked_red_for_at_least_one_second": true,
+      "bumper_stop_distance_m": 4.162325368471272,
+      "stop_observed_simulation_s": 45.650000000000006
+    },
+    {
+      "public_id": "3189",
+      "site_name_ko": "중소기업DMC타워",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 106.65,
+      "crossing_historical_time_kst": "2026-12-02T08:54:47.650000+09:00",
+      "parked_red_for_at_least_one_second": false,
+      "bumper_stop_distance_m": null,
+      "stop_observed_simulation_s": null
+    },
+    {
+      "public_id": "3187",
+      "site_name_ko": "성암삼거리",
+      "crossing_state": "Green",
+      "crossing_simulation_s": 198.75,
+      "crossing_historical_time_kst": "2026-12-02T08:56:19.750000+09:00",
+      "parked_red_for_at_least_one_second": false,
+      "bumper_stop_distance_m": null,
+      "stop_observed_simulation_s": null
+    }
+  ]
+}
