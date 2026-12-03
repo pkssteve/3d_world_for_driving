@@ -48,7 +48,7 @@ def emitter_region(light):
     return shapes, observed_boxes, "native elevated emitter boxes"
 
 
-def camera_pose(light, stop, network, use_emitters, view):
+def camera_pose(light, stop, network, use_emitters, view, width, height, field_of_view):
     initial = network.get_waypoint_xodr(stop.road_id, stop.lane_id, stop.s - 13.)
     if initial is None or stop.lane_id >= 0:
         raise ValueError("The vision test requires an upstream camera pose on a negative-ID lane.")
@@ -71,21 +71,21 @@ def camera_pose(light, stop, network, use_emitters, view):
     coords = np.asarray([[*xyz(vertex), 1.] for vertex in vertices]) @ camera_from_world.T
     if np.any(coords[:, 0] <= 0.):
         raise ValueError("The projected signal bounds must lie in front of the camera.")
-    focal = WIDTH / (2. * tan(radians(FOV / 2.)))
-    u = WIDTH / 2. + focal * coords[:, 1] / coords[:, 0]
-    v = HEIGHT / 2. - focal * coords[:, 2] / coords[:, 0]
-    roi = [max(0, int(u.min()) - 7), max(0, int(v.min()) - 7), min(WIDTH, int(u.max()) + 8), min(HEIGHT, int(v.max()) + 8)]
+    focal = width / (2. * tan(radians(field_of_view / 2.)))
+    u = width / 2. + focal * coords[:, 1] / coords[:, 0]
+    v = height / 2. - focal * coords[:, 2] / coords[:, 0]
+    roi = [max(0, int(u.min()) - 7), max(0, int(v.min()) - 7), min(width, int(u.max()) + 8), min(height, int(v.max()) + 8)]
     if roi[2] <= roi[0] or roi[3] <= roi[1]:
         raise ValueError("The projected source signal must have a positive image region.")
     return pose, roi, anchor_coords.tolist(), observed_boxes, target_source
 
 
-def spawn_cameras(world, pose, postprocess, shutter):
+def spawn_cameras(world, pose, postprocess, shutter, width, height, field_of_view):
     spawned, streams = {}, {}
     try:
         for flavor, name in CAMERAS.items():
             blueprint = world.get_blueprint_library().find(name)
-            for key, value in (("image_size_x", WIDTH), ("image_size_y", HEIGHT), ("fov", FOV), ("sensor_tick", 0.)):
+            for key, value in (("image_size_x", width), ("image_size_y", height), ("fov", field_of_view), ("sensor_tick", 0.)):
                 blueprint.set_attribute(key, str(value))
             if blueprint.has_attribute("enable_postprocess_effects"):
                 blueprint.set_attribute("enable_postprocess_effects", "true" if postprocess and flavor == "rgb" else "false")
@@ -160,14 +160,16 @@ def capture(world, network, inventory, source, light, directory, report, args, v
     stops = [wp for wp in light.get_stop_waypoints() if wp is not None and wp.road_id == expected["road_id"]]
     if len(stops) != 1:
         raise ValueError("Use the isolated one-lane signal approach for the vision test.")
-    pose, area, target, boxes, target_source = camera_pose(light, stops[0], network, args.aim_at_emitters, view)
+    pose, area, target, boxes, target_source = camera_pose(light, stops[0], network, args.aim_at_emitters, view,
+                                                         args.width, args.height, args.horizontal_fov)
     report.update(fixture_sha256=source["fixture_sha256"], signal_id=light.get_opendrive_id(), camera_location_m=xyz(pose.location),
                   camera_rotation_deg=[pose.rotation.pitch, pose.rotation.yaw, pose.rotation.roll], lamp_box_center_m=target,
-                  light_roi_pixels=area, resolution=[WIDTH, HEIGHT], horizontal_fov_deg=FOV,
+                  light_roi_pixels=area, resolution=[args.width, args.height], horizontal_fov_deg=args.horizontal_fov,
                   native_emitter_boxes=boxes, camera_target_source=target_source, viewing_side=view,
                   rgb_postprocess_effects=args.rgb_postprocess, manual_shutter_speed=args.manual_shutter_speed,
                   exposures=[])
-    sensors, streams = spawn_cameras(world, pose, args.rgb_postprocess, args.manual_shutter_speed)
+    sensors, streams = spawn_cameras(world, pose, args.rgb_postprocess, args.manual_shutter_speed,
+                                     args.width, args.height, args.horizontal_fov)
     prior = light.get_state()
     frozen = light.is_frozen()
     light.freeze(True)
@@ -202,8 +204,13 @@ def main():
     parser.add_argument("--aim-at-emitters", action="store_true")
     parser.add_argument("--rgb-postprocess", action="store_true")
     parser.add_argument("--both-sides", action="store_true")
+    parser.add_argument("--width", type=int, default=WIDTH)
+    parser.add_argument("--height", type=int, default=HEIGHT)
+    parser.add_argument("--horizontal-fov", type=float, default=FOV, help="Camera horizontal field of view in degrees.")
     parser.add_argument("--manual-shutter-speed", type=float, help="RGB manual shutter denominator with ISO 100 and f/1.")
     args = parser.parse_args()
+    if args.width <= 0 or args.height <= 0 or not 0. < args.horizontal_fov < 180.:
+        parser.error("Choose a positive image size and horizontal field of view below 180 degrees.")
     if args.manual_shutter_speed is not None and (not args.rgb_postprocess or not isfinite(args.manual_shutter_speed)
             or args.manual_shutter_speed <= 0.):
         parser.error("Choose a positive manual shutter denominator with RGB postprocessing enabled.")

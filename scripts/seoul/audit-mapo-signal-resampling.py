@@ -55,11 +55,12 @@ def measure(captures, widths):
         results.append({"resolution": list(size), "same_head_semantic_pixels": int(common.sum()),
                         "rgb_hue_counts_by_native_state": colors, "detectable_colors": detectable_colors(colors),
                         "distinct_bulb_positions": separated, "by_phase": bulbs})
-    depth = median(row["median_traffic_light_depth_m"] for row in reference["exposures"])
+    depths = [row["median_traffic_light_depth_m"] for row in reference["exposures"]
+              if row["median_traffic_light_depth_m"] is not None]
     return {"scope": "Area-resampling of one native view. Camera pose, optics and world conditions are fixed in the source.",
             "fixture_sha256": reference["fixture_sha256"], "source_signal_id": reference["signal_id"],
             "source_resolution": reference["resolution"], "source_fov_deg": reference["horizontal_fov_deg"],
-            "source_head_median_depth_m": depth,
+            "source_head_median_depth_m": median(depths) if depths else None,
             "source_shutter": reference.get("manual_shutter_speed"), "results": results}
 
 
