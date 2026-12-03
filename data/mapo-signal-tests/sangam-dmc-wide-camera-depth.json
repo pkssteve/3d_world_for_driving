@@ -1,0 +1,222 @@
+{
+  "scope": "Same native camera pose and exposure with four actual CARLA 0.9.15 camera setups. Colored bulb samples are placed in 3D using simulator depth and camera calibration. Phase positions are compared to the 65-degree setup.",
+  "fixture_sha256": "23a6f276e885e927919b1f9f0d0a34c5384ef81f5048fa06bf8e2229b3b76030",
+  "conditions": [
+    {
+      "horizontal_fov_deg": 65.0,
+      "resolution": [
+        480,
+        270
+      ],
+      "point_count": 68,
+      "distinct_family_passes_minimum_pixels_and_position": true,
+      "nonoverlapping_height_ranges": true,
+      "phases": [
+        {
+          "state": "red",
+          "points": 23,
+          "median_xyz_m": [
+            124.08922273861555,
+            116.05934130469694,
+            5.900632517775369
+          ],
+          "distance_from_reference_phase_median_m": 0.0,
+          "range_z_m": [
+            5.803952892696908,
+            6.031567652495935
+          ]
+        },
+        {
+          "state": "yellow",
+          "points": 22,
+          "median_xyz_m": [
+            124.07347476376692,
+            116.04958584195671,
+            5.5799370364982845
+          ],
+          "distance_from_reference_phase_median_m": 0.0,
+          "range_z_m": [
+            5.489374906788612,
+            5.67204070079579
+          ]
+        },
+        {
+          "state": "green",
+          "points": 23,
+          "median_xyz_m": [
+            124.09024037690482,
+            116.06283910105098,
+            5.225603195433841
+          ],
+          "distance_from_reference_phase_median_m": 0.0,
+          "range_z_m": [
+            5.134405062430259,
+            5.3165895249892134
+          ]
+        }
+      ]
+    },
+    {
+      "horizontal_fov_deg": 90.0,
+      "resolution": [
+        480,
+        270
+      ],
+      "point_count": 30,
+      "distinct_family_passes_minimum_pixels_and_position": true,
+      "nonoverlapping_height_ranges": true,
+      "phases": [
+        {
+          "state": "red",
+          "points": 10,
+          "median_xyz_m": [
+            124.09958710664378,
+            116.06867811828567,
+            5.91326391034219
+          ],
+          "distance_from_reference_phase_median_m": 0.018818828092964483,
+          "range_z_m": [
+            5.806408270980417,
+            6.0192078756874166
+          ]
+        },
+        {
+          "state": "yellow",
+          "points": 10,
+          "median_xyz_m": [
+            124.09951242666193,
+            116.06875582437945,
+            5.5609576808829875
+          ],
+          "distance_from_reference_phase_median_m": 0.037492186581927094,
+          "range_z_m": [
+            5.4551318591939495,
+            5.66622697993776
+          ]
+        },
+        {
+          "state": "green",
+          "points": 10,
+          "median_xyz_m": [
+            124.09946739865984,
+            116.06880522137484,
+            5.211760393000459
+          ],
+          "distance_from_reference_phase_median_m": 0.017673587677552435,
+          "range_z_m": [
+            5.106940795136561,
+            5.316116973909611
+          ]
+        }
+      ]
+    },
+    {
+      "horizontal_fov_deg": 110.0,
+      "resolution": [
+        480,
+        270
+      ],
+      "point_count": 14,
+      "distinct_family_passes_minimum_pixels_and_position": false,
+      "nonoverlapping_height_ranges": true,
+      "phases": [
+        {
+          "state": "red",
+          "points": 5,
+          "median_xyz_m": [
+            124.11125124827988,
+            116.07711686096795,
+            5.915007982464047
+          ],
+          "distance_from_reference_phase_median_m": 0.031747119929072545,
+          "range_z_m": [
+            5.812146551903958,
+            6.01467717973036
+          ]
+        },
+        {
+          "state": "yellow",
+          "points": 4,
+          "median_xyz_m": [
+            124.07188974119671,
+            116.05381373444392,
+            5.560569835157805
+          ],
+          "distance_from_reference_phase_median_m": 0.019886574848226903,
+          "range_z_m": [
+            5.507967339402006,
+            5.613062286440043
+          ]
+        },
+        {
+          "state": "green",
+          "points": 5,
+          "median_xyz_m": [
+            124.1109461026843,
+            116.07699734312924,
+            5.213387742977817
+          ],
+          "distance_from_reference_phase_median_m": 0.027899823969099846,
+          "range_z_m": [
+            5.112649865275981,
+            5.311738104346153
+          ]
+        }
+      ]
+    },
+    {
+      "horizontal_fov_deg": 110.0,
+      "resolution": [
+        768,
+        432
+      ],
+      "point_count": 36,
+      "distinct_family_passes_minimum_pixels_and_position": true,
+      "nonoverlapping_height_ranges": true,
+      "phases": [
+        {
+          "state": "red",
+          "points": 13,
+          "median_xyz_m": [
+            124.09554494092637,
+            116.06551193645544,
+            5.909865599559586
+          ],
+          "distance_from_reference_phase_median_m": 0.012778761191601753,
+          "range_z_m": [
+            5.84115408655223,
+            6.032287177885372
+          ]
+        },
+        {
+          "state": "yellow",
+          "points": 12,
+          "median_xyz_m": [
+            124.07333970398076,
+            116.05127588257778,
+            5.5594548109274715
+          ],
+          "distance_from_reference_phase_median_m": 0.020552275854035594,
+          "range_z_m": [
+            5.463900095879694,
+            5.6551837922569685
+          ]
+        },
+        {
+          "state": "green",
+          "points": 11,
+          "median_xyz_m": [
+            124.09597279939949,
+            116.06469951873012,
+            5.2150971056269775
+          ],
+          "distance_from_reference_phase_median_m": 0.012111967000788289,
+          "range_z_m": [
+            5.15042590096556,
+            5.282112917483509
+          ]
+        }
+      ]
+    }
+  ]
+}
