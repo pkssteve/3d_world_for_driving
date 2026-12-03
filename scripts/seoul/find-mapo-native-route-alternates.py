@@ -8,6 +8,7 @@ from heapq import heappop, heappush
 import importlib.util
 from itertools import count
 import json
+from math import isfinite
 from pathlib import Path
 import sys
 
@@ -124,11 +125,12 @@ def run(args):
                  for row in catalog["lane_connected_routes"]}
     required = {key:source_groups(originals[key],allowed) for key in suspect}
     blocked = {(tuple(row["source"]),tuple(row["target"])) for row in prior["rejected_transitions"]}
+    limit = catalog["route_limit_m"] if args.maximum_route_length_m is None else args.maximum_route_length_m
     checked_groups, recovered, rounds = {}, [], []
     for _ in range(args.maximum_rounds):
         candidates = []
         for key, groups in sorted(required.items()):
-            found = find_route(outgoing, starts, groups, catalog["route_limit_m"], blocked)
+            found = find_route(outgoing, starts, groups, limit, blocked)
             if not found:
                 checked_groups[key] = "source_graph_has_no_alternative"
                 continue
@@ -141,7 +143,7 @@ def run(args):
                 "source_cits_site_and_group":groups})
         if not candidates:
             break
-        probe = {**catalog, "lane_connected_routes":candidates}
+        probe = {**catalog, "route_limit_m":limit, "lane_connected_routes":candidates}
         data, fixture = envelope.route_envelope(args.opendrive, probe)
         report = native.audit(data,probe,prior["max_allowed_join_gap_m"])
         failures = {(row["origin"],row["destination"]) for row in report["rejected_routes"]}
@@ -161,6 +163,7 @@ def run(args):
     return {"scope":"Native-verified alternative source routes with original municipal signal groups in the same order.",
             "source_district_sha256":sha256(args.opendrive.read_bytes()).hexdigest(),
             "route_catalog_sha256":prior["route_catalog_sha256"],"initial_native_route_count":prior["native_routes_passed"],
+            "search_distance_limit_m":limit,
             "source_road_lane_entries":len(outgoing),"checked_origin_destination_pairs":len(suspect),"rounds":rounds,
             "recovered_alternatives":recovered,"available_pairs":prior["native_routes_passed"]+len(recovered),
             "remaining":[{"origin_junction_id":key[0],"destination_junction_id":key[1],"source_cits_site_and_group":groups,
@@ -172,9 +175,14 @@ def main():
     for name in ("opendrive","catalog","failed-audit","inventory","approach-audit","output"):
         parser.add_argument(f"--{name}",type=Path,required=True)
     parser.add_argument("--maximum-rounds",type=int,default=3)
+    parser.add_argument("--maximum-route-length-m",type=float,
+                        help="Test a separate route-length ceiling. The original catalog limit is the default.")
     args = parser.parse_args()
     if args.maximum_rounds <= 0:
         parser.error("Choose at least one native route verification round.")
+    if args.maximum_route_length_m is not None and (not isfinite(args.maximum_route_length_m)
+            or args.maximum_route_length_m <= 0.):
+        parser.error("Choose a positive maximum route length.")
     report = run(args)
     write_json(args.output,report)
     print(f"{len(report['recovered_alternatives'])}/{report['checked_origin_destination_pairs']} alternatives passed, "

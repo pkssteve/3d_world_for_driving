@@ -1,0 +1,238 @@
+{
+  "scope": "Matched stock CARLA Model3 physical drive at one original World Cup Buk-ro lane transition.",
+  "fixture": {
+    "controls": "Stock native Model3, same 17 km/h reference command and starting transform.",
+    "roles": {
+      "before": {
+        "fixture_sha256": "5fbb6fbea506d25e46844f44984fe82de2624f74fd1ca4010a492f4ba6b036e1",
+        "expected_native_join_pitch_delta_deg": 5.002893447875977,
+        "native_forward_joins": [
+          {
+            "source": [
+              66036,
+              -1
+            ],
+            "target": [
+              102715,
+              -1
+            ],
+            "native_forward_choices": [
+              [
+                102715,
+                -1
+              ]
+            ],
+            "endpoint_gap_xy_m": 0.0019871607172973274
+          },
+          {
+            "source": [
+              102715,
+              -1
+            ],
+            "target": [
+              66035,
+              -1
+            ],
+            "native_forward_choices": [
+              [
+                66035,
+                -1
+              ]
+            ],
+            "endpoint_gap_xy_m": 0.0020325715094417374
+          }
+        ],
+        "source_road_count": 3
+      },
+      "after": {
+        "fixture_sha256": "608434f14d33fd0e475306c7afafecc244cbf81a8cd5055a71369b5cd0898eee",
+        "expected_native_join_pitch_delta_deg": 0.0037479400634765625,
+        "native_forward_joins": [
+          {
+            "source": [
+              66036,
+              -1
+            ],
+            "target": [
+              102715,
+              -1
+            ],
+            "native_forward_choices": [
+              [
+                102715,
+                -1
+              ]
+            ],
+            "endpoint_gap_xy_m": 0.0019871607172973274
+          },
+          {
+            "source": [
+              102715,
+              -1
+            ],
+            "target": [
+              66035,
+              -1
+            ],
+            "native_forward_choices": [
+              [
+                66035,
+                -1
+              ]
+            ],
+            "endpoint_gap_xy_m": 0.0020325715094417374
+          }
+        ],
+        "source_road_count": 3
+      }
+    },
+    "route": {
+      "role": "World Cup Buk-ro connector from public Mapo road geometry",
+      "start": {
+        "road_id": 66036,
+        "lane_id": -1,
+        "s_m": 4.0
+      },
+      "goal": {
+        "road_id": 66035,
+        "lane_id": -1,
+        "s_m": 18.0
+      },
+      "planner_road_lanes": [
+        [
+          66036,
+          -1
+        ],
+        [
+          102715,
+          -1
+        ],
+        [
+          66035,
+          -1
+        ]
+      ]
+    },
+    "changed_join": {
+      "incoming_road": 66036,
+      "connector_road": 102715,
+      "lane_id": -1
+    }
+  },
+  "passed": true,
+  "same_stock_vehicle_setup": true,
+  "upstream_speed_pairs_max_diff_mps": 9.5367431640625e-07,
+  "per_condition": {
+    "before": {
+      "per_trial": [
+        {
+          "native_connector_line_pitch_delta_deg": 5.002893447875977,
+          "upstream_speed_mps": 4.637424634053157,
+          "evaluated_join_samples": 36,
+          "join_vertical_acceleration_max_mps2": 10.371896743774414,
+          "join_vertical_acceleration_p95_mps2": 2.5638864040374756,
+          "join_pitch_rate_max_deg_s": 14.980239868164062,
+          "join_pitch_rate_p95_deg_s": 8.693876266479492,
+          "completed": true,
+          "contacts": 0,
+          "outside_ticks": 0
+        },
+        {
+          "native_connector_line_pitch_delta_deg": 5.002893447875977,
+          "upstream_speed_mps": 4.637425587727473,
+          "evaluated_join_samples": 36,
+          "join_vertical_acceleration_max_mps2": 10.369453430175781,
+          "join_vertical_acceleration_p95_mps2": 2.5639450550079346,
+          "join_pitch_rate_max_deg_s": 14.981608390808105,
+          "join_pitch_rate_p95_deg_s": 8.693876266479492,
+          "completed": true,
+          "contacts": 0,
+          "outside_ticks": 0
+        }
+      ],
+      "averages": {
+        "native_connector_line_pitch_delta_deg": 5.002893447875977,
+        "upstream_speed_mps": 4.637425110890315,
+        "evaluated_join_samples": 36,
+        "join_vertical_acceleration_max_mps2": 10.370675086975098,
+        "join_vertical_acceleration_p95_mps2": 2.563915729522705,
+        "join_pitch_rate_max_deg_s": 14.980924129486084,
+        "join_pitch_rate_p95_deg_s": 8.693876266479492
+      }
+    },
+    "after": {
+      "per_trial": [
+        {
+          "native_connector_line_pitch_delta_deg": 0.0037479400634765625,
+          "upstream_speed_mps": 4.637425587727473,
+          "evaluated_join_samples": 36,
+          "join_vertical_acceleration_max_mps2": 6.704200744628906,
+          "join_vertical_acceleration_p95_mps2": 1.2858028411865234,
+          "join_pitch_rate_max_deg_s": 10.277109146118164,
+          "join_pitch_rate_p95_deg_s": 9.59108829498291,
+          "completed": true,
+          "contacts": 0,
+          "outside_ticks": 0
+        },
+        {
+          "native_connector_line_pitch_delta_deg": 0.0037479400634765625,
+          "upstream_speed_mps": 4.637425587727473,
+          "evaluated_join_samples": 36,
+          "join_vertical_acceleration_max_mps2": 6.704200744628906,
+          "join_vertical_acceleration_p95_mps2": 1.2858028411865234,
+          "join_pitch_rate_max_deg_s": 10.277109146118164,
+          "join_pitch_rate_p95_deg_s": 9.59108829498291,
+          "completed": true,
+          "contacts": 0,
+          "outside_ticks": 0
+        }
+      ],
+      "averages": {
+        "native_connector_line_pitch_delta_deg": 0.0037479400634765625,
+        "upstream_speed_mps": 4.637425587727473,
+        "evaluated_join_samples": 36,
+        "join_vertical_acceleration_max_mps2": 6.704200744628906,
+        "join_vertical_acceleration_p95_mps2": 1.2858028411865234,
+        "join_pitch_rate_max_deg_s": 10.277109146118164,
+        "join_pitch_rate_p95_deg_s": 9.59108829498291
+      }
+    }
+  },
+  "changes": {
+    "native_connector_line_pitch_delta_deg": {
+      "before": 5.002893447875977,
+      "after": 0.0037479400634765625,
+      "change": -4.9991455078125
+    },
+    "upstream_speed_mps": {
+      "before": 4.637425110890315,
+      "after": 4.637425587727473,
+      "change": 4.76837158203125e-07
+    },
+    "evaluated_join_samples": {
+      "before": 36,
+      "after": 36,
+      "change": 0
+    },
+    "join_vertical_acceleration_max_mps2": {
+      "before": 10.370675086975098,
+      "after": 6.704200744628906,
+      "change": -3.6664743423461914
+    },
+    "join_vertical_acceleration_p95_mps2": {
+      "before": 2.563915729522705,
+      "after": 1.2858028411865234,
+      "change": -1.2781128883361816
+    },
+    "join_pitch_rate_max_deg_s": {
+      "before": 14.980924129486084,
+      "after": 10.277109146118164,
+      "change": -4.70381498336792
+    },
+    "join_pitch_rate_p95_deg_s": {
+      "before": 8.693876266479492,
+      "after": 9.59108829498291,
+      "change": 0.897212028503418
+    }
+  }
+}
