@@ -1,4 +1,4 @@
-"""Apply the measured local 83348 supplement to its exact Mapo route fixture."""
+"""Apply an audited road-plan supplement to its exact Mapo route fixture."""
 
 import argparse
 import gzip

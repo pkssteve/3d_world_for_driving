@@ -1,0 +1,783 @@
+{
+  "source_sha256": "1d91829ee1b3bdf8ae999a32971970b98cfd0e37f3f122284660aa45a381e7e6",
+  "derivative_sha256": "b31107ce2937bdabe1ad6cc56bb7087f12795412206c7f9749b254b0334c3250",
+  "stock_before_83348_sha256": "2f09ab01707a3d22824a71c177ee089f72e3882c45884968d4333fb88e81faaf",
+  "road_plans": [
+    {
+      "road_id": "87969",
+      "source_length_m": "6.59926328",
+      "length_m": "6.632496249089",
+      "plan_view_xml": "<planView>\n            <geometry s=\"0.00000000\" x=\"-465.437274420000\" y=\"162.743387150000\" hdg=\"-0.063608340000\" length=\"6.632496249089\">\n                <paramPoly3 aU=\"0.000000000000\" bU=\"4.645586818264\" cU=\"2.657777616098\" dU=\"-1.159783904426\" aV=\"0.000000000000\" bV=\"-0.000000000000\" cV=\"0.076375587718\" dV=\"-2.048012882791\" pRange=\"normalized\" />\n            </geometry>\n        </planView>"
+    },
+    {
+      "road_id": "75431",
+      "source_length_m": "0.20000000",
+      "length_m": "0.20000000",
+      "plan_view_xml": "<planView>\n            <geometry s=\"0.00000000\" x=\"-459.431446250000\" y=\"160.385217660000\" hdg=\"-0.809701829761\" length=\"0.20000000\">\n                <line />\n            </geometry>\n        </planView>"
+    },
+    {
+      "road_id": "83352",
+      "source_length_m": "7.03958335",
+      "length_m": "6.852377930916",
+      "plan_view_xml": "<planView>\n            <geometry s=\"0.00000000\" x=\"-459.293503377364\" y=\"160.240401349147\" hdg=\"-0.809701829761\" length=\"6.852377930916\">\n                <paramPoly3 aU=\"0.000000000000\" bU=\"7.143124650757\" cU=\"-1.950697066861\" dU=\"1.649375763441\" aV=\"0.000000000000\" bV=\"0.000000000000\" cV=\"-1.189425818012\" dV=\"1.128634003779\" pRange=\"normalized\" />\n            </geometry>\n        </planView>"
+    }
+  ],
+  "source_road_lane_junction_attributes_match": true,
+  "topology_after": {
+    "fixture_sha256": "b31107ce2937bdabe1ad6cc56bb7087f12795412206c7f9749b254b0334c3250",
+    "fixture_roads": 1036,
+    "route_candidates": 411,
+    "native_routes_passed": 411,
+    "native_route_count_by_public_signals": {
+      "2": 190,
+      "4": 62,
+      "3": 122,
+      "5": 31,
+      "6": 6
+    },
+    "native_lane_pieces": 1171,
+    "unique_lane_transitions": 1260,
+    "passed_lane_transitions": 1260,
+    "max_observed_join_gap_m": 0.1703163588375436,
+    "rejected_transitions": [],
+    "rejected_routes": []
+  },
+  "footprint_before": {
+    "route_count_with_all_sampled_connectors_measured_inside": 259,
+    "route_count_with_unmeasured_contexts": 22,
+    "connector_contexts": 632,
+    "measured_contexts": 624,
+    "contexts_with_outside_poses": 73,
+    "pose_count": 39525,
+    "outside_poses": 1771,
+    "max_outside_area_m2": 2.314795369452521
+  },
+  "footprint_after": {
+    "route_count_with_all_sampled_connectors_measured_inside": 261,
+    "route_count_with_unmeasured_contexts": 8,
+    "connector_contexts": 632,
+    "measured_contexts": 627,
+    "contexts_with_outside_poses": 73,
+    "pose_count": 39632,
+    "outside_poses": 1771,
+    "max_outside_area_m2": 2.314795369452521
+  },
+  "changed_contexts": [
+    {
+      "old": {
+        "approach": [
+          [
+            [
+              87969,
+              -1
+            ],
+            2.79926328,
+            6.59926328
+          ],
+          [
+            [
+              75431,
+              -1
+            ],
+            0.0,
+            0.2
+          ]
+        ],
+        "connector": [
+          83352,
+          -1
+        ],
+        "departure": [
+          [
+            [
+              75432,
+              -1
+            ],
+            0.0,
+            3.78577969
+          ],
+          [
+            [
+              87967,
+              -1
+            ],
+            0.0,
+            0.21422030999999997
+          ]
+        ],
+        "route_indices": [
+          140,
+          141
+        ],
+        "unmeasured_cause": "invalid_or_self_intersecting_ribbon",
+        "ribbons": [
+          [
+            [
+              87969,
+              -1
+            ],
+            2.79926328,
+            6.59926328
+          ]
+        ]
+      },
+      "new": {
+        "approach": [
+          [
+            [
+              87969,
+              -1
+            ],
+            2.832496249089,
+            6.632496249089
+          ],
+          [
+            [
+              75431,
+              -1
+            ],
+            0.0,
+            0.2
+          ]
+        ],
+        "connector": [
+          83352,
+          -1
+        ],
+        "departure": [
+          [
+            [
+              75432,
+              -1
+            ],
+            0.0,
+            3.78577969
+          ],
+          [
+            [
+              87967,
+              -1
+            ],
+            0.0,
+            0.21422030999999997
+          ]
+        ],
+        "route_indices": [
+          140,
+          141
+        ],
+        "tests": 36,
+        "outside_poses": 0,
+        "max_outside_area_m2": 0.0,
+        "worst_segment": "approach",
+        "worst_lane": [
+          75431,
+          -1
+        ],
+        "worst_s_m": 0.0001,
+        "worst_lane_width_m": 3.2
+      }
+    },
+    {
+      "old": {
+        "approach": [
+          [
+            [
+              87969,
+              -1
+            ],
+            2.79926328,
+            6.59926328
+          ],
+          [
+            [
+              75431,
+              -1
+            ],
+            0.0,
+            0.2
+          ]
+        ],
+        "connector": [
+          83352,
+          -1
+        ],
+        "departure": [
+          [
+            [
+              75432,
+              -1
+            ],
+            0.0,
+            3.78577969
+          ],
+          [
+            [
+              87968,
+              -1
+            ],
+            0.0,
+            0.21422030999999997
+          ]
+        ],
+        "route_indices": [
+          139,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          402
+        ],
+        "unmeasured_cause": "invalid_or_self_intersecting_ribbon",
+        "ribbons": [
+          [
+            [
+              87969,
+              -1
+            ],
+            2.79926328,
+            6.59926328
+          ]
+        ]
+      },
+      "new": {
+        "approach": [
+          [
+            [
+              87969,
+              -1
+            ],
+            2.832496249089,
+            6.632496249089
+          ],
+          [
+            [
+              75431,
+              -1
+            ],
+            0.0,
+            0.2
+          ]
+        ],
+        "connector": [
+          83352,
+          -1
+        ],
+        "departure": [
+          [
+            [
+              75432,
+              -1
+            ],
+            0.0,
+            3.78577969
+          ],
+          [
+            [
+              87968,
+              -1
+            ],
+            0.0,
+            0.21422030999999997
+          ]
+        ],
+        "route_indices": [
+          139,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          402
+        ],
+        "tests": 36,
+        "outside_poses": 0,
+        "max_outside_area_m2": 0.0,
+        "worst_segment": "approach",
+        "worst_lane": [
+          75431,
+          -1
+        ],
+        "worst_s_m": 0.0001,
+        "worst_lane_width_m": 3.2
+      }
+    },
+    {
+      "old": {
+        "approach": [
+          [
+            [
+              83352,
+              -1
+            ],
+            6.82536304,
+            7.03958335
+          ],
+          [
+            [
+              75432,
+              -1
+            ],
+            0.0,
+            3.78577969
+          ]
+        ],
+        "connector": [
+          87967,
+          -1
+        ],
+        "departure": [
+          [
+            [
+              73209,
+              -1
+            ],
+            0.0,
+            4.0
+          ]
+        ],
+        "route_indices": [
+          140,
+          141
+        ],
+        "tests": 53,
+        "outside_poses": 0,
+        "max_outside_area_m2": 0.0,
+        "worst_segment": "approach",
+        "worst_lane": [
+          75432,
+          -1
+        ],
+        "worst_s_m": 2.78577969,
+        "worst_lane_width_m": 3.2
+      },
+      "new": {
+        "approach": [
+          [
+            [
+              83352,
+              -1
+            ],
+            6.638157620916,
+            6.852377930916
+          ],
+          [
+            [
+              75432,
+              -1
+            ],
+            0.0,
+            3.78577969
+          ]
+        ],
+        "connector": [
+          87967,
+          -1
+        ],
+        "departure": [
+          [
+            [
+              73209,
+              -1
+            ],
+            0.0,
+            4.0
+          ]
+        ],
+        "route_indices": [
+          140,
+          141
+        ],
+        "tests": 53,
+        "outside_poses": 0,
+        "max_outside_area_m2": 0.0,
+        "worst_segment": "approach",
+        "worst_lane": [
+          75432,
+          -1
+        ],
+        "worst_s_m": 2.78577969,
+        "worst_lane_width_m": 3.2
+      }
+    },
+    {
+      "old": {
+        "approach": [
+          [
+            [
+              83352,
+              -1
+            ],
+            6.82536304,
+            7.03958335
+          ],
+          [
+            [
+              75432,
+              -1
+            ],
+            0.0,
+            3.78577969
+          ]
+        ],
+        "connector": [
+          87968,
+          -1
+        ],
+        "departure": [
+          [
+            [
+              75433,
+              -1
+            ],
+            0.0,
+            4.0
+          ]
+        ],
+        "route_indices": [
+          139,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          402
+        ],
+        "tests": 52,
+        "outside_poses": 0,
+        "max_outside_area_m2": 0.0,
+        "worst_segment": "approach",
+        "worst_lane": [
+          75432,
+          -1
+        ],
+        "worst_s_m": 2.78577969,
+        "worst_lane_width_m": 3.2
+      },
+      "new": {
+        "approach": [
+          [
+            [
+              83352,
+              -1
+            ],
+            6.638157620916,
+            6.852377930916
+          ],
+          [
+            [
+              75432,
+              -1
+            ],
+            0.0,
+            3.78577969
+          ]
+        ],
+        "connector": [
+          87968,
+          -1
+        ],
+        "departure": [
+          [
+            [
+              75433,
+              -1
+            ],
+            0.0,
+            4.0
+          ]
+        ],
+        "route_indices": [
+          139,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          402
+        ],
+        "tests": 52,
+        "outside_poses": 0,
+        "max_outside_area_m2": 0.0,
+        "worst_segment": "approach",
+        "worst_lane": [
+          75432,
+          -1
+        ],
+        "worst_s_m": 2.78577969,
+        "worst_lane_width_m": 3.2
+      }
+    },
+    {
+      "old": {
+        "approach": [
+          [
+            [
+              75426,
+              -1
+            ],
+            24.02695621,
+            28.02695621
+          ]
+        ],
+        "connector": [
+          87969,
+          -1
+        ],
+        "departure": [
+          [
+            [
+              75431,
+              -1
+            ],
+            0.0,
+            0.2
+          ],
+          [
+            [
+              83352,
+              -1
+            ],
+            0.0,
+            3.8
+          ]
+        ],
+        "route_indices": [
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          402
+        ],
+        "unmeasured_cause": "invalid_or_self_intersecting_ribbon",
+        "ribbons": [
+          [
+            [
+              87969,
+              -1
+            ],
+            0.0,
+            6.59926328
+          ]
+        ]
+      },
+      "new": {
+        "approach": [
+          [
+            [
+              75426,
+              -1
+            ],
+            24.02695621,
+            28.02695621
+          ]
+        ],
+        "connector": [
+          87969,
+          -1
+        ],
+        "departure": [
+          [
+            [
+              75431,
+              -1
+            ],
+            0.0,
+            0.2
+          ],
+          [
+            [
+              83352,
+              -1
+            ],
+            0.0,
+            3.8
+          ]
+        ],
+        "route_indices": [
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          402
+        ],
+        "tests": 35,
+        "outside_poses": 0,
+        "max_outside_area_m2": 0.0,
+        "worst_segment": "approach",
+        "worst_lane": [
+          75426,
+          -1
+        ],
+        "worst_s_m": 27.02695621,
+        "worst_lane_width_m": 3.2
+      }
+    }
+  ],
+  "native_local_supported_body_footprints": [
+    {
+      "road_id": 75426,
+      "max_outside_road_m2": 0.0,
+      "max_outside_lane_m2": 0.0,
+      "max_outside_lane_m2_by_exit": {
+        "87967": 0.0,
+        "87968": 0.0
+      },
+      "min_sampled_center_radius_m": null,
+      "poses": 161
+    },
+    {
+      "road_id": 87969,
+      "max_outside_road_m2": 0.0,
+      "max_outside_lane_m2": 0.0,
+      "max_outside_lane_m2_by_exit": {
+        "87967": 0.0,
+        "87968": 0.0
+      },
+      "min_sampled_center_radius_m": 5.062077667615043,
+      "poses": 161
+    },
+    {
+      "road_id": 75431,
+      "max_outside_road_m2": 0.0,
+      "max_outside_lane_m2": 0.0,
+      "max_outside_lane_m2_by_exit": {
+        "87967": 0.0,
+        "87968": 0.0
+      },
+      "min_sampled_center_radius_m": null,
+      "poses": 161
+    },
+    {
+      "road_id": 83352,
+      "max_outside_road_m2": 0.0,
+      "max_outside_lane_m2": 0.0,
+      "max_outside_lane_m2_by_exit": {
+        "87967": 0.0,
+        "87968": 0.0
+      },
+      "min_sampled_center_radius_m": 18.48737682978004,
+      "poses": 161
+    },
+    {
+      "road_id": 75432,
+      "max_outside_road_m2": 0.0,
+      "max_outside_lane_m2": 0.0,
+      "max_outside_lane_m2_by_exit": {
+        "87967": 0.0,
+        "87968": 0.0
+      },
+      "min_sampled_center_radius_m": 3.5922041919149876,
+      "poses": 161
+    }
+  ],
+  "curves": {
+    "source_sha256": "2f09ab01707a3d22824a71c177ee089f72e3882c45884968d4333fb88e81faaf",
+    "mesh_sha256": "bae6576fafa15f73fc845e49821abdc842efe58ec07040a2d0b379f70371ef56",
+    "stage": "Static cubic candidates for two source-linked bends, with conserved 0.2m linking road, source lane width, and road mesh",
+    "candidate_roads": [
+      75426,
+      87969,
+      75431,
+      83352,
+      75432
+    ],
+    "component_curves_screened": 76230,
+    "body_poses_examined": 729783,
+    "pairs_radius_5m_qualified": 64639,
+    "best_first_turn_radius_without_road_constraint_m": 6.260686812079091,
+    "best": {
+      "worst_outside_road_m2": 0.0,
+      "entrance_cut_m": 0.0,
+      "join_x_shift_m": 0.0,
+      "join_y_shift_m": -0.18,
+      "join_yaw_shift_deg": 12,
+      "first": [
+        0.0,
+        -5.306707978558467,
+        0.24,
+        0.456
+      ],
+      "second": [
+        0.0,
+        -19.245776673114943,
+        0.348,
+        0.402
+      ]
+    }
+  },
+  "scope": "Audited fixture derivative for the two source-connected bends. CARLA in-memory waypoints and static vehicle envelopes.",
+  "osm_source": {
+    "nodes": [
+      {
+        "id": 2881099171,
+        "version": 3,
+        "utc": "2026-08-17T07:33:22Z",
+        "lon_lat": [
+          126.8840252,
+          37.5807495
+        ]
+      },
+      {
+        "id": 14100493844,
+        "version": 1,
+        "utc": "2026-08-17T07:33:22Z",
+        "lon_lat": [
+          126.8840542,
+          37.580712
+        ]
+      }
+    ],
+    "connecting_osm_way": 284369345,
+    "nearby_source_ways": [
+      284369344,
+      1305703498
+    ],
+    "attribution": "© OpenStreetMap contributors",
+    "license": "https://www.openstreetmap.org/copyright"
+  },
+  "preserved_uniform_source_lane_width_m": 3.2,
+  "local_verified_exit_road_ids": [
+    87967,
+    87968
+  ]
+}
