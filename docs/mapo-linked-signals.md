@@ -52,6 +52,14 @@ CARLA 0.9.15에서 원본 신호 식별자와 차로 연결을 유지한 두 구
 
 서울시 차로 경로의 첫 위치를 네이티브 진행축에 비교했습니다. 상암 디지털미디어시티 네 접근로에는 위치가 구분되는 등록 차로 중심점 17개가 있었고, 원본 모델에는 4개 차로가 있었습니다. 등록 차로 중심점 간 간격은 2.96–3.32m였습니다. 성암로 시험의 여섯 접근로에서는 기록 17개가 현재 모델의 6개 차로에 대응했고, 중심점 간 간격은 2.89–4.24m였습니다. 이 비교는 관측 지점의 차로 배치를 보여주며 앞선 주행 시험은 원본 한 차로 모델을 사용했습니다. [서울시 C-ITS 차로 및 노드](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10147) · [차로 등록 정보](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10145)
 
+## 상암 DMC 카메라의 신호등 계측
+
+상암산로 접근 방향에서 같은 조명 액터를 RGB·의미 분할·거리 카메라로 동기 촬영했습니다. 첫 촬영은 높이 0m의 액터 중심을 겨눠 머리 부분이 검사 구역에 포함되지 않았습니다. 네이티브 발광부 중심 높이 5.57m로 카메라를 옮긴 재측정에서는 같은 머리 부분의 의미 분할 201픽셀과 거리 중앙값 16.474m가 세 상태에서 일치했습니다.
+
+RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)`이었고, 녹색 색조 임계값을 충족한 픽셀은 0개였습니다. 각 상태에서 다른 두 상태보다 밝기가 20단계 이상 증가한 픽셀은 적·황·녹 순서로 23·22·23개였습니다. 그 픽셀들의 중간 행은 127·134·142로 서로 겹치지 않았습니다. 접근 방향의 스냅샷에서는 켜진 램프의 위치가 세 상태를 구분했고, 반대편에서는 그 기준을 충족하지 못했습니다. 아래 이미지는 원본 480×270 스냅샷의 발광부를 5배 확대한 것입니다. [원본 CARLA OpenDRIVE 조명 구현](https://github.com/carla-simulator/carla/blob/0.9.15/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Traffic/TrafficLightManager.cpp)
+
+![상암 DMC의 적색, 황색, 녹색에 따라 밝아진 세 램프](media/sangam-dmc-native-signal-heads.png)
+
 ## 서울시 신호 관측 자료
 
 2026년 12월 2일 서울시 합성 SPaT 공개 파일 1,062,644,720바이트를 스트리밍했습니다. ZIP64 디렉터리의 CRC를 38,470,153개 전체 행에 대해 검사한 뒤 오전 08:00–08:16 및 정오 12:00–12:08의 일곱 교차로 관측 5,580건을 보관했습니다. 이 가운데 검증 구간 네 접근로에서 전환 전후의 관측 간격이 2.2초를 넘지 않은 상·하한 구간 38개를 산출했습니다. 성산과 중동의 남동쪽 직진은 시 신호그룹 60, 창전과 광흥창의 동쪽 직진은 그룹 20으로 대응했습니다. 차로 노드가 해당 접근로 중심에서 최대 5.00m 떨어진 범위에서 후보를 확인했습니다. [서울시 T-DATA 합성 SPaT 자료](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10382) · [2026년 12월 2일 ZIP](https://t-data.seoul.go.kr/dataprovide/download.do?id=16370)
@@ -84,6 +92,7 @@ CARLA 0.9.15에서 원본 신호 식별자와 차로 연결을 유지한 두 구
 | [`audit-mapo-cits-lane-coverage.py`](../scripts/seoul/audit-mapo-cits-lane-coverage.py) | 등록 차로 중심점과 모델의 접근로 차로 수 비교 |
 | [`stage-mapo-cits-signal-overlay.py`](../scripts/seoul/stage-mapo-cits-signal-overlay.py) | 확인된 직진 그룹을 원본 지형과 분리된 시험용 OpenDRIVE에 추가 |
 | [`extract-seoul-spat-samples.py`](../scripts/seoul/extract-seoul-spat-samples.py) 및 [`analyze-mapo-spat-phases.py`](../scripts/seoul/analyze-mapo-spat-phases.py) | 공개 ZIP 전체 길이와 CRC 검증, 소량 CSV 추출 및 지속 시간 계산 |
+| [`smoke-mapo-signal-vision.py`](../scripts/seoul/smoke-mapo-signal-vision.py) 및 [`audit-mapo-signal-exposures.py`](../scripts/seoul/audit-mapo-signal-exposures.py) | 네이티브 발광부의 동기 카메라와 램프별 광점 비교 |
 | [`compile-mapo-spat-replay.py`](../scripts/seoul/compile-mapo-spat-replay.py) 및 [`smoke-mapo-spat-replay.py`](../scripts/seoul/smoke-mapo-spat-replay.py) | 관측 간격을 검사하고 실제 시간 순서대로 두 접근로의 네이티브 신호를 검증 |
 
 공개한 도로·차로 데이터의 출처는 © OpenStreetMap contributors이며, C-ITS 자료와 관측 시간표의 출처는 서울시 T-DATA입니다. [OpenStreetMap 저작권 및 ODbL](https://www.openstreetmap.org/copyright) · [서울시 T-DATA](https://t-data.seoul.go.kr/)
