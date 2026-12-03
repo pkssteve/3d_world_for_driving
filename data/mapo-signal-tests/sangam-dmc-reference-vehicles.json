@@ -1,0 +1,67 @@
+{
+  "fixture_sha256": "23a6f276e885e927919b1f9f0d0a34c5384ef81f5048fa06bf8e2229b3b76030",
+  "anchor_routes": [
+    {
+      "role": "ego",
+      "start": {
+        "road_id": 71648,
+        "lane_id": -1,
+        "s_m": 306.01079269
+      },
+      "goal": {
+        "road_id": 71647,
+        "lane_id": -1,
+        "s_m": 10.0
+      },
+      "planner_road_lanes": [
+        [
+          71648,
+          -1
+        ],
+        [
+          98894,
+          -1
+        ],
+        [
+          71647,
+          -1
+        ]
+      ],
+      "explicit_checked_lane_itinerary": true,
+      "verify_planned_occupancy": true
+    },
+    {
+      "role": "crossing_actor",
+      "start": {
+        "road_id": 76578,
+        "lane_id": -1,
+        "s_m": 166.19549117
+      },
+      "goal": {
+        "road_id": 76579,
+        "lane_id": -1,
+        "s_m": 10.0
+      },
+      "planner_road_lanes": [
+        [
+          76578,
+          -1
+        ],
+        [
+          98897,
+          -1
+        ],
+        [
+          76579,
+          -1
+        ]
+      ],
+      "explicit_checked_lane_itinerary": true,
+      "verify_planned_occupancy": true
+    }
+  ],
+  "crossing_center_xy_carla_m": [
+    117.69570166492235,
+    118.59011577954219
+  ]
+}
