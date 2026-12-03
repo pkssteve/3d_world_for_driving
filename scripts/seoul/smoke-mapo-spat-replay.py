@@ -1,0 +1,221 @@
+"""Replay two verified Seoul C-ITS signal traces in an isolated CARLA corridor."""
+
+import argparse
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+from time import sleep
+
+import carla
+from agents.navigation.basic_agent import BasicAgent
+from shapely.geometry import Point
+
+from _mapo_route_occupancy import PlannedLaneOccupancy
+from _mapo_runtime import linked_lane_plan, read_vehicle, same_lane, signal_inventory
+from _output import write_json
+
+
+STEP = .05
+STATES = {color: getattr(carla.TrafficLightState, color) for color in ("Red", "Yellow", "Green")}
+
+
+class SignalReplay:
+    def __init__(self, schedule, inventory, lights, groups, network, centerline):
+        self.lights = lights
+        self.approaches = []
+        self.events = defaultdict(dict)
+        self.expected = {identity: "Red" for identity in lights}
+        self.observed_changes = []
+        self.readback_checks = 0
+        for index, approach in enumerate(schedule["approaches"]):
+            junction = approach["junction_id"]
+            road, lane = approach["road_id"], approach["lane_id"]
+            signal_ids = [identity for identity in groups[junction] if inventory[identity]["road_id"] == road
+                          and any(min(start, end) <= lane <= max(start, end)
+                                  for start, end in inventory[identity]["lane_validity"])]
+            stops = [wp for identity in signal_ids for wp in lights[identity].get_stop_waypoints()
+                     if wp is not None and (wp.road_id, wp.lane_id) == (road, lane)]
+            if not stops or max(wp.s for wp in stops) - min(wp.s for wp in stops) > .25:
+                raise ValueError(f"Missing consistent stop line for native approach {road}/{lane}.")
+            stop = min(stops, key=lambda wp: wp.s)
+            location = stop.transform.location
+            source_waypoint = network.get_waypoint_xodr(road, lane, stop.s)
+            if source_waypoint is None:
+                raise ValueError("Computed stop line is absent from the native source lane.")
+            new_approach = {**approach, "native_signal_ids": sorted(signal_ids), "native_stop_s_m": stop.s,
+                            "route_stop_m": centerline.project(Point(location.x, location.y))}
+            self.approaches.append(new_approach)
+            for change in approach["changes"]:
+                tick = change["at_tick"]
+                if index in self.events[tick] or tick < 0 or tick > schedule["end_tick"]:
+                    raise ValueError("A replay approach has repeated or out-of-range phase events.")
+                self.events[tick][index] = change
+        if set(self.events[0]) != set(range(len(self.approaches))):
+            raise ValueError("A verified initial phase is required for each approach.")
+        for identity, light in lights.items():
+            light.set_state(STATES[self.expected[identity]])
+
+    def apply(self, tick):
+        changes = self.events.get(tick, {})
+        for index, event in changes.items():
+            state = event["state"]
+            approach = self.approaches[index]
+            for identity in approach["native_signal_ids"]:
+                self.lights[identity].set_state(STATES[state])
+                self.expected[identity] = state
+            approach["current_state"] = state
+        return changes
+
+    def verify(self, tick, frame, changes):
+        if not changes and tick % 20:
+            return
+        actual = {identity: str(light.get_state()) for identity, light in self.lights.items()}
+        self.readback_checks += len(actual)
+        if actual != self.expected:
+            raise ValueError(f"Signal actor readback disagreed with the replay at tick {tick}.")
+        for index, event in changes.items():
+            approach = self.approaches[index]
+            self.observed_changes.append({**event, "junction_id": approach["junction_id"], "frame": frame,
+                "observed_by_id": {identity: actual[identity] for identity in approach["native_signal_ids"]}})
+
+
+def check_line(replay, footprint, progress, next_approach, reached, row, waiting):
+    if next_approach == len(replay.approaches):
+        return next_approach
+    approach = replay.approaches[next_approach]
+    front_progress = footprint.centerline.project(Point(*row["front_xyz_m"][:2]))
+    distance = approach["route_stop_m"] - front_progress
+    state = approach["current_state"]
+    identity = approach["junction_id"]
+    if distance <= 0.:
+        reached.append({"junction_id": identity, "phase_at_crossing": state,
+                        "reference_stopped_one_second_on_red": "observed_red_hold" in approach, **row})
+        return next_approach + 1
+    detected = row["reference_detected_red_signal_id"] in approach["native_signal_ids"]
+    if state == "Red" and detected and distance < 14. and row["speed_mps"] < .15 and progress > 2.:
+        waiting[identity] += 1
+        if waiting[identity] == 20 and "observed_red_hold" not in approach:
+            approach["observed_red_hold"] = {"bumper_distance_m": distance, **row}
+    else:
+        waiting[identity] = 0
+    return next_approach
+
+
+def drive(world, network, lights, inventory, groups, source, schedule, route, output):
+    transform, plan, transitions = linked_lane_plan(network, route)
+    footprint = PlannedLaneOccupancy(network, route["planner_road_lanes"])
+    replay = SignalReplay(schedule, inventory, lights, groups, network, footprint.centerline)
+    transform.location.z += .35
+    vehicle = world.spawn_actor(world.get_blueprint_library().find("vehicle.tesla.model3"), transform)
+    sensor = None
+    contacts = []
+    report = {"scope": "Historical public straight-phase replay with one native BasicAgent reference vehicle.",
+              "source_schedule": schedule, "native_signal_inventory": source, "native_lane_transitions": transitions,
+              "native_phase_changes": replay.observed_changes, "approaches": replay.approaches, "samples": [],
+              "contact_events": contacts, "line_crossings": [], "passed": False}
+    try:
+        changes = replay.apply(0)
+        for _ in range(10):
+            frame = world.tick()
+        replay.verify(0, frame, changes)
+        sensor = world.spawn_actor(world.get_blueprint_library().find("sensor.other.collision"),
+                                   carla.Transform(), attach_to=vehicle)
+        sensor.listen(lambda event: contacts.append({"frame": event.frame, "other_type": event.other_actor.type_id,
+                                                    "impulse_ns": event.normal_impulse.length()}))
+        agent = BasicAgent(vehicle, target_speed=14., map_inst=network)
+        agent.set_global_plan(plan)
+        crossed = 0
+        waiting = Counter()
+        goal = None
+        for tick in range(1, schedule["end_tick"] + 1):
+            changes = replay.apply(tick)
+            if goal is None:
+                control = agent.run_step()
+                vehicle.apply_control(control)
+            frame = world.tick()
+            replay.verify(tick, frame, changes)
+            if goal is not None:
+                continue
+            row = {"frame": frame, "replay_tick": tick, "replay_time_s": tick * STEP,
+                   **read_vehicle(vehicle, network, control)}
+            hazard = agent._last_traffic_light
+            row["reference_detected_red_signal_id"] = hazard.get_opendrive_id() if hazard else None
+            progress = footprint.measure(vehicle.get_transform(), vehicle.bounding_box, row["road_lane_s"][:2])
+            row["planned_lane_occupancy"] = progress
+            if tick % 5 == 0:
+                report["samples"].append(row)
+            crossed = check_line(replay, footprint, progress["progress_m"] - footprint.initial_progress,
+                                 crossed, report["line_crossings"], row, waiting)
+            if (crossed == len(replay.approaches) and same_lane(row["road_lane_s"], route["goal"])
+                    and row["road_lane_s"][2] >= route["goal"]["s_m"] - 2.):
+                goal = row
+                sensor.stop()
+                sensor.destroy()
+                sensor = None
+                vehicle.destroy()
+                vehicle = None
+        sleep(.12)
+        occupancy = footprint.summary()
+        red_crossings = [event for event in report["line_crossings"] if event["phase_at_crossing"] == "Red"]
+        report.update({"route_exit": goal, "planned_lane_occupancy": occupancy, "completed_replay_tick": tick,
+                       "native_actor_state_readback_checks": replay.readback_checks, "red_crossings": red_crossings})
+        report["passed"] = (goal is not None and not contacts and not red_crossings
+                            and occupancy["recorded_body_outside_ticks"] == 0
+                            and all("observed_red_hold" in approach for approach in replay.approaches)
+                            and len(replay.observed_changes) == sum(len(row["changes"]) for row in schedule["approaches"]))
+        write_json(output, report)
+        return report["passed"]
+    finally:
+        if sensor is not None:
+            sensor.stop()
+            sensor.destroy()
+        if vehicle is not None:
+            vehicle.destroy()
+        world.tick()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, required=True)
+    parser.add_argument("--cache", type=Path, required=True)
+    parser.add_argument("--source-inventory", type=Path, required=True)
+    parser.add_argument("--schedule", type=Path, required=True)
+    parser.add_argument("--route", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    source, schedule, route = (json.loads(path.read_text()) for path in (args.source_inventory, args.schedule, args.route))
+    if (schedule["fixture_sha256"] != source["fixture_sha256"] or route["fixture_sha256"] != source["fixture_sha256"]
+            or schedule["fixed_tick_ms"] != round(STEP * 1000) or schedule["end_tick"] <= 0):
+        raise ValueError("The historical schedule, lane route and native fixture must match.")
+    client = carla.Client("127.0.0.1", args.port)
+    client.set_timeout(10.)
+    if not client.set_files_base_folder(str(args.cache.resolve())):
+        raise ValueError("CARLA rejected the workspace cache.")
+    world = client.get_world()
+    network, settings = world.get_map(), world.get_settings()
+    if (not network.name.endswith("/OpenDriveMap") or not settings.synchronous_mode
+            or abs((settings.fixed_delta_seconds or 0.) - STEP) > .0001):
+        raise ValueError("Generate the intended isolated synchronous corridor first.")
+    inventory = {row["id"]: row for row in source["source_signals"]}
+    observed, lights = signal_inventory(world, network, source, inventory)
+    write_json(args.output, {"native_signal_inventory": observed, "passed": False})
+    if not observed["passed"]:
+        raise ValueError("Native fixture signal IDs, lane associations or groups did not match.")
+    groups = {row["junction_id"]: row["signal_ids"] for row in source["junctions"]}
+    original = {identity: light.get_state() for identity, light in lights.items()}
+    first_light = next(iter(lights.values()))
+    frozen = first_light.is_frozen()
+    first_light.freeze(True)
+    try:
+        passed = drive(world, network, lights, inventory, groups, observed, schedule, route, args.output)
+    finally:
+        for identity, state in original.items():
+            lights[identity].set_state(state)
+        first_light.freeze(frozen)
+        world.tick()
+    if not passed:
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()

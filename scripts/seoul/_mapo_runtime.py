@@ -24,7 +24,7 @@ def read_vehicle(vehicle, network, control):
     position = network.get_waypoint(pose.location, lane_type=carla.LaneType.Driving)
     front_position = network.get_waypoint(front, lane_type=carla.LaneType.Driving)
     signal = vehicle.get_traffic_light()
-    return {"xyz_m": [pose.location.x, pose.location.y, pose.location.z],
+    return {"xyz_m": [pose.location.x, pose.location.y, pose.location.z], "front_xyz_m": [front.x, front.y, front.z],
             "road_lane_s": [position.road_id, position.lane_id, position.s],
             "front_road_lane_s": [front_position.road_id, front_position.lane_id, front_position.s],
             "speed_mps": vehicle.get_velocity().length(), "signal": signal.get_opendrive_id() if signal else None,
