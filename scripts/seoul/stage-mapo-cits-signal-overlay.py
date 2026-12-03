@@ -1,6 +1,7 @@
 """Add a small, reversible Seoul C-ITS straight-signal proposal to an uncontrolled fixture."""
 
 import argparse
+from collections import defaultdict
 from hashlib import sha256
 import json
 import os
@@ -62,25 +63,31 @@ def add_junction(root, roads, public, approaches):
     if junction is None or junction.find("controller") is not None:
         raise ValueError("Use the unbound source fixture, before adding traffic light actors.")
     georeferenced = [row for row in approaches["approaches"] if row["public_id"] == public_id
-                     and row["junction_id"] == junction_id and row["qualified_group_code"] is not None
-                     and row["qualified_ingress_sector"] is not None]
-    groups = {row["qualified_group_code"] for row in georeferenced}
-    if len(groups) != len(georeferenced) or len(groups) < 2:
-        raise ValueError("Each approach needs a distinct, geographically verified Seoul through group.")
+                     and row["junction_id"] == junction_id and row["qualified_group_code"] is not None]
+    groups = defaultdict(list)
+    for row in georeferenced:
+        groups[row["qualified_group_code"]].append(row)
+    if len(groups) < 2 or any(len({row["road_id"] for row in moves}) != 1 for moves in groups.values()):
+        raise ValueError("Each group needs one unambiguous approach road, with at least two verified groups.")
     controller_id = f"seoul_cits_{public_id}"
     controller = ET.Element("controller", id=controller_id)
     root.insert(list(root).index(junction), controller)
     ET.SubElement(junction, "controller", id=controller_id, type="0", sequence="0")
     source_signals = []
-    for row in sorted(georeferenced, key=lambda item: item["road_id"]):
-        road_id, lane, group = row["road_id"], row["lane_id"], row["qualified_group_code"]
-        connectors = [connection for connection in junction.findall("connection") if connection.get("incomingRoad") == str(road_id)
-                      and connection.get("connectingRoad") == str(row["path"][1][0])]
-        if len(connectors) != 1 or row["path"][0] != [road_id, lane] or abs(row["turn_deg_yaw"]) > 30.:
-            raise ValueError("A proposed signal must belong to a verified through lane of the retained source junction.")
+    for group, movements in sorted(groups.items(), key=lambda item: (item[1][0]["road_id"], item[0])):
+        road_id = movements[0]["road_id"]
+        lanes = sorted({row["lane_id"] for row in movements})
+        sectors = {row["spat_straight_status_field"] for row in movements}
+        for row in movements:
+            connectors = [connection for connection in junction.findall("connection")
+                          if connection.get("incomingRoad") == str(road_id)
+                          and connection.get("connectingRoad") == str(row["path"][1][0])]
+            if (len(connectors) != 1 or row["path"][0] != [road_id, row["lane_id"]]
+                    or abs(row["turn_deg_yaw"]) > 30.):
+                raise ValueError("Every proposed signal must belong to a verified through lane of the retained junction.")
         road = roads[road_id]
         s = float(road.get("length"))
-        t = transverse_offset(road, lane, s)
+        t = sum(transverse_offset(road, lane, s) for lane in lanes) / len(lanes)
         signal_id = f"cits_{public_id}_{group}_{road_id}"
         if len(signal_id.encode("ascii")) > 31:
             raise ValueError("The proposed lamp ID exceeds the CARLA runtime ID allowance.")
@@ -90,11 +97,13 @@ def add_junction(root, roads, public, approaches):
         lamp = ET.SubElement(target, "signal", id=signal_id, s=f"{s:.8f}", t=f"{t:.8f}", orientation="+",
                             dynamic="yes", zOffset="5", country="OpenDRIVE", type="1000011", subtype="30",
                             height="0.78000000", width="0.26000000")
-        ET.SubElement(lamp, "validity", fromLane=str(lane), toLane=str(lane))
+        for lane in lanes:
+            ET.SubElement(lamp, "validity", fromLane=str(lane), toLane=str(lane))
         ET.SubElement(controller, "control", signalId=signal_id)
-        source_signals.append({"id": signal_id, "road_id": road_id, "lane_validity": [[lane, lane]], "s_m": s,
-            "approximate_signal_t_m": t, "published_signal_group": group, "approach_field": row["spat_straight_status_field"],
-            "city_candidates": row["close_public_movements"]})
+        source_signals.append({"id": signal_id, "road_id": road_id, "lane_validity": [[lane, lane] for lane in lanes], "s_m": s,
+            "approximate_signal_t_m": t, "published_signal_group": group,
+            "approach_field": next(iter(sectors)) if len(sectors) == 1 else None,
+            "city_candidates": [candidate for row in movements for candidate in row["close_public_movements"]]})
     return junction_id, controller_id, source_signals
 
 

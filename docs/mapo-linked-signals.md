@@ -87,6 +87,24 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 
 이 재생은 두 동쪽 직진 접근로의 관측 시간대를 대상으로 했습니다. 다른 진입 방향, 회전, 보행 등화는 재생 범위 밖으로 두었습니다. [독막로 재생 시간표](../data/mapo-signal-tests/dongmak-2026-12-02-replay.json)
 
+## 마포구 35개 교차로의 공개 직진 신호 확장
+
+기존 신호가 없는 공개 교차로 후보 43곳을 원본 도로 696개와 교차로 연결 421개를 보존한 시험 지도로 추출했습니다. 운행 방향 변화가 30° 이내인 원본 차로 연결 180개를 골라 서울시 차로 노드 및 신호그룹과 비교했습니다. 차로 중심과 노드 사이 최대 거리 6m, 진행 방향 차이 최대 25°를 적용했습니다. 35곳에서 서로 다른 직진 그룹을 두 개 이상 확인했습니다. 선택한 99개 그룹 가운데 28개는 원본 차로 두 개 이상에 연결합니다. [서울시 C-ITS 교차로](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10144) · [차로](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10145) · [신호 연결](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10146) · [차로 노드](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10147)
+
+| CARLA 0.9.15 시험 조건 | 네이티브 등화 | 제어 교차로 | 확인한 차로 연결 | 개별 적·녹·황 전환 읽기 |
+| --- | ---: | ---: | ---: | ---: |
+| 원본 기하형상 | 0 | 0 | 0 | — |
+| 공개 신호 초기판 | 99 | 35 | 130 / 134 | 차로 연결 확인 후 중단 |
+| 두 신호의 정지 위치를 1mm 앞당긴 수정판 | 99 | 35 | 134 / 134 | 99 / 99씩 총 297 / 297 |
+
+두 접근로의 신호가 도로 끝에 거의 붙어 있었고, 네이티브 차로 조회 과정에서 신호의 `s` 값이 단정밀도로 변환되며 해당 구간 끝을 수 µm 넘었습니다. 신호 두 개의 `s`를 각각 1mm 앞당겨 차로 연결 네 개를 복원했습니다. 변경한 숫자를 되돌리면 수정 전 시험 지도와 바이트 단위로 일치합니다. 상태 시험에서는 초기 목록과 틱 진행 후 목록을 확인하고, 차량 없이 각 등화의 적·녹·황 상태를 개별적으로 설정해 다시 읽었습니다. [CARLA 0.9.15 신호 차로 조회](https://github.com/carla-simulator/carla/blob/0.9.15/LibCarla/source/carla/client/TrafficLight.cpp#L81) · [실험별 수치와 해시](../data/mapo-signal-tests/mapo-cits-supplement-verification.json)
+
+구 전체의 별도 압축 OpenDRIVE에서 도로 47,347개와 교차로 5,113개를 유지하면서 신호는 926→1,025개, 제어기 및 교차로와 제어기의 연결은 각각 128→163개로 늘었습니다. 끊긴 신호·제어기 참조는 0개입니다. 보강 요소를 제거한 결과를 원본 XML 요소 전체와 대조했습니다. 구 전체는 XML 구조와 연결을 검증했고, CARLA 신호 액터와 색 전환은 도로 696개로 구성한 격리 지도에서 검증했습니다. 신호등의 실제 크기와 도로 위 설치 위치는 별도 현장 실측이 필요하며, 시험 지도에는 CARLA의 모의 치수와 배치를 사용했습니다. [구 전체 3D 월드와 라이선스](mapo-district.md)
+
+아래 지도는 서울시 공개 지점 148곳을 보여줍니다. 주황은 기존 모델과 일대일로 대응하는 21곳, 녹색은 새로 신호를 연결한 35곳, 작은 점은 그 외 92곳입니다. 짙은 선은 앞 절에서 기준 차량으로 실측한 주행 경로입니다. 경계 출처는 © OpenStreetMap contributors, 교차로 출처는 서울시 T-DATA입니다.
+
+![마포구의 공개 신호 위치 148곳과 기준 차량 실측 경로](media/mapo-public-signal-coverage.png)
+
 ## 재현 자료
 
 | 도구 | 입력과 결과 |
@@ -97,6 +115,9 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 | [`audit-mapo-cits-approaches.py`](../scripts/seoul/audit-mapo-cits-approaches.py) | 공개 차로 노드와 직진 신호그룹의 위치 대응 |
 | [`audit-mapo-cits-lane-coverage.py`](../scripts/seoul/audit-mapo-cits-lane-coverage.py) | 등록 차로 중심점과 모델의 접근로 차로 수 비교 |
 | [`stage-mapo-cits-signal-overlay.py`](../scripts/seoul/stage-mapo-cits-signal-overlay.py) | 확인된 직진 그룹을 원본 지형과 분리된 시험용 OpenDRIVE에 추가 |
+| [`stage-mapo-cits-straight-anchors.py`](../scripts/seoul/stage-mapo-cits-straight-anchors.py) | 후보 43곳의 원본 도로에서 직진 차로 연결을 추출 |
+| [`repair-mapo-signal-station-rounding.py`](../scripts/seoul/repair-mapo-signal-station-rounding.py) | 네이티브 차로 연결이 빠진 도로 끝 신호를 검증하고 수정 |
+| [`export-mapo-cits-district-layer.py`](../scripts/seoul/export-mapo-cits-district-layer.py) 및 [`smoke-mapo-junction.py`](../scripts/seoul/smoke-mapo-junction.py) | 구 전체 파생본의 원본 요소 보존과 격리 지도의 신호 상태·차로 연결을 각각 검증 |
 | [`extract-seoul-spat-samples.py`](../scripts/seoul/extract-seoul-spat-samples.py) 및 [`analyze-mapo-spat-phases.py`](../scripts/seoul/analyze-mapo-spat-phases.py) | 공개 ZIP 전체 길이와 CRC 검증, 소량 CSV 추출 및 지속 시간 계산 |
 | [`smoke-mapo-signal-vision.py`](../scripts/seoul/smoke-mapo-signal-vision.py) 및 [`audit-mapo-signal-exposures.py`](../scripts/seoul/audit-mapo-signal-exposures.py) | 네이티브 발광부의 동기 카메라와 램프별 광점 비교 |
 | [`compile-mapo-spat-replay.py`](../scripts/seoul/compile-mapo-spat-replay.py) 및 [`smoke-mapo-spat-replay.py`](../scripts/seoul/smoke-mapo-spat-replay.py) | 관측 간격을 검사하고 실제 시간 순서대로 두 접근로의 네이티브 신호를 검증 |

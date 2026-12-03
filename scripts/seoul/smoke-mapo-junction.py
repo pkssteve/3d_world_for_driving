@@ -48,6 +48,38 @@ def load_source(path, alias_map):
     return source
 
 
+def toggle_inventory(world, lights):
+    if not lights:
+        raise ValueError("The state probe needs the exact registered signal actors.")
+    original = {identity: light.get_state() for identity, light in lights.items()}
+    representative = next(iter(lights.values()))
+    frozen = representative.is_frozen()
+    representative.freeze(True)
+    output = []
+    try:
+        world.tick()
+        for color in ("Red", "Green", "Yellow"):
+            state = getattr(carla.TrafficLightState, color)
+            for light in lights.values():
+                light.set_state(state)
+            samples = []
+            for _ in range(5):
+                frame = world.tick()
+                mismatches = {identity: str(light.get_state()) for identity, light in lights.items()
+                              if light.get_state() != state}
+                samples.append({"frame": frame, "state_mismatches": mismatches})
+                if not mismatches:
+                    break
+            output.append({"requested_state": color, "samples": samples,
+                           "correct_final_readback_count": len(lights) - len(mismatches), "passed": not mismatches})
+    finally:
+        for identity, state in original.items():
+            lights[identity].set_state(state)
+        representative.freeze(frozen)
+        world.tick()
+    return output
+
+
 def run_vehicles(world, network, routes, lights, inventory, crossing_xy, report, output):
     planner = GlobalRoutePlanner(network, 2.)
     library = world.get_blueprint_library()
@@ -159,7 +191,10 @@ def main():
     parser.add_argument("--runtime-aliases", type=Path, help="Alias report if the source inventory is unmodified.")
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--inventory-only", action="store_true")
+    parser.add_argument("--toggle-inventory", action="store_true", help="Verify isolated actor state changes with no traffic.")
     args = parser.parse_args()
+    if args.toggle_inventory and not args.inventory_only:
+        parser.error("Signal-only state changes require the inventory-only mode.")
     anchors = json.loads(args.anchors.read_text())
     source = load_source(args.source_inventory, args.runtime_aliases)
     if anchors["fixture_sha256"] != source.get("source_fixture_sha256", source["fixture_sha256"]):
@@ -186,6 +221,12 @@ def main():
     if not inventory_report["passed"]:
         raise ValueError("Native signal IDs, group membership, or source lane associations failed validation.")
     if args.inventory_only:
+        if args.toggle_inventory:
+            report["isolated_signal_state_checks"] = toggle_inventory(world, lights)
+            report["passed"] = all(row["passed"] for row in report["isolated_signal_state_checks"])
+            write_json(args.report, report)
+            if not report["passed"]:
+                raise SystemExit(2)
         return
     original = {identity: light.get_state() for identity, light in lights.items()}
     first_light = next(iter(lights.values()))

@@ -1,0 +1,135 @@
+{
+  "attribution": "Seoul T-DATA C-ITS MAP, BY; © OpenStreetMap contributors, ODbL.",
+  "test_scope": "CARLA 0.9.15 isolated signal census, exact lane associations and independent native state readbacks. No driving performance evaluation.",
+  "native_subset": {
+    "road_count": 696,
+    "modeled_junction_candidates": 43,
+    "original_junction_connections": 421,
+    "added_public_site_ids": [
+      "2259",
+      "23611",
+      "23672",
+      "3083",
+      "3085",
+      "3122",
+      "3185",
+      "3186",
+      "3187",
+      "3189",
+      "3585",
+      "3589",
+      "3590",
+      "3592",
+      "3593",
+      "3595",
+      "3598",
+      "3599",
+      "3600",
+      "3602",
+      "3603",
+      "3607",
+      "3608",
+      "3610",
+      "3613",
+      "3614",
+      "3617",
+      "3619",
+      "3667",
+      "3698",
+      "3850",
+      "3851",
+      "3852",
+      "3863",
+      "3867"
+    ]
+  },
+  "native_checks": {
+    "baseline": {
+      "fixture_sha256": "557d4d93c748b63505aa11e7189bd279dc29763ecc0d997eeac26dceffb1fe52",
+      "native_signals": 0,
+      "native_junction_groups": 0,
+      "observed_lane_associations": 0,
+      "inventory_passed": true,
+      "independent_state_readbacks": {}
+    },
+    "first_overlay": {
+      "fixture_sha256": "1254bf232a9668c752d3a9443ccf0889c6308b3a1b670486d56d6a39b84b184a",
+      "native_signals": 99,
+      "native_junction_groups": 35,
+      "observed_lane_associations": 130,
+      "inventory_passed": false,
+      "independent_state_readbacks": {}
+    },
+    "corrected_overlay": {
+      "fixture_sha256": "a5fb88667266ff7220e01a33e9c9ce6d034532ce4683d0e8b5e2ec0708c81285",
+      "native_signals": 99,
+      "native_junction_groups": 35,
+      "observed_lane_associations": 134,
+      "inventory_passed": true,
+      "independent_state_readbacks": {
+        "Red": 99,
+        "Green": 99,
+        "Yellow": 99
+      }
+    }
+  },
+  "native_station_rounding_audit": {
+    "corrections": [
+      {
+        "id": "cits_3585_80_76464",
+        "prior_station_m": 597.20184081,
+        "new_station_m": 597.20084081,
+        "landmark_s_m": 597.20183081,
+        "native_float_lookup_s_m": 597.2018432617188,
+        "missing_lane_ids": [
+          -2,
+          -1
+        ],
+        "expected_lane_count": 2
+      },
+      {
+        "id": "cits_3607_60_66711",
+        "prior_station_m": 619.33141808,
+        "new_station_m": 619.3304180800001,
+        "landmark_s_m": 619.3314080800001,
+        "native_float_lookup_s_m": 619.3314208984375,
+        "missing_lane_ids": [
+          -2,
+          -1
+        ],
+        "expected_lane_count": 2
+      }
+    ],
+    "missing_lane_count_before": 4,
+    "missing_lane_count_after": 0,
+    "verified_lane_count_after": 134
+  },
+  "full_district_derivative": {
+    "before": {
+      "OpenDRIVE": 1,
+      "header": 1,
+      "road": 47347,
+      "signal": 926,
+      "controller": 128,
+      "junction": 5113,
+      "junction_controller_reference": 128
+    },
+    "after": {
+      "OpenDRIVE": 1,
+      "header": 1,
+      "road": 47347,
+      "signal": 1025,
+      "controller": 163,
+      "junction": 5113,
+      "junction_controller_reference": 163
+    },
+    "original_elements_restored_after_reversing_supplement": true,
+    "unresolved_signal_references": 0,
+    "unresolved_controller_references": 0,
+    "district_source_sha256": "54302453a5f80544c3b937481b9463fe79c4386215ac811486b7bad96ca5462a",
+    "overlay_fixture_sha256": "a5fb88667266ff7220e01a33e9c9ce6d034532ce4683d0e8b5e2ec0708c81285",
+    "compressed_derivative_sha256": "c4e6dbaa86bc6d29e5e41bc086429a74691456c8a49ae9b390730e9400de1c07",
+    "compressed_bytes": 5316847,
+    "scope": "Full-district XML and geographic alignment checks. Native testing uses an isolated subset."
+  }
+}
