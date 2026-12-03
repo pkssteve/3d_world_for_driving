@@ -1,0 +1,212 @@
+{
+  "scope": "Planar route-neighborhood coverage from placed GLB roof geometry and attributed public source features.",
+  "native_route_fixture_sha256": "06d4d20c5b550e1b7034ddad856f0f52df3ec780ea96c9db482e3900a476b420",
+  "native_route_catalog_sha256": "27d356b7d561d04dbc4d9711af4c7b5e038ae91fd7c318fe52d30405f18709db",
+  "mesh_manifest_sha256": "757fc324178faab7f5763fb0878608d174c42da9aa50c9efd239cb4618bcd994",
+  "facility_source_sha256": "24b214be9468bf3945099e8a647e9599425651addcf562a5c23b6792af017319",
+  "separate_proposal_sha256": "3c3336d0cca827e1e68ce427a7aefbdc717e2f92c31f614d880283248d0a3668",
+  "route_count": 386,
+  "maximum_waypoint_sampling_step_m": 4.0,
+  "relevant_mesh_tiles": 23,
+  "distinct_input_features": {
+    "signal_mounts": 1441,
+    "crosswalk_centers": 1944,
+    "pedestrian_signals": 1147,
+    "separate_building_proposals": 1737,
+    "separate_proposals_with_source_height_or_floors": 2
+  },
+  "buffers_m": {
+    "25.0": {
+      "distinct_feature_footprints_and_points": {
+        "area_m2": 1205657.181,
+        "rendered_roof_area_m2": 123828.129,
+        "rendered_roof_area_percent": 10.2706,
+        "extra_footprint_m2_from_separate_proposals": 2629.486,
+        "coverage_percent_with_separate_proposals": 10.4887,
+        "objects": {
+          "signal_mounts": 402,
+          "crosswalk_centers": 361,
+          "pedestrian_signals": 322,
+          "separate_building_proposals": 24,
+          "separate_proposals_with_source_height_or_floors": 0
+        }
+      },
+      "routes_with_each_feature": {
+        "signal_mounts": 386,
+        "crosswalk_centers": 386,
+        "pedestrian_signals": 386,
+        "separate_building_proposals": 261,
+        "separate_proposals_with_source_height_or_floors": 0
+      },
+      "routes_with_roof_area": 371,
+      "routes_with_roof_or_separate_proposal_area": 381,
+      "median_per_route_roof_area_percent": 4.39265,
+      "examples": [
+        {
+          "origin_junction_id": "2455",
+          "destination_junction_id": "4725",
+          "public_signal_ids": [
+            "3614",
+            "3613",
+            "3189",
+            "3187",
+            "3186",
+            "3185"
+          ],
+          "area_m2": 73198.636,
+          "rendered_roof_area_m2": 2071.995,
+          "rendered_roof_area_percent": 2.8306,
+          "extra_footprint_m2_from_separate_proposals": 118.897,
+          "coverage_percent_with_separate_proposals": 2.9931,
+          "objects": {
+            "signal_mounts": 40,
+            "crosswalk_centers": 23,
+            "pedestrian_signals": 33,
+            "separate_building_proposals": 2,
+            "separate_proposals_with_source_height_or_floors": 0
+          }
+        },
+        {
+          "origin_junction_id": "2465",
+          "destination_junction_id": "1492",
+          "public_signal_ids": [
+            "3600",
+            "3599"
+          ],
+          "area_m2": 31433.372,
+          "rendered_roof_area_m2": 1.078,
+          "rendered_roof_area_percent": 0.0034,
+          "extra_footprint_m2_from_separate_proposals": 542.719,
+          "coverage_percent_with_separate_proposals": 1.73,
+          "objects": {
+            "signal_mounts": 10,
+            "crosswalk_centers": 6,
+            "pedestrian_signals": 10,
+            "separate_building_proposals": 3,
+            "separate_proposals_with_source_height_or_floors": 0
+          }
+        },
+        {
+          "origin_junction_id": "4725",
+          "destination_junction_id": "2455",
+          "public_signal_ids": [
+            "3185",
+            "3186",
+            "3187",
+            "3189",
+            "3613",
+            "3614"
+          ],
+          "area_m2": 73180.476,
+          "rendered_roof_area_m2": 3362.695,
+          "rendered_roof_area_percent": 4.5951,
+          "extra_footprint_m2_from_separate_proposals": 41.23,
+          "coverage_percent_with_separate_proposals": 4.6514,
+          "objects": {
+            "signal_mounts": 40,
+            "crosswalk_centers": 25,
+            "pedestrian_signals": 33,
+            "separate_building_proposals": 2,
+            "separate_proposals_with_source_height_or_floors": 0
+          }
+        }
+      ]
+    },
+    "50.0": {
+      "distinct_feature_footprints_and_points": {
+        "area_m2": 2120269.407,
+        "rendered_roof_area_m2": 345103.229,
+        "rendered_roof_area_percent": 16.2764,
+        "extra_footprint_m2_from_separate_proposals": 4542.017,
+        "coverage_percent_with_separate_proposals": 16.4906,
+        "objects": {
+          "signal_mounts": 416,
+          "crosswalk_centers": 386,
+          "pedestrian_signals": 337,
+          "separate_building_proposals": 44,
+          "separate_proposals_with_source_height_or_floors": 0
+        }
+      },
+      "routes_with_each_feature": {
+        "signal_mounts": 386,
+        "crosswalk_centers": 386,
+        "pedestrian_signals": 386,
+        "separate_building_proposals": 329,
+        "separate_proposals_with_source_height_or_floors": 0
+      },
+      "routes_with_roof_area": 386,
+      "routes_with_roof_or_separate_proposal_area": 386,
+      "median_per_route_roof_area_percent": 15.58585,
+      "examples": [
+        {
+          "origin_junction_id": "2455",
+          "destination_junction_id": "4725",
+          "public_signal_ids": [
+            "3614",
+            "3613",
+            "3189",
+            "3187",
+            "3186",
+            "3185"
+          ],
+          "area_m2": 150317.937,
+          "rendered_roof_area_m2": 20352.997,
+          "rendered_roof_area_percent": 13.54,
+          "extra_footprint_m2_from_separate_proposals": 520.416,
+          "coverage_percent_with_separate_proposals": 13.8862,
+          "objects": {
+            "signal_mounts": 41,
+            "crosswalk_centers": 28,
+            "pedestrian_signals": 35,
+            "separate_building_proposals": 4,
+            "separate_proposals_with_source_height_or_floors": 0
+          }
+        },
+        {
+          "origin_junction_id": "2465",
+          "destination_junction_id": "1492",
+          "public_signal_ids": [
+            "3600",
+            "3599"
+          ],
+          "area_m2": 66787.427,
+          "rendered_roof_area_m2": 8646.969,
+          "rendered_roof_area_percent": 12.947,
+          "extra_footprint_m2_from_separate_proposals": 1019.903,
+          "coverage_percent_with_separate_proposals": 14.4741,
+          "objects": {
+            "signal_mounts": 24,
+            "crosswalk_centers": 13,
+            "pedestrian_signals": 24,
+            "separate_building_proposals": 5,
+            "separate_proposals_with_source_height_or_floors": 0
+          }
+        },
+        {
+          "origin_junction_id": "4725",
+          "destination_junction_id": "2455",
+          "public_signal_ids": [
+            "3185",
+            "3186",
+            "3187",
+            "3189",
+            "3613",
+            "3614"
+          ],
+          "area_m2": 150281.617,
+          "rendered_roof_area_m2": 20553.675,
+          "rendered_roof_area_percent": 13.6768,
+          "extra_footprint_m2_from_separate_proposals": 518.553,
+          "coverage_percent_with_separate_proposals": 14.0218,
+          "objects": {
+            "signal_mounts": 41,
+            "crosswalk_centers": 28,
+            "pedestrian_signals": 35,
+            "separate_building_proposals": 4,
+            "separate_proposals_with_source_height_or_floors": 0
+          }
+        }
+      ]
+    }
+  }
+}

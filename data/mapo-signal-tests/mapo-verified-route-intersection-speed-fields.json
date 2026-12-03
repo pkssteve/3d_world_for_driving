@@ -1,0 +1,458 @@
+{
+  "scope": "C-ITS MAP intersection metadata and standard code conversion, spatially scoped to the verified route catalog.",
+  "source_page": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10144",
+  "source_field_definition": "https://t-data.seoul.go.kr/category/dataviewopenapi.do?data_id=10121",
+  "standard_speed_unit_reference": "https://webstore.ansi.org/preview-pages/SAE/preview_J2735_202409.pdf#page=87",
+  "conversion_kph_per_code": 0.072,
+  "routes": 386,
+  "intersections": 34,
+  "intersections_with_speed_codes": 27,
+  "route_metadata_counts": {
+    "all_sites_have_speed_codes": 360,
+    "any_site_has_more_than_one_distinct_speed": 294
+  },
+  "all_reported_speed_codes": [
+    416,
+    556,
+    694,
+    833
+  ],
+  "intersections_data": [
+    {
+      "intersection_id": "2259",
+      "name": "신수천주교회",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "",
+      "source_speed_field": "",
+      "vehicle_maximum_speed_codes": [],
+      "vehicle_maximum_speed_field_kph": []
+    },
+    {
+      "intersection_id": "23611",
+      "name": "월드컵파크1단지(연등)",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, vehicleMaxSpeed",
+      "source_speed_field": "833, 694",
+      "vehicle_maximum_speed_codes": [
+        694,
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968,
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "23672",
+      "name": "신수동서강빌딩(연등)",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "",
+      "source_speed_field": "",
+      "vehicle_maximum_speed_codes": [],
+      "vehicle_maximum_speed_field_kph": []
+    },
+    {
+      "intersection_id": "3083",
+      "name": "월드컵파크9단지입구",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "694",
+      "vehicle_maximum_speed_codes": [
+        694
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968
+      ]
+    },
+    {
+      "intersection_id": "3085",
+      "name": "월드컵파크708동앞",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "694",
+      "vehicle_maximum_speed_codes": [
+        694
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968
+      ]
+    },
+    {
+      "intersection_id": "3122",
+      "name": "월드컵파크11단지",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "694",
+      "vehicle_maximum_speed_codes": [
+        694
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968
+      ]
+    },
+    {
+      "intersection_id": "3185",
+      "name": "상암MBC",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3186",
+      "name": "상암SBS",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3187",
+      "name": "성암삼거리",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, vehicleMaxSpeed",
+      "source_speed_field": "833, 694",
+      "vehicle_maximum_speed_codes": [
+        694,
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968,
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3189",
+      "name": "중소기업DMC타워",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3585",
+      "name": "디지털미디어시티입구",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, vehicleMaxSpeed",
+      "source_speed_field": "833, 694",
+      "vehicle_maximum_speed_codes": [
+        694,
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968,
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3589",
+      "name": "상암동가스충전소",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, vehicleMaxSpeed",
+      "source_speed_field": "833, 416",
+      "vehicle_maximum_speed_codes": [
+        416,
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        29.952,
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3590",
+      "name": "월드컵파크7단지",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3592",
+      "name": "우리금융상암센터",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, vehicleMaxSpeed",
+      "source_speed_field": "833, 556",
+      "vehicle_maximum_speed_codes": [
+        556,
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        40.032,
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3593",
+      "name": "우리은행상암동지점",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "maxSpeedInSchoolZone, vehicleMaxSpeed",
+      "source_speed_field": "416, 556",
+      "vehicle_maximum_speed_codes": [
+        556
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        40.032
+      ]
+    },
+    {
+      "intersection_id": "3595",
+      "name": "월드컵파크6단지",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, vehicleMaxSpeed",
+      "source_speed_field": "833, 556",
+      "vehicle_maximum_speed_codes": [
+        556,
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        40.032,
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3598",
+      "name": "상암사보이시티DMC",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, vehicleMaxSpeed",
+      "source_speed_field": "833, 556",
+      "vehicle_maximum_speed_codes": [
+        556,
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        40.032,
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3599",
+      "name": "월드컵파크5단지",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3600",
+      "name": "디지털미디어시티",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, vehicleMaxSpeed",
+      "source_speed_field": "694, 833",
+      "vehicle_maximum_speed_codes": [
+        694,
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968,
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3602",
+      "name": "월드컵파크4단지",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, vehicleMaxSpeed",
+      "source_speed_field": "694, 833",
+      "vehicle_maximum_speed_codes": [
+        694,
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968,
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3603",
+      "name": "월드컵경기장사거리",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3607",
+      "name": "월드컵파크3단지",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, vehicleMaxSpeed",
+      "source_speed_field": "833, 694",
+      "vehicle_maximum_speed_codes": [
+        694,
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968,
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3608",
+      "name": "월드컵파크2단지",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "maxSpeedInSchoolZone, vehicleMaxSpeed",
+      "source_speed_field": "416, 694",
+      "vehicle_maximum_speed_codes": [
+        694
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968
+      ]
+    },
+    {
+      "intersection_id": "3610",
+      "name": "상암초교",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed, maxSpeedInSchoolZone",
+      "source_speed_field": "694, 694",
+      "vehicle_maximum_speed_codes": [
+        694
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        49.968
+      ]
+    },
+    {
+      "intersection_id": "3613",
+      "name": "수색역서측",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3614",
+      "name": "중동교",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3617",
+      "name": "상암사거리",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3619",
+      "name": "월드컵경기장",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "",
+      "source_speed_field": "",
+      "vehicle_maximum_speed_codes": [],
+      "vehicle_maximum_speed_field_kph": []
+    },
+    {
+      "intersection_id": "3667",
+      "name": "신촌기차역입구",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3850",
+      "name": "홍익지구대",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "",
+      "source_speed_field": "",
+      "vehicle_maximum_speed_codes": [],
+      "vehicle_maximum_speed_field_kph": []
+    },
+    {
+      "intersection_id": "3851",
+      "name": "메세나폴리스몰",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "",
+      "source_speed_field": "",
+      "vehicle_maximum_speed_codes": [],
+      "vehicle_maximum_speed_field_kph": []
+    },
+    {
+      "intersection_id": "3852",
+      "name": "합정역",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "vehicleMaxSpeed",
+      "source_speed_field": "833",
+      "vehicle_maximum_speed_codes": [
+        833
+      ],
+      "vehicle_maximum_speed_field_kph": [
+        59.976
+      ]
+    },
+    {
+      "intersection_id": "3863",
+      "name": "망원2주민센터입구",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "",
+      "source_speed_field": "",
+      "vehicle_maximum_speed_codes": [],
+      "vehicle_maximum_speed_field_kph": []
+    },
+    {
+      "intersection_id": "3867",
+      "name": "망원우체국",
+      "registered": "2026-10-20 01:31:12.000",
+      "source_type_field": "",
+      "source_speed_field": "",
+      "vehicle_maximum_speed_codes": [],
+      "vehicle_maximum_speed_field_kph": []
+    }
+  ],
+  "crossroads_sha256": "0f3e178a597dd05345ef0a9ef5d6ba1e317424f71ddff94f05c90fcf7a5248eb",
+  "route_catalog_sha256": "27d356b7d561d04dbc4d9711af4c7b5e038ae91fd7c318fe52d30405f18709db"
+}

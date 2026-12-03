@@ -1,0 +1,611 @@
+{
+  "scope": "Neighbor lane geometry and existing source lane links at the blocked joins.",
+  "fixture_sha256": "ba07aa90865ca45022db6e3167a82bade053372ed3844149b2e1c6cf39075086",
+  "blocked_join_count": 13,
+  "joins_with_geometric_neighbors": 0,
+  "joins_with_already_linked_geometric_neighbors": 0,
+  "joins_near_a_full_lateral_lane_width": 7,
+  "joins": [
+    {
+      "source": [
+        108618,
+        -1
+      ],
+      "target": [
+        73494,
+        -2
+      ],
+      "forward_choices": [
+        [
+          73494,
+          -2
+        ]
+      ],
+      "join_gap_m": 0.8863957547831152,
+      "result": "join_distance",
+      "source_road_name": ":cluster_13350702771_4586448292_4",
+      "target_road_name": "월드컵북로",
+      "abs_lateral_gap_m": 7.907724799649518e-05,
+      "longitudinal_gap_m": -0.8863957512557905,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "2597",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "76778",
+          "connecting_road": "108618",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": {
+        "source": [
+          108618,
+          -1
+        ],
+        "target": [
+          73494,
+          -3
+        ],
+        "distance_m": 3.320487165905741,
+        "already_native_link": false
+      }
+    },
+    {
+      "source": [
+        109912,
+        -1
+      ],
+      "target": [
+        71632,
+        -1
+      ],
+      "forward_choices": [
+        [
+          71632,
+          -1
+        ]
+      ],
+      "join_gap_m": 3.258685738273298,
+      "result": "join_distance",
+      "source_road_name": ":cluster_2881092106_2881092146_7",
+      "target_road_name": "성암로",
+      "abs_lateral_gap_m": 3.2574231503464426,
+      "longitudinal_gap_m": -0.09070369569562753,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "1612",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "75413",
+          "connecting_road": "109912",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": null
+    },
+    {
+      "source": [
+        109943,
+        -1
+      ],
+      "target": [
+        80292,
+        -1
+      ],
+      "forward_choices": [
+        [
+          80292,
+          -1
+        ]
+      ],
+      "join_gap_m": 3.201223515698586,
+      "result": "join_distance",
+      "source_road_name": ":cluster_2881092133_2881092169_14",
+      "target_road_name": "월드컵북로42길",
+      "abs_lateral_gap_m": 3.200790521836374,
+      "longitudinal_gap_m": 0.0526500976641906,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "1615",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "78807",
+          "connecting_road": "109943",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": null
+    },
+    {
+      "source": [
+        80177,
+        -3
+      ],
+      "target": [
+        83344,
+        -1
+      ],
+      "forward_choices": [
+        [
+          83344,
+          -1
+        ]
+      ],
+      "join_gap_m": 4.04170608521768,
+      "result": "join_distance",
+      "source_road_name": "월드컵로",
+      "target_road_name": ":13964732107_3",
+      "abs_lateral_gap_m": 1.0151817877093363,
+      "longitudinal_gap_m": 3.912134202349007,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "518",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "80177",
+          "connecting_road": "83344",
+          "from_to_lanes": [
+            [
+              -3,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": {
+        "source": [
+          80177,
+          -2
+        ],
+        "target": [
+          83344,
+          -1
+        ],
+        "distance_m": 4.480807929267025,
+        "already_native_link": false
+      }
+    },
+    {
+      "source": [
+        73714,
+        -3
+      ],
+      "target": [
+        99323,
+        -1
+      ],
+      "forward_choices": [
+        [
+          99323,
+          -1
+        ]
+      ],
+      "join_gap_m": 1.3987472926276412,
+      "result": "join_distance",
+      "source_road_name": "월드컵로",
+      "target_road_name": ":436830152_0",
+      "abs_lateral_gap_m": 0.00017668937779224958,
+      "longitudinal_gap_m": -1.3987472814679638,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "5554",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "73714",
+          "connecting_road": "99323",
+          "from_to_lanes": [
+            [
+              -3,
+              -1
+            ],
+            [
+              -4,
+              -2
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": {
+        "source": [
+          73714,
+          -3
+        ],
+        "target": [
+          99323,
+          -2
+        ],
+        "distance_m": 3.4921950803158137,
+        "already_native_link": false
+      }
+    },
+    {
+      "source": [
+        71628,
+        -1
+      ],
+      "target": [
+        109930,
+        -1
+      ],
+      "forward_choices": [
+        [
+          109931,
+          -1
+        ],
+        [
+          109930,
+          -1
+        ]
+      ],
+      "join_gap_m": 3.199952188923713,
+      "result": "join_distance",
+      "source_road_name": "월드컵북로42길",
+      "target_road_name": ":cluster_2881092133_2881092169_1",
+      "abs_lateral_gap_m": 3.1999521561269524,
+      "longitudinal_gap_m": -0.00045814422181744696,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "1615",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "71628",
+          "connecting_road": "109930",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        },
+        {
+          "incoming": "71628",
+          "connecting_road": "109931",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": null
+    },
+    {
+      "source": [
+        80296,
+        -1
+      ],
+      "target": [
+        109906,
+        -1
+      ],
+      "forward_choices": [
+        [
+          109906,
+          -1
+        ],
+        [
+          109905,
+          -1
+        ]
+      ],
+      "join_gap_m": 3.200011816459311,
+      "result": "join_distance",
+      "source_road_name": "성암로",
+      "target_road_name": ":cluster_2881092106_2881092146_1",
+      "abs_lateral_gap_m": 3.2000118020049984,
+      "longitudinal_gap_m": 0.000304151185017254,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "1612",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "80296",
+          "connecting_road": "109905",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        },
+        {
+          "incoming": "80296",
+          "connecting_road": "109906",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": null
+    },
+    {
+      "source": [
+        109946,
+        -1
+      ],
+      "target": [
+        71627,
+        -1
+      ],
+      "forward_choices": [
+        [
+          71627,
+          -1
+        ]
+      ],
+      "join_gap_m": 3.1988828160134677,
+      "result": "join_distance",
+      "source_road_name": ":cluster_2881092133_2881092169_17",
+      "target_road_name": "월드컵북로42길",
+      "abs_lateral_gap_m": 3.1988628919881186,
+      "longitudinal_gap_m": 0.011290210257691058,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "1615",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "75371",
+          "connecting_road": "109946",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": null
+    },
+    {
+      "source": [
+        80483,
+        -1
+      ],
+      "target": [
+        112200,
+        -1
+      ],
+      "forward_choices": [
+        [
+          112200,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.3718800295962478,
+      "result": "join_distance",
+      "source_road_name": "백범로10길",
+      "target_road_name": ":cluster_436853677_9946440068_8",
+      "abs_lateral_gap_m": 0.04315274423414532,
+      "longitudinal_gap_m": -0.3693678343840575,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "739",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "80483",
+          "connecting_road": "112200",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": null
+    },
+    {
+      "source": [
+        112200,
+        -1
+      ],
+      "target": [
+        74452,
+        -1
+      ],
+      "forward_choices": [
+        [
+          74452,
+          -1
+        ]
+      ],
+      "join_gap_m": 2.113138937961992,
+      "result": "join_distance",
+      "source_road_name": ":cluster_436853677_9946440068_8",
+      "target_road_name": "백범로",
+      "abs_lateral_gap_m": 1.394528338142449,
+      "longitudinal_gap_m": 1.587654523266568,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "739",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "80483",
+          "connecting_road": "112200",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": null
+    },
+    {
+      "source": [
+        72966,
+        -1
+      ],
+      "target": [
+        112201,
+        -1
+      ],
+      "forward_choices": [
+        [
+          112201,
+          -1
+        ]
+      ],
+      "join_gap_m": 3.19955231135175,
+      "result": "join_distance",
+      "source_road_name": "백범로",
+      "target_road_name": ":cluster_436853677_9946440068_9",
+      "abs_lateral_gap_m": 3.1995513085571483,
+      "longitudinal_gap_m": -0.0025331771684300453,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "739",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "72966",
+          "connecting_road": "112201",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": null
+    },
+    {
+      "source": [
+        99325,
+        -1
+      ],
+      "target": [
+        78615,
+        -2
+      ],
+      "forward_choices": [
+        [
+          78615,
+          -2
+        ]
+      ],
+      "join_gap_m": 0.2033014631374452,
+      "result": "join_distance",
+      "source_road_name": ":436830152_2",
+      "target_road_name": "월드컵로",
+      "abs_lateral_gap_m": 1.80148022854848e-05,
+      "longitudinal_gap_m": -0.20330146233928786,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "5554",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "72819",
+          "connecting_road": "99325",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -2,
+              -2
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": {
+        "source": [
+          99325,
+          -1
+        ],
+        "target": [
+          78615,
+          -3
+        ],
+        "distance_m": 3.2064196250803496,
+        "already_native_link": false
+      }
+    },
+    {
+      "source": [
+        80291,
+        -1
+      ],
+      "target": [
+        109939,
+        -1
+      ],
+      "forward_choices": [
+        [
+          109939,
+          -1
+        ],
+        [
+          109938,
+          -1
+        ]
+      ],
+      "join_gap_m": 3.199929395400597,
+      "result": "join_distance",
+      "source_road_name": "월드컵북로42길",
+      "target_road_name": ":cluster_2881092133_2881092169_10",
+      "abs_lateral_gap_m": 3.1999293170062346,
+      "longitudinal_gap_m": 0.0007083169107144904,
+      "source_forward_in_opendrive": true,
+      "native_forward_link": true,
+      "junction": "1615",
+      "published_source_connector_mappings": [
+        {
+          "incoming": "80291",
+          "connecting_road": "109938",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        },
+        {
+          "incoming": "80291",
+          "connecting_road": "109939",
+          "from_to_lanes": [
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "neighbor_lane_endpoints_under_limit": [],
+      "nearest_neighbor_candidate": null
+    }
+  ]
+}
