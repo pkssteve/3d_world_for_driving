@@ -747,6 +747,8 @@ Python의 openpyxl, pyproj, pyshp, NumPy와 Shapely가 필요합니다.
 정적 경로 계산이며 실제 차량의 정차 또는 보행자의 움직임은 측정하지 않았습니다.
 [서울 C-ITS 차로 및 노드](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10147) · [좌회전·보행 경로 검증](../data/mapo-signal-tests/mapo-sinsucheon-pedestrian-conflict-geometry.json)
 
+![신수천주교회에서 보행 경로와 좌회전 차량이 만나는 곳과 차량 신호 위치](media/mapo-sinsucheon-crossing-geometry.png)
+
 다음 명령은 기존 도로와 보도에서 해당 범위의 Recast 입력을 만듭니다. 이후 RecastBuilder로
 생성한 `.bin`을 `audit-mapo-navigation MapoGu.bin 4002.31914 3524.33273 3999.81155 3551.85236`에 지정하면
 이 두 위치의 Detour 경로와 횡단 폴리곤 수를 재현할 수 있습니다.
