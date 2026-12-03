@@ -1,0 +1,82 @@
+{
+  "scope": "Same 14 km/h CARLA 0.9.15 BasicAgent and route, with three reference waypoint distance floors.",
+  "fixture_sha256": "a4fb39b8aa184090f9ee3318aa7880177b4e3d09b2161648b97939e4b662b354",
+  "target_speed_kph": 14.0,
+  "conditions": {
+    "original-3.0m": {
+      "reference_waypoint_distance_floor_m": 3.0,
+      "passed": false,
+      "duration_s": 148.60000221431255,
+      "red_stop_bumper_clearance_m": [
+        4.026037216186523,
+        4.474180221557621,
+        3.9079055786132812
+      ],
+      "native_signal_count": 39,
+      "contact_count": 0,
+      "red_line_violation_count": 0,
+      "planned_lane_occupancy": {
+        "source_lane_sample_step_at_most_m": 0.125,
+        "lane_boundary_buffer_m": 0.05,
+        "evaluated_ticks": 2969,
+        "recorded_body_outside_ticks": 113,
+        "maximum_body_outside_area_m2": 2.412922659212108,
+        "maximum_center_error_m": 1.1960663971216745,
+        "largest_backwards_step_m": 0.00020662770100443595,
+        "nearer_non_route_labels": 64,
+        "max_center_error_when_nearer_non_route_label_m": 1.1960663971216745,
+        "net_forward_distance_m": 547.7043113008802
+      }
+    },
+    "before-1.4m": {
+      "reference_waypoint_distance_floor_m": 1.4,
+      "passed": false,
+      "duration_s": 148.85000221803784,
+      "red_stop_bumper_clearance_m": [
+        4.071628570556641,
+        4.338455200195316,
+        3.79083251953125
+      ],
+      "native_signal_count": 39,
+      "contact_count": 0,
+      "red_line_violation_count": 0,
+      "planned_lane_occupancy": {
+        "source_lane_sample_step_at_most_m": 0.125,
+        "lane_boundary_buffer_m": 0.05,
+        "evaluated_ticks": 2974,
+        "recorded_body_outside_ticks": 47,
+        "maximum_body_outside_area_m2": 0.20559630957631492,
+        "maximum_center_error_m": 0.5974477914841997,
+        "largest_backwards_step_m": 7.710853913067695e-05,
+        "nearer_non_route_labels": 37,
+        "max_center_error_when_nearer_non_route_label_m": 0.590827744835415,
+        "net_forward_distance_m": 547.8399866652229
+      }
+    },
+    "after-0.65m": {
+      "reference_waypoint_distance_floor_m": 0.65,
+      "passed": true,
+      "duration_s": 148.9000022187829,
+      "red_stop_bumper_clearance_m": [
+        4.027933120727539,
+        4.48348426818848,
+        3.8589019775390625
+      ],
+      "native_signal_count": 39,
+      "contact_count": 0,
+      "red_line_violation_count": 0,
+      "planned_lane_occupancy": {
+        "source_lane_sample_step_at_most_m": 0.125,
+        "lane_boundary_buffer_m": 0.05,
+        "evaluated_ticks": 2975,
+        "recorded_body_outside_ticks": 0,
+        "maximum_body_outside_area_m2": 0.0,
+        "maximum_center_error_m": 0.3847873248671574,
+        "largest_backwards_step_m": 0.00016833238237268233,
+        "nearer_non_route_labels": 23,
+        "max_center_error_when_nearer_non_route_label_m": 0.37513553213868184,
+        "net_forward_distance_m": 547.7710770650758
+      }
+    }
+  }
+}
