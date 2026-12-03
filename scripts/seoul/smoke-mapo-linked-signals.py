@@ -1,4 +1,4 @@
-"""Verify separate native signal groups and drive a lane through both stop lines."""
+"""Verify separate native signal groups and drive a lane through their stop lines."""
 
 import argparse
 from itertools import groupby
@@ -26,11 +26,15 @@ def set_red_except(world, lights, inventory, junctions, open_roads):
             state = carla.TrafficLightState.Green if go else carla.TrafficLightState.Red
             lights[identity].set_state(state)
             expected[identity] = str(state)
-    frame = world.tick()
-    actual = {identity: str(lights[identity].get_state()) for identity in expected}
-    if actual != expected:
-        raise ValueError("Native signal group states differ from the requested phase.")
-    return {"frame": frame, "open_roads_by_junction": open_roads, "observed_state_by_id": actual}
+    observed = []
+    for _ in range(5):
+        frame = world.tick()
+        actual = {identity: str(lights[identity].get_state()) for identity in expected}
+        observed.append({"frame": frame, "mismatches": {key: state for key, state in actual.items() if state != expected[key]}})
+        if actual == expected:
+            return {"frame": frame, "open_roads_by_junction": open_roads, "observed_state_by_id": actual,
+                    "native_state_settling_frames": observed}
+    raise ValueError(f"Native signal group states differ from the requested phase after five ticks: {observed}")
 
 
 def line_for(lights, stop):

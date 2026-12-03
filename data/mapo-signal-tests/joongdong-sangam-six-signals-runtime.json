@@ -1,0 +1,89 @@
+{
+  "scope": "One CARLA 0.9.15 BasicAgent reference car on the real-location six-signal fixture. A controlled green follows each measured red hold.",
+  "fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+  "elapsed_s": 340.30000507086515,
+  "target_speed_kph": 14.0,
+  "reference_waypoint_distance_floor_m": 0.65,
+  "native_signal_actor_matches": 12,
+  "commanded_phase_states": 7,
+  "verified_phase_readbacks": 84,
+  "route_completed": true,
+  "footprint_verified": true,
+  "contact_count": 0,
+  "red_line_violations": 0,
+  "planned_lane_occupancy": {
+    "source_lane_sample_step_at_most_m": 0.125,
+    "lane_boundary_buffer_m": 0.05,
+    "evaluated_ticks": 6800,
+    "recorded_body_outside_ticks": 0,
+    "maximum_body_outside_area_m2": 0.0,
+    "maximum_center_error_m": 0.03268380809001543,
+    "largest_backwards_step_m": 0.00012244273943906592,
+    "nearer_non_route_labels": 17,
+    "max_center_error_when_nearer_non_route_label_m": 0.02624903870449409,
+    "net_forward_distance_m": 1260.1719913873296
+  },
+  "red_holds": [
+    {
+      "geographic_site": "3614",
+      "fixture_signal_id": "cits_3614_60_80350",
+      "simulation_s": 5.15000007674098,
+      "bumper_gap_m": 4.104862213134766,
+      "native_road_lane": [
+        80350,
+        -1
+      ]
+    },
+    {
+      "geographic_site": "3613",
+      "fixture_signal_id": "cits_3613_60_80333",
+      "simulation_s": 47.4500007070601,
+      "bumper_gap_m": 4.157867431640632,
+      "native_road_lane": [
+        80333,
+        -1
+      ]
+    },
+    {
+      "geographic_site": "3189",
+      "fixture_signal_id": "cits_3189_60_80295",
+      "simulation_s": 101.65000151470304,
+      "bumper_gap_m": 4.129364013671875,
+      "native_road_lane": [
+        80295,
+        -1
+      ]
+    },
+    {
+      "geographic_site": "3187",
+      "fixture_signal_id": "cits_3187_60_80300",
+      "simulation_s": 195.55000291392207,
+      "bumper_gap_m": 4.159400939941406,
+      "native_road_lane": [
+        80300,
+        -1
+      ]
+    },
+    {
+      "geographic_site": "3186",
+      "fixture_signal_id": "cits_3186_60_80301",
+      "simulation_s": 248.50000370293856,
+      "bumper_gap_m": 4.050743103027344,
+      "native_road_lane": [
+        80301,
+        -1
+      ]
+    },
+    {
+      "geographic_site": "3185",
+      "fixture_signal_id": "cits_3185_60_80302",
+      "simulation_s": 329.2500049062073,
+      "bumper_gap_m": 4.108161926269531,
+      "native_road_lane": [
+        80302,
+        -1
+      ]
+    }
+  ],
+  "runtime_report_sha256": "5fb4e1789a2c0d47bede0f674be9cd4ece00f1a4fd97122e60cb0043ab273920"
+}
