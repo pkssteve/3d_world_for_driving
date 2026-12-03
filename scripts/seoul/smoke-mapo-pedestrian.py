@@ -24,16 +24,16 @@ def horizontal_distance(first, second):
     return hypot(first[0] - second[0], first[1] - second[1])
 
 
-def generate_world(client, opendrive, *, vertex_distance=2., extra_width=.6, smooth_junctions=False):
+def generate_world(client, opendrive, *, vertex_distance=2., extra_width=.6, smooth_junctions=False, mesh_visibility=False):
     world = client.get_world()
     settings = world.get_settings()
     settings.synchronous_mode = True
-    settings.no_rendering_mode = True
+    settings.no_rendering_mode = not mesh_visibility
     settings.fixed_delta_seconds = .05
     world.apply_settings(settings)
     parameters = carla.OpendriveGenerationParameters(vertex_distance=vertex_distance, max_road_length=70.,
                                                       wall_height=0., additional_width=extra_width,
-                                                      smooth_junctions=smooth_junctions, enable_mesh_visibility=False)
+                                                      smooth_junctions=smooth_junctions, enable_mesh_visibility=mesh_visibility)
     client.generate_opendrive_world(opendrive.decode("utf-8"), parameters, reset_settings=False)
 
 
@@ -144,6 +144,7 @@ def main():
     parser.add_argument("--vertex-distance-m", type=float, default=2.)
     parser.add_argument("--junction-extra-width-m", type=float, default=.6)
     parser.add_argument("--smooth-junctions", action="store_true")
+    parser.add_argument("--visible-mesh", action="store_true", help="Render the generated procedural road for sensor tests.")
     parser.add_argument("--nav", type=Path)
     parser.add_argument("--nav-bounds", type=Path)
     parser.add_argument("--detour-report", type=Path)
@@ -158,6 +159,8 @@ def main():
         parser.error("Choose a positive vertex distance and a nonnegative junction width extension.")
     if not args.generate_only and None in (args.nav, args.nav_bounds, args.detour_report, args.report):
         parser.error("Probing requires --nav, --nav-bounds, --detour-report, and --report.")
+    if args.visible_mesh and not args.generate_only:
+        parser.error("The visible mesh option applies only when generating an isolated map.")
     args.cache.mkdir(parents=True, exist_ok=True)
     client = carla.Client("127.0.0.1", args.port)
     client.set_timeout(45.)
@@ -166,7 +169,8 @@ def main():
     source = args.opendrive.read_bytes()
     if args.generate_only:
         generate_world(client, source, vertex_distance=args.vertex_distance_m,
-                       extra_width=args.junction_extra_width_m, smooth_junctions=args.smooth_junctions)
+                       extra_width=args.junction_extra_width_m, smooth_junctions=args.smooth_junctions,
+                       mesh_visibility=args.visible_mesh)
     else:
         probe(client, args, source)
 
