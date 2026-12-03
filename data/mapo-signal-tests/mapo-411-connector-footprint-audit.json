@@ -1,0 +1,491 @@
+{
+  "scope": "Static centered vehicle footprints. Route topology was verified independently and the body audit covers the connector and one meter on either side.",
+  "unmodified": {
+    "fixture_sha256": "916281e495ca62258e7d402a34f13b1319694ba973cef5a044cba28ce6242619",
+    "scope": "Centered static poses at native connectors and adjoining end sections.",
+    "route_count": 411,
+    "route_count_without_connector_context": 0,
+    "route_count_with_all_sampled_connectors_measured_inside": 256,
+    "route_count_with_outside_poses": 150,
+    "route_count_with_unmeasured_contexts": 36,
+    "connector_contexts": 632,
+    "measured_contexts": 623,
+    "contexts_with_outside_poses": 74,
+    "pose_count": 39497,
+    "outside_poses": 1789,
+    "max_outside_area_m2": 5.138717028455096,
+    "context_m_each_side": 4.0,
+    "body_lateral_width_m": 2.163450002670288,
+    "sample_spacing_m": 0.25,
+    "footprint_margin_beyond_connector_m": 1.0,
+    "ribbon_sample_spacing_m": 0.125,
+    "ribbon_buffer_m": 0.05,
+    "outside_threshold_m2": 1e-05
+  },
+  "locally_corrected": {
+    "fixture_sha256": "2f09ab01707a3d22824a71c177ee089f72e3882c45884968d4333fb88e81faaf",
+    "scope": "Centered static poses at native connectors and adjoining end sections.",
+    "route_count": 411,
+    "route_count_without_connector_context": 0,
+    "route_count_with_all_sampled_connectors_measured_inside": 259,
+    "route_count_with_outside_poses": 147,
+    "route_count_with_unmeasured_contexts": 36,
+    "connector_contexts": 632,
+    "measured_contexts": 623,
+    "contexts_with_outside_poses": 73,
+    "pose_count": 39504,
+    "outside_poses": 1771,
+    "max_outside_area_m2": 2.314795369452521,
+    "context_m_each_side": 4.0,
+    "body_lateral_width_m": 2.163450002670288,
+    "sample_spacing_m": 0.25,
+    "footprint_margin_beyond_connector_m": 1.0,
+    "ribbon_sample_spacing_m": 0.125,
+    "ribbon_buffer_m": 0.05,
+    "outside_threshold_m2": 1e-05
+  },
+  "unmodified_report_gzip_sha256": "f91f77e2d4d0e2aa48634f1bff9abdcb452f1c4fa3b6bd89c4e1d149ebab5bbd",
+  "corrected_report_gzip_sha256": "87c033fecfd22c48a6fe6669ce75fefd5045aa0660c14c2f20c6325cbf6652c1",
+  "focused_mangwon_83344": {
+    "before": {
+      "approach": [
+        [
+          [
+            80177,
+            -3
+          ],
+          0.5311554899999997,
+          4.53115549
+        ]
+      ],
+      "connector": [
+        83344,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            66308,
+            -2
+          ],
+          0.0,
+          4.0
+        ]
+      ],
+      "route_indices": [
+        408,
+        409,
+        410
+      ],
+      "tests": 42,
+      "outside_poses": 18,
+      "max_outside_area_m2": 5.138717028455096,
+      "worst_segment": "approach",
+      "worst_lane": [
+        80177,
+        -3
+      ],
+      "worst_s_m": 4.53105549,
+      "worst_lane_width_m": 3.2
+    },
+    "after": {
+      "approach": [
+        [
+          [
+            80177,
+            -3
+          ],
+          0.5311554899999997,
+          4.53115549
+        ]
+      ],
+      "connector": [
+        83344,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            66308,
+            -2
+          ],
+          0.0,
+          4.0
+        ]
+      ],
+      "route_indices": [
+        408,
+        409,
+        410
+      ],
+      "tests": 53,
+      "outside_poses": 0,
+      "max_outside_area_m2": 0.0,
+      "worst_segment": "approach",
+      "worst_lane": [
+        80177,
+        -3
+      ],
+      "worst_s_m": 3.5311554899999997,
+      "worst_lane_width_m": 3.2
+    }
+  },
+  "worst_vehicle_footprint_pose_after_width_counts": {
+    "1.6": 19
+  },
+  "corrected_worst_cases": [
+    {
+      "approach": [
+        [
+          [
+            71633,
+            -1
+          ],
+          2.40803765,
+          6.40803765
+        ]
+      ],
+      "connector": [
+        109914,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            67446,
+            -1
+          ],
+          0.0,
+          4.0
+        ]
+      ],
+      "route_indices": [
+        226,
+        228
+      ],
+      "tests": 125,
+      "outside_poses": 98,
+      "max_outside_area_m2": 2.314795369452521,
+      "worst_segment": "departure",
+      "worst_lane": [
+        67446,
+        -1
+      ],
+      "worst_s_m": 0.5,
+      "worst_lane_width_m": 1.6
+    },
+    {
+      "approach": [
+        [
+          [
+            100285,
+            -1
+          ],
+          7.10511684,
+          9.70770233
+        ],
+        [
+          [
+            75409,
+            -1
+          ],
+          0.0,
+          1.39741451
+        ]
+      ],
+      "connector": [
+        87797,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            75410,
+            -1
+          ],
+          0.0,
+          4.0
+        ]
+      ],
+      "route_indices": [
+        74,
+        187,
+        188,
+        207,
+        208,
+        386,
+        387,
+        389,
+        390
+      ],
+      "tests": 72,
+      "outside_poses": 72,
+      "max_outside_area_m2": 2.2208353469448605,
+      "worst_segment": "connector",
+      "worst_lane": [
+        87797,
+        -1
+      ],
+      "worst_s_m": 11.405536443606557,
+      "worst_lane_width_m": 1.6
+    },
+    {
+      "approach": [
+        [
+          [
+            67443,
+            -1
+          ],
+          25.81191399,
+          29.81191399
+        ]
+      ],
+      "connector": [
+        87791,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            67442,
+            -1
+          ],
+          0.0,
+          1.39741451
+        ],
+        [
+          [
+            100280,
+            -1
+          ],
+          0.0,
+          2.60258549
+        ]
+      ],
+      "route_indices": [
+        226,
+        391,
+        393
+      ],
+      "tests": 72,
+      "outside_poses": 72,
+      "max_outside_area_m2": 2.2208351018207777,
+      "worst_segment": "connector",
+      "worst_lane": [
+        87791,
+        -1
+      ],
+      "worst_s_m": 3.7191966663934424,
+      "worst_lane_width_m": 1.6
+    },
+    {
+      "approach": [
+        [
+          [
+            75407,
+            -1
+          ],
+          2.21655802,
+          6.21655802
+        ]
+      ],
+      "connector": [
+        100297,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            75408,
+            -1
+          ],
+          0.0,
+          4.0
+        ]
+      ],
+      "route_indices": [
+        74,
+        187,
+        188,
+        207,
+        208,
+        386,
+        387,
+        389,
+        390
+      ],
+      "tests": 49,
+      "outside_poses": 49,
+      "max_outside_area_m2": 2.220830364549643,
+      "worst_segment": "connector",
+      "worst_lane": [
+        100297,
+        -1
+      ],
+      "worst_s_m": 8.129699472631579,
+      "worst_lane_width_m": 1.6
+    },
+    {
+      "approach": [
+        [
+          [
+            67441,
+            -1
+          ],
+          36.09462309,
+          40.09462309
+        ]
+      ],
+      "connector": [
+        100292,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            67440,
+            -1
+          ],
+          0.0,
+          4.0
+        ]
+      ],
+      "route_indices": [
+        226,
+        391,
+        393
+      ],
+      "tests": 49,
+      "outside_poses": 49,
+      "max_outside_area_m2": 2.2208286435039186,
+      "worst_segment": "connector",
+      "worst_lane": [
+        100292,
+        -1
+      ],
+      "worst_s_m": 1.2317726473684212,
+      "worst_lane_width_m": 1.6
+    },
+    {
+      "approach": [
+        [
+          [
+            87791,
+            -1
+          ],
+          12.522147619999998,
+          15.12473311
+        ],
+        [
+          [
+            67442,
+            -1
+          ],
+          0.0,
+          1.39741451
+        ]
+      ],
+      "connector": [
+        100280,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            67441,
+            -1
+          ],
+          0.0,
+          4.0
+        ]
+      ],
+      "route_indices": [
+        226,
+        391,
+        393
+      ],
+      "tests": 50,
+      "outside_poses": 50,
+      "max_outside_area_m2": 2.220805595720119,
+      "worst_segment": "connector",
+      "worst_lane": [
+        100280,
+        -1
+      ],
+      "worst_s_m": 8.463125108205128,
+      "worst_lane_width_m": 1.6
+    },
+    {
+      "approach": [
+        [
+          [
+            75408,
+            -1
+          ],
+          36.09462309,
+          40.09462309
+        ]
+      ],
+      "connector": [
+        100285,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            75409,
+            -1
+          ],
+          0.0,
+          1.39741451
+        ],
+        [
+          [
+            87797,
+            -1
+          ],
+          0.0,
+          2.60258549
+        ]
+      ],
+      "route_indices": [
+        74,
+        187,
+        188,
+        207,
+        208,
+        386,
+        387,
+        389,
+        390
+      ],
+      "tests": 50,
+      "outside_poses": 50,
+      "max_outside_area_m2": 2.220804528487146,
+      "worst_segment": "connector",
+      "worst_lane": [
+        100285,
+        -1
+      ],
+      "worst_s_m": 1.2445772217948718,
+      "worst_lane_width_m": 1.6
+    }
+  ],
+  "width_source": {
+    "osm_way": 284368526,
+    "highway": "residential",
+    "lanes": 1,
+    "width_tag_present": false,
+    "source_url": "https://www.openstreetmap.org/way/284368526"
+  },
+  "limitations": [
+    "A valid native lane connection is established separately from the physical footprint.",
+    "The car is centered at each pose and does not choose steering. Poses outside the specified lane ribbons do not show a collision.",
+    "Nine contexts with invalid or self-intersecting native surfaces are excluded from footprint measurement."
+  ],
+  "archive": {
+    "filename": "mapo-route-connector-footprints.zip",
+    "bytes": 52114,
+    "sha256": "b5d97ec532c9beb8fdffe23f9758054faf1644194b68ae4749fd3cd9b35f4d65"
+  }
+}
