@@ -1,0 +1,229 @@
+{
+  "scope": "Offline historic data feasibility analysis, no historic vehicle replay.",
+  "archive_source": {
+    "archive_bytes": 1062644720,
+    "archive_sha256": "d6b23fbe03b3a65d9fd58db2cf66434296cdeb33f5a82c544a70ae317d8179c5",
+    "csv_entry": "signalPhaseTimeFusion.csv",
+    "csv_crc32": "255df57b",
+    "csv_uncompressed_bytes": 13687538719,
+    "source_rows": 38470153,
+    "source_rows_per_requested_junction": {
+      "3185": 15681,
+      "3186": 15555,
+      "3187": 14805,
+      "3189": 15906,
+      "3613": 14554,
+      "3614": 15116
+    },
+    "sample_rows_per_junction": {
+      "3185": 601,
+      "3186": 480,
+      "3187": 660,
+      "3189": 715,
+      "3613": 720,
+      "3614": 660
+    },
+    "selected_windows_utc_ms": [
+      [
+        1796166000000,
+        1796166960000
+      ]
+    ],
+    "source_url": "https://t-data.seoul.go.kr/dataprovide/download.do?id=16370",
+    "selected_window_labels_kst": [
+      [
+        "2026-12-02T08:00:00",
+        "2026-12-02T08:16:00"
+      ]
+    ],
+    "source_filename": "attachment;filename=\"signalPhaseTimeFusion_20261202.zip\";",
+    "licence": "Seoul T-DATA, attribution required (BY)"
+  },
+  "sample_sha256": "18013cd6c14ac6279a1b833f6b2378698af0e8635c616637dc4f3f2a87b0fc48",
+  "max_observation_gap_ms": 2200,
+  "controlled_runtime_s": 340.30000507086515,
+  "route_signal_sites": [
+    "3614",
+    "3613",
+    "3189",
+    "3187",
+    "3186",
+    "3185"
+  ],
+  "field_observations": [
+    {
+      "site": "3614",
+      "field": "ET_STSG_STAT_NM",
+      "sample_count": 660,
+      "device_count": 1,
+      "counts_by_original_state_value": {
+        "": 660
+      },
+      "conflicting_time_samples": 0,
+      "maximum_known_contiguous_s": 0,
+      "continuous_known_color_runs": 0
+    },
+    {
+      "site": "3614",
+      "field": "SE_STSG_STAT_NM",
+      "sample_count": 660,
+      "device_count": 1,
+      "counts_by_original_state_value": {
+        "stop-and-remain": 179,
+        "protected-movement-allowed": 466,
+        "protected-clearance": 15
+      },
+      "conflicting_time_samples": 0,
+      "maximum_known_contiguous_s": 298.961,
+      "continuous_known_color_runs": 4
+    },
+    {
+      "site": "3613",
+      "field": "SE_STSG_STAT_NM",
+      "sample_count": 720,
+      "device_count": 1,
+      "counts_by_original_state_value": {
+        "protected-movement-allowed": 404,
+        "protected-clearance": 36,
+        "stop-and-remain": 280
+      },
+      "conflicting_time_samples": 0,
+      "maximum_known_contiguous_s": 419.554,
+      "continuous_known_color_runs": 3
+    },
+    {
+      "site": "3189",
+      "field": "SE_STSG_STAT_NM",
+      "sample_count": 715,
+      "device_count": 1,
+      "counts_by_original_state_value": {
+        "stop-and-remain": 204,
+        "protected-movement-allowed": 493,
+        "protected-clearance": 18
+      },
+      "conflicting_time_samples": 0,
+      "maximum_known_contiguous_s": 299.017,
+      "continuous_known_color_runs": 4
+    },
+    {
+      "site": "3187",
+      "field": "SE_STSG_STAT_NM",
+      "sample_count": 660,
+      "device_count": 1,
+      "counts_by_original_state_value": {
+        "protected-movement-allowed": 425,
+        "protected-clearance": 27,
+        "stop-and-remain": 208
+      },
+      "conflicting_time_samples": 0,
+      "maximum_known_contiguous_s": 358.877,
+      "continuous_known_color_runs": 4
+    },
+    {
+      "site": "3186",
+      "field": "SE_STSG_STAT_NM",
+      "sample_count": 480,
+      "device_count": 1,
+      "counts_by_original_state_value": {
+        "stop-and-remain": 247,
+        "protected-movement-allowed": 216,
+        "protected-clearance": 17
+      },
+      "conflicting_time_samples": 0,
+      "maximum_known_contiguous_s": 299.027,
+      "continuous_known_color_runs": 3
+    },
+    {
+      "site": "3185",
+      "field": "ET_STSG_STAT_NM",
+      "sample_count": 601,
+      "device_count": 1,
+      "counts_by_original_state_value": {
+        "": 601
+      },
+      "conflicting_time_samples": 0,
+      "maximum_known_contiguous_s": 0,
+      "continuous_known_color_runs": 0
+    },
+    {
+      "site": "3185",
+      "field": "SE_STSG_STAT_NM",
+      "sample_count": 601,
+      "device_count": 1,
+      "counts_by_original_state_value": {
+        "stop-and-remain": 265,
+        "protected-movement-allowed": 308,
+        "protected-clearance": 28
+      },
+      "conflicting_time_samples": 0,
+      "maximum_known_contiguous_s": 299.718,
+      "continuous_known_color_runs": 4
+    }
+  ],
+  "field_resolution_rule": "A supported field must agree with the terminal geometry and independently provide all three known states. An alternative field may pass if it gives exactly the same observed states.",
+  "sites_with_two_candidate_fields": [
+    {
+      "site": "3614",
+      "fields": [
+        "ET_STSG_STAT_NM",
+        "SE_STSG_STAT_NM"
+      ],
+      "shared_valid_time_samples": 0,
+      "disagreement_samples": 0,
+      "terminal_direction_evidence": {
+        "native_inbound_origin_bearing_deg": -38.95,
+        "published_lane_nodes_approach_bearing_deg": [
+          -37.65,
+          -37.5
+        ],
+        "published_ingress_lanes": [
+          "41.0",
+          "42.0"
+        ],
+        "check": "Public node 53 of each lane, 13.60\u201313.69 m before the native entrance."
+      }
+    },
+    {
+      "site": "3185",
+      "fields": [
+        "ET_STSG_STAT_NM",
+        "SE_STSG_STAT_NM"
+      ],
+      "shared_valid_time_samples": 0,
+      "disagreement_samples": 0,
+      "terminal_direction_evidence": {
+        "native_inbound_origin_bearing_deg": -31.03,
+        "published_lane_nodes_approach_bearing_deg": [
+          -31.4,
+          -31.4
+        ],
+        "published_ingress_lanes": [
+          "41.0",
+          "42.0"
+        ],
+        "check": "Public node 52 of each lane, 23.33\u201323.45 m before the native entrance."
+      }
+    }
+  ],
+  "selected_fields": {
+    "3614": "SE_STSG_STAT_NM",
+    "3613": "SE_STSG_STAT_NM",
+    "3189": "SE_STSG_STAT_NM",
+    "3187": "SE_STSG_STAT_NM",
+    "3186": "SE_STSG_STAT_NM",
+    "3185": "SE_STSG_STAT_NM"
+  },
+  "shared_contiguous_windows": [
+    {
+      "start_kst": "2026-12-02T08:04:00.314000+09:00",
+      "end_kst": "2026-12-02T08:04:59.459000+09:00",
+      "duration_s": 59.145
+    },
+    {
+      "start_kst": "2026-12-02T08:13:00.414000+09:00",
+      "end_kst": "2026-12-02T08:14:59.230000+09:00",
+      "duration_s": 118.816
+    }
+  ],
+  "screened_schedule": null
+}

@@ -152,6 +152,12 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 
 ![중동교부터 상암MBC까지의 원본 차로 중심과 CARLA 기준 차량 주행 경로](media/mapo-joongdong-sangam-six-signals.png)
 
+### 여섯 직진 신호의 과거 관측 가능 범위
+
+서울시 합성 SPaT 원본 `signalPhaseTimeFusion_20261202.zip` 전체 1,062,644,720바이트와 CSV 38,470,153행의 CRC를 확인했습니다. 2026년 12월 2일 08:00–08:16 KST에 여섯 교차로의 직진 방향에서 관측한 적·황·녹 상태는 3,836건입니다. 중동교와 상암MBC의 동쪽 직진 필드는 각각 660건과 601건에서 비어 있었습니다. 두 교차로는 정지선에 가까운 공개 차로 노드의 방위와 네이티브 접근 방향이 남동쪽에 일치했고, 남동쪽 직진 필드는 세 상태를 제공했습니다. [서울시 합성 SPaT 자료](https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10382) · [공식 ZIP](https://t-data.seoul.go.kr/dataprovide/download.do?id=16370) · [방위와 관측 창 검증](../data/mapo-signal-tests/joongdong-sangam-six-signals-spat-coverage.json)
+
+여섯 접근로에서 연속 관측 간격이 2.2초를 넘지 않는 최장 공통 창은 08:13:00.414–08:14:59.230 KST의 118.816초입니다. 통제 주행은 340.30초가 걸렸으므로 이 시간대에는 전체 역사 재생에 필요한 관측 길이가 확보되지 않았습니다. 전체 역사 재생에는 여섯 방향을 연속으로 관측한 더 긴 시간대가 필요합니다.
+
 ## 재현 자료
 
 | 도구 | 입력과 결과 |
