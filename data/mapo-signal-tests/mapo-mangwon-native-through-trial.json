@@ -1,0 +1,206 @@
+{
+  "scope": "CARLA reference vehicle and procedural road, isolated test",
+  "stages": {
+    "original": {
+      "native_signals": 8,
+      "expected_native_signals": 8,
+      "native_lane_associations_passed": 8,
+      "surface": {
+        "rays": 123,
+        "within_0_20_m": 123,
+        "rays_with_any_hit": 123,
+        "maximum_closest_hit_height_difference_m": 3.0517577442878974e-07
+      },
+      "passed": null,
+      "observed_red_holds": [],
+      "observed_signal_phase_changes": null,
+      "goal": null,
+      "last_sample": null,
+      "recorded_contact_events": null,
+      "red_crossings": null,
+      "vehicle_occupancy": null
+    },
+    "aligned": {
+      "native_signals": 8,
+      "expected_native_signals": 8,
+      "native_lane_associations_passed": 8,
+      "surface": {
+        "rays": 129,
+        "within_0_20_m": 129,
+        "rays_with_any_hit": 129,
+        "maximum_closest_hit_height_difference_m": 3.0517577442878974e-07
+      },
+      "passed": true,
+      "observed_red_holds": [
+        {
+          "junction": "1567",
+          "bumper_clearance_m": 3.3342761993408203,
+          "sim_s": 3.7000000551342964
+        },
+        {
+          "junction": "519",
+          "bumper_clearance_m": 4.188000679016113,
+          "sim_s": 117.05000174418092
+        }
+      ],
+      "observed_signal_phase_changes": [
+        {
+          "frame": 68,
+          "open_roads_by_junction": {},
+          "observed_state_by_id": {
+            "cits_3867_20_68328": "Red",
+            "cits_3867_40_76529": "Red",
+            "cits_3867_60_76483": "Red",
+            "cits_3867_80_66308": "Red",
+            "cits_3863_50_75299": "Red",
+            "cits_3863_60_73719": "Red",
+            "cits_3863_70_76463": "Red",
+            "cits_3863_80_73713": "Red"
+          },
+          "native_state_settling_frames": [
+            {
+              "frame": 68,
+              "mismatches": {}
+            }
+          ]
+        },
+        {
+          "frame": 153,
+          "open_roads_by_junction": {
+            "1567": 73713
+          },
+          "observed_state_by_id": {
+            "cits_3867_20_68328": "Red",
+            "cits_3867_40_76529": "Red",
+            "cits_3867_60_76483": "Red",
+            "cits_3867_80_66308": "Red",
+            "cits_3863_50_75299": "Red",
+            "cits_3863_60_73719": "Red",
+            "cits_3863_70_76463": "Red",
+            "cits_3863_80_73713": "Green"
+          },
+          "native_state_settling_frames": [
+            {
+              "frame": 153,
+              "mismatches": {}
+            }
+          ]
+        },
+        {
+          "frame": 2420,
+          "open_roads_by_junction": {
+            "519": 66308
+          },
+          "observed_state_by_id": {
+            "cits_3867_20_68328": "Red",
+            "cits_3867_40_76529": "Red",
+            "cits_3867_60_76483": "Red",
+            "cits_3867_80_66308": "Green",
+            "cits_3863_50_75299": "Red",
+            "cits_3863_60_73719": "Red",
+            "cits_3863_70_76463": "Red",
+            "cits_3863_80_73713": "Red"
+          },
+          "native_state_settling_frames": [
+            {
+              "frame": 2420,
+              "mismatches": {}
+            }
+          ]
+        }
+      ],
+      "goal": {
+        "frame": 2690,
+        "sim_time_s": 130.60000194609165,
+        "reference_detected_red_signal_id": null,
+        "xyz_m": [
+          1698.77001953125,
+          2384.55615234375,
+          0.0016778944991528988
+        ],
+        "front_xyz_m": [
+          1700.179443359375,
+          2386.52978515625,
+          0.001680785440839827
+        ],
+        "road_lane_s": [
+          68306,
+          -2,
+          20.098087310791033
+        ],
+        "front_road_lane_s": [
+          68306,
+          -2,
+          22.523307800292987
+        ],
+        "speed_mps": 3.8310706615448,
+        "signal": null,
+        "signal_state": "Green",
+        "steering": 0.0001821345358621329,
+        "throttle": 0.20260779559612274,
+        "brake": 0.0,
+        "planned_lane_occupancy": {
+          "progress_m": 487.60605297177614,
+          "center_error_m": 0.0010676511794574758,
+          "body_outside_area_m2": 0.0
+        }
+      },
+      "last_sample": {
+        "frame": 2690,
+        "sim_time_s": 130.60000194609165,
+        "reference_detected_red_signal_id": null,
+        "xyz_m": [
+          1698.77001953125,
+          2384.55615234375,
+          0.0016778944991528988
+        ],
+        "front_xyz_m": [
+          1700.179443359375,
+          2386.52978515625,
+          0.001680785440839827
+        ],
+        "road_lane_s": [
+          68306,
+          -2,
+          20.098087310791033
+        ],
+        "front_road_lane_s": [
+          68306,
+          -2,
+          22.523307800292987
+        ],
+        "speed_mps": 3.8310706615448,
+        "signal": null,
+        "signal_state": "Green",
+        "steering": 0.0001821345358621329,
+        "throttle": 0.20260779559612274,
+        "brake": 0.0,
+        "planned_lane_occupancy": {
+          "progress_m": 487.60605297177614,
+          "center_error_m": 0.0010676511794574758,
+          "body_outside_area_m2": 0.0
+        }
+      },
+      "recorded_contact_events": [],
+      "red_crossings": [],
+      "vehicle_occupancy": {
+        "source_lane_sample_step_at_most_m": 0.125,
+        "lane_boundary_buffer_m": 0.05,
+        "evaluated_ticks": 2610,
+        "recorded_body_outside_ticks": 0,
+        "maximum_body_outside_area_m2": 0.0,
+        "maximum_center_error_m": 0.4102647351179759,
+        "largest_backwards_step_m": 6.593798383391913e-05,
+        "nearer_non_route_labels": 20,
+        "max_center_error_when_nearer_non_route_label_m": 0.0948502019344543,
+        "net_forward_distance_m": 484.60613327239616
+      }
+    }
+  },
+  "renderer_release": "M33 CARLA renderer released 2026-12-03T17:06:00.573Z (port 2820, PID 282332)",
+  "archive": {
+    "name": "mapo-mangwon-native-through-trial.zip",
+    "bytes": 244006,
+    "sha256": "fa9fbf3500b752569a83d50c2e23673280456db1436f35155f37bdde650d53fb"
+  }
+}

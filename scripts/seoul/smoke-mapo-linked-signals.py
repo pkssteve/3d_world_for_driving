@@ -80,8 +80,11 @@ def drive(world, network, lights, inventory, source, route, report, path, args):
     stops = route["stops"]
     if not stops or len({stop["junction_id"] for stop in stops}) != len(stops):
         raise ValueError("Provide at least one stop line, with at most one per junction.")
-    groups = {group["junction_id"]: group["signal_ids"] for group in source["junctions"]}
-    phases = [set_red_except(world, lights, inventory, source["junctions"], {})]
+    junctions = source.get("junctions")
+    if junctions is None:
+        junctions = [{"junction_id": source["junction_id"], "signal_ids": list(inventory)}]
+    groups = {group["junction_id"]: group["signal_ids"] for group in junctions}
+    phases = [set_red_except(world, lights, inventory, junctions, {})]
     for stop in stops:
         group = groups[stop["junction_id"]]
         stop["signal_ids_on_approach"] = sorted(key for key in group if inventory[key]["road_id"] == stop["road_id"])
@@ -149,7 +152,7 @@ def drive(world, network, lights, inventory, source, route, report, path, args):
                 stationary_steps = stationary_steps + 1 if waiting else 0
                 if stationary_steps == 20:
                     stop["red_hold"] = {"bumper_distance_m": distance, **row}
-                    phase = set_red_except(world, lights, inventory, source["junctions"],
+                    phase = set_red_except(world, lights, inventory, junctions,
                                            {stop["junction_id"]: stop["road_id"]})
                     stop["green_frame"] = phase["frame"]
                     phases.append(phase)
