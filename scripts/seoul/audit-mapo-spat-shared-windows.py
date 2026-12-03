@@ -14,6 +14,7 @@ from _output import write_json
 
 GREEN_MARGIN_MS = 3000
 FINISH_MARGIN_MS = 15000
+MAX_CLOCK_DIFFERENCE_MS = 1000
 
 
 def local_time(timestamp):
@@ -30,19 +31,20 @@ def read_states(sample, fields, source):
             if site not in fields:
                 continue
             when = int(row["TRSM_UTC_TIME"])
+            registered = datetime.fromisoformat(row["REG_DT"]).replace(tzinfo=KST).timestamp() * 1000
             state = STATES.get(row[fields[site]].casefold())
+            if abs(registered - when) > MAX_CLOCK_DIFFERENCE_MS:
+                state = None
+                registration_differences[site] += 1
             if when in records[site] and records[site][when] != state:
                 raise ValueError(f"Conflicting SPaT colors for junction {site} at {when}.")
             records[site][when] = state
             row_counts[site] += 1
             devices[site].add(row["EQMN_ID"])
-            registered = datetime.fromisoformat(row["REG_DT"]).replace(tzinfo=KST).timestamp() * 1000
-            registration_differences[site] += abs(registered - when) > 1000
     for site in fields:
-        if (not records[site] or len(devices[site]) != 1 or row_counts[site] != source["sample_rows_per_junction"][site]
-                or registration_differences[site]):
-            raise ValueError(f"Source counts, device identity or registration clock did not qualify for {site}.")
-    return records, devices, row_counts
+        if not records[site] or len(devices[site]) != 1 or row_counts[site] != source["sample_rows_per_junction"][site]:
+            raise ValueError(f"Source counts or device identity did not qualify for {site}.")
+    return records, devices, row_counts, registration_differences
 
 
 def observed_runs(records, gap_ms):
@@ -117,7 +119,7 @@ def find_starts(records, common, travel_ms, duration_s):
         for departure in range((start + 999) // 1000 * 1000, end, 1000):
             time = departure
             stops = []
-            for lag, available in zip(travel_ms, green):
+            for lag, available in zip(travel_ms[:-1], green, strict=True):
                 arrival = time + lag
                 next_green = next((max(arrival, begin) for begin, finish in available
                                    if max(arrival, begin) + GREEN_MARGIN_MS <= finish), None)
@@ -142,10 +144,10 @@ def find_starts(records, common, travel_ms, duration_s):
 def audit(sample, source, direction_audit, route, controlled, gap_ms):
     stops = [row["public_id"] for row in route["stops"]]
     fields = {site: direction_audit["selected_fields"][site] for site in stops}
-    if (len(fields) != len(stops) or route["fixture_sha256"] != controlled["fixture_sha256"]
+    if (not stops or len(fields) != len(stops) or route["fixture_sha256"] != controlled["fixture_sha256"]
             or stops != [row["geographic_site"] for row in controlled["red_holds"]]):
         raise ValueError("The direction audit, route, and controlled traversal must describe the same ordered stops.")
-    records, devices, row_counts = read_states(sample, fields, source)
+    records, devices, row_counts, registration_differences = read_states(sample, fields, source)
     observed = {site: observed_runs(values, gap_ms) for site, values in records.items()}
     common = shared_runs(list(observed.values()))
     milestones = [0., *(row["simulation_s"] for row in controlled["red_holds"]), controlled["elapsed_s"]]
@@ -156,9 +158,11 @@ def audit(sample, source, direction_audit, route, controlled, gap_ms):
     return {"scope": "Offline shared observations and conservative timing screen; native driving is a separate test.",
             "fixture_sha256": route["fixture_sha256"], "archive_source": source, "sample_sha256": sample_digest(sample),
             "maximum_sample_gap_ms": gap_ms, "controlled_travel_time_s": controlled["elapsed_s"],
+            "maximum_registration_and_transmission_difference_ms": MAX_CLOCK_DIFFERENCE_MS,
             "green_margin_ms": GREEN_MARGIN_MS, "finish_margin_ms": FINISH_MARGIN_MS,
             "approaches": [{"site": site, "field": fields[site], "device": next(iter(devices[site])),
                             "samples": row_counts[site], "distinct_time_samples": len(records[site]),
+                            "samples_excluded_for_clock_difference": registration_differences[site],
                             "states": dict(Counter(state or "Unreported" for state in records[site].values())),
                             "continuous_runs": len(observed[site]), "longest_observed_run_s": longest_s(observed[site])}
                            for site in stops],

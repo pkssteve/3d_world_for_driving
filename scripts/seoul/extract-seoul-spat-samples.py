@@ -21,6 +21,7 @@ from _output import write_json
 DOWNLOAD = "https://t-data.seoul.go.kr/dataprovide/download.do?id="
 KST = timezone(timedelta(hours=9))
 CHUNK = 1024 * 1024
+CSV_ENTRIES = ("signalPhaseTimeFusion.csv", "signalPhase.csv")
 
 
 def local_timestamp(value):
@@ -45,7 +46,7 @@ def directory_entry(directory):
     return checksum, uncompressed
 
 
-def extract(stream, compressed_size, wanted, windows, output, max_bytes, columns=()):
+def extract(stream, compressed_size, wanted, windows, output, max_bytes, columns=(), expected_entry=CSV_ENTRIES[0]):
     archive_hash = sha256()
     downloaded = 0
 
@@ -65,8 +66,8 @@ def extract(stream, compressed_size, wanted, windows, output, max_bytes, columns
         "<4s5H3I2H", read(30))
     name = read(name_length).decode("utf-8")
     read(extra_length)
-    if magic != b"PK\x03\x04" or flags & 1 or method != 8 or name != "signalPhaseTimeFusion.csv":
-        raise ValueError("Expected a public unencrypted Seoul SPaT CSV archive.")
+    if magic != b"PK\x03\x04" or flags & 1 or method != 8 or name != expected_entry:
+        raise ValueError(f"Expected an unencrypted Seoul SPaT ZIP archive with {expected_entry}.")
     decoder = zlib.decompressobj(-15)
     checksum = uncompressed = total = 0
     source_counts, selected_counts = Counter(), Counter()
@@ -156,6 +157,8 @@ def extract(stream, compressed_size, wanted, windows, output, max_bytes, columns
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--download-id", required=True)
+    parser.add_argument("--csv-entry", choices=CSV_ENTRIES, default=CSV_ENTRIES[0],
+                        help="Declared CSV entry of the combined or signal-only Seoul archive.")
     parser.add_argument("--junction", action="append", required=True)
     parser.add_argument("--kst-window", nargs=2, metavar=("START", "END"), action="append", required=True)
     parser.add_argument("--column", action="append", default=[], help="Retain only the named columns in the sample, in the given order.")
@@ -183,7 +186,7 @@ def main():
         compressed = args.output.suffix == ".gz"
         sample_writer = gzip.GzipFile(filename="", fileobj=sample, mode="wb", mtime=0) if compressed else nullcontext(sample)
         with sample_writer as output:
-            report = extract(response, length, selected, windows, output, args.max_bytes, args.column)
+            report = extract(response, length, selected, windows, output, args.max_bytes, args.column, args.csv_entry)
         sample.flush()
         # Preserve an existing sample if another process created the target while reading.
         os.link(sample.name, args.output)

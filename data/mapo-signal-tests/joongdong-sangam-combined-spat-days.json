@@ -1,0 +1,424 @@
+{
+  "scope": "Whole-day combined Seoul SPaT coverage, with a maximum 2.2s interval within an observed series and at most 1s disagreement between the registration and transmission clocks.",
+  "controlled_route_time_s": 340.3,
+  "archives": [
+    {
+      "date_kst": "2026-12-01",
+      "longest_shared_observed_window_s": 58.577,
+      "scope": "Offline shared observations and conservative timing screen; native driving is a separate test.",
+      "fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+      "archive_source": {
+        "archive_bytes": 321169019,
+        "archive_sha256": "001dfbcd260a9f1e4ef754ff2743944705a1c80b4e2eb2982267f76b9ffcd463",
+        "csv_entry": "signalPhaseTimeFusion.csv",
+        "csv_crc32": "c03b439a",
+        "csv_uncompressed_bytes": 4462571337,
+        "source_rows": 12544411,
+        "source_rows_per_requested_junction": {
+          "3185": 4799,
+          "3186": 4482,
+          "3187": 5259,
+          "3189": 4397,
+          "3613": 3632,
+          "3614": 4088
+        },
+        "sample_rows_per_junction": {
+          "3185": 4799,
+          "3186": 4482,
+          "3187": 5259,
+          "3189": 4397,
+          "3613": 3632,
+          "3614": 4088
+        },
+        "selected_windows_utc_ms": [
+          [
+            1796050800000,
+            1796137200000
+          ]
+        ],
+        "source_url": "https://t-data.seoul.go.kr/dataprovide/download.do?id=16360",
+        "selected_window_labels_kst": [
+          [
+            "2026-12-01T00:00:00",
+            "2026-12-02T00:00:00"
+          ]
+        ],
+        "source_filename": "attachment;filename=\"signalPhaseTimeFusion_20261201.zip\";",
+        "licence": "Seoul T-DATA, attribution required (BY)",
+        "selected_columns": [
+          "TRSM_UTC_TIME",
+          "ITST_ID",
+          "EQMN_ID",
+          "SE_STSG_STAT_NM",
+          "ET_STSG_STAT_NM",
+          "REG_DT"
+        ],
+        "sample_compression": "gzip"
+      },
+      "sample_sha256": "3c26c9d27d64246ee4f1fd492d45d12ef53c999fcb279e0a72acdfe98caedf32",
+      "maximum_sample_gap_ms": 2200,
+      "controlled_travel_time_s": 340.30000507086515,
+      "maximum_registration_and_transmission_difference_ms": 1000,
+      "green_margin_ms": 3000,
+      "finish_margin_ms": 15000,
+      "approaches": [
+        {
+          "site": "3614",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130002900",
+          "samples": 4088,
+          "distinct_time_samples": 4088,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Yellow": 90,
+            "Red": 1172,
+            "Green": 2826
+          },
+          "continuous_runs": 57,
+          "longest_observed_run_s": 239.022
+        },
+        {
+          "site": "3613",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130002500",
+          "samples": 3632,
+          "distinct_time_samples": 3632,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Green": 2431,
+            "Yellow": 190,
+            "Red": 1011
+          },
+          "continuous_runs": 50,
+          "longest_observed_run_s": 239.545
+        },
+        {
+          "site": "3189",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130002300",
+          "samples": 4397,
+          "distinct_time_samples": 4397,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Green": 3089,
+            "Yellow": 104,
+            "Red": 1204
+          },
+          "continuous_runs": 59,
+          "longest_observed_run_s": 179.184
+        },
+        {
+          "site": "3187",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130001700",
+          "samples": 5259,
+          "distinct_time_samples": 5259,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Green": 3652,
+            "Yellow": 174,
+            "Red": 1433
+          },
+          "continuous_runs": 67,
+          "longest_observed_run_s": 299.094
+        },
+        {
+          "site": "3186",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130001200",
+          "samples": 4482,
+          "distinct_time_samples": 4482,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Yellow": 164,
+            "Red": 2899,
+            "Green": 1403,
+            "Unreported": 16
+          },
+          "continuous_runs": 58,
+          "longest_observed_run_s": 238.992
+        },
+        {
+          "site": "3185",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130000900",
+          "samples": 4799,
+          "distinct_time_samples": 4799,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Red": 3036,
+            "Green": 1587,
+            "Yellow": 176
+          },
+          "continuous_runs": 62,
+          "longest_observed_run_s": 179.13
+        }
+      ],
+      "longest_shared_window_with_site_omitted_s": {
+        "3614": 58.577,
+        "3613": 58.577,
+        "3189": 58.871,
+        "3187": 58.577,
+        "3186": 58.607,
+        "3185": 58.788
+      },
+      "common_observed_windows": [
+        {
+          "start_kst": "2026-12-01T18:10:00.651000+09:00",
+          "end_kst": "2026-12-01T18:10:59.228000+09:00",
+          "duration_s": 58.577
+        }
+      ],
+      "windows_with_screened_departures": []
+    },
+    {
+      "date_kst": "2026-12-02",
+      "longest_shared_observed_window_s": 119.015,
+      "scope": "Offline shared observations and conservative timing screen; native driving is a separate test.",
+      "fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+      "archive_source": {
+        "archive_bytes": 1062644720,
+        "archive_sha256": "d6b23fbe03b3a65d9fd58db2cf66434296cdeb33f5a82c544a70ae317d8179c5",
+        "csv_entry": "signalPhaseTimeFusion.csv",
+        "csv_crc32": "255df57b",
+        "csv_uncompressed_bytes": 13687538719,
+        "source_rows": 38470153,
+        "source_rows_per_requested_junction": {
+          "3185": 15681,
+          "3186": 15555,
+          "3187": 14805,
+          "3189": 15906,
+          "3613": 14554,
+          "3614": 15116
+        },
+        "sample_rows_per_junction": {
+          "3185": 15681,
+          "3186": 15555,
+          "3187": 14805,
+          "3189": 15906,
+          "3613": 14554,
+          "3614": 15116
+        },
+        "selected_windows_utc_ms": [
+          [
+            1796137200000,
+            1796223600000
+          ]
+        ],
+        "source_url": "https://t-data.seoul.go.kr/dataprovide/download.do?id=16370",
+        "selected_window_labels_kst": [
+          [
+            "2026-12-02T00:00:00",
+            "2026-12-03T00:00:00"
+          ]
+        ],
+        "source_filename": "attachment;filename=\"signalPhaseTimeFusion_20261202.zip\";",
+        "licence": "Seoul T-DATA, attribution required (BY)",
+        "selected_columns": [
+          "TRSM_UTC_TIME",
+          "ITST_ID",
+          "EQMN_ID",
+          "SE_STSG_STAT_NM",
+          "ET_STSG_STAT_NM",
+          "REG_DT"
+        ],
+        "sample_compression": "gzip"
+      },
+      "sample_sha256": "dea49b8647da84990dac185ccbda38cedb2993f33a70352483fa30def7892db5",
+      "maximum_sample_gap_ms": 2200,
+      "controlled_travel_time_s": 340.30000507086515,
+      "maximum_registration_and_transmission_difference_ms": 1000,
+      "green_margin_ms": 3000,
+      "finish_margin_ms": 15000,
+      "approaches": [
+        {
+          "site": "3614",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130002900",
+          "samples": 15116,
+          "distinct_time_samples": 15116,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Green": 10455,
+            "Yellow": 376,
+            "Red": 4285
+          },
+          "continuous_runs": 136,
+          "longest_observed_run_s": 659.051
+        },
+        {
+          "site": "3613",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130002500",
+          "samples": 14554,
+          "distinct_time_samples": 14554,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Green": 8899,
+            "Yellow": 735,
+            "Red": 4920
+          },
+          "continuous_runs": 127,
+          "longest_observed_run_s": 1139.551
+        },
+        {
+          "site": "3189",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130002300",
+          "samples": 15906,
+          "distinct_time_samples": 15906,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Green": 11021,
+            "Yellow": 437,
+            "Red": 4448
+          },
+          "continuous_runs": 123,
+          "longest_observed_run_s": 658.849
+        },
+        {
+          "site": "3187",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130001700",
+          "samples": 14805,
+          "distinct_time_samples": 14805,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Red": 4203,
+            "Green": 10102,
+            "Yellow": 500
+          },
+          "continuous_runs": 128,
+          "longest_observed_run_s": 719.006
+        },
+        {
+          "site": "3186",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130001200",
+          "samples": 15555,
+          "distinct_time_samples": 15555,
+          "samples_excluded_for_clock_difference": 0,
+          "states": {
+            "Red": 9676,
+            "Green": 5380,
+            "Yellow": 499
+          },
+          "continuous_runs": 137,
+          "longest_observed_run_s": 598.882
+        },
+        {
+          "site": "3185",
+          "field": "SE_STSG_STAT_NM",
+          "device": "CIB1130000900",
+          "samples": 15681,
+          "distinct_time_samples": 15681,
+          "samples_excluded_for_clock_difference": 3203,
+          "states": {
+            "Red": 7378,
+            "Green": 4682,
+            "Yellow": 418,
+            "Unreported": 3203
+          },
+          "continuous_runs": 122,
+          "longest_observed_run_s": 719.087
+        }
+      ],
+      "longest_shared_window_with_site_omitted_s": {
+        "3614": 179.253,
+        "3613": 178.73,
+        "3189": 119.131,
+        "3187": 119.015,
+        "3186": 119.211,
+        "3185": 178.95
+      },
+      "common_observed_windows": [
+        {
+          "start_kst": "2026-12-02T08:53:00.417000+09:00",
+          "end_kst": "2026-12-02T08:54:59.432000+09:00",
+          "duration_s": 119.015
+        },
+        {
+          "start_kst": "2026-12-02T08:13:00.414000+09:00",
+          "end_kst": "2026-12-02T08:14:59.230000+09:00",
+          "duration_s": 118.816
+        },
+        {
+          "start_kst": "2026-12-02T08:26:00.438000+09:00",
+          "end_kst": "2026-12-02T08:26:59.660000+09:00",
+          "duration_s": 59.222
+        },
+        {
+          "start_kst": "2026-12-02T08:37:00.435000+09:00",
+          "end_kst": "2026-12-02T08:37:59.610000+09:00",
+          "duration_s": 59.175
+        },
+        {
+          "start_kst": "2026-12-02T09:05:00.274000+09:00",
+          "end_kst": "2026-12-02T09:05:59.446000+09:00",
+          "duration_s": 59.172
+        },
+        {
+          "start_kst": "2026-12-02T08:04:00.314000+09:00",
+          "end_kst": "2026-12-02T08:04:59.459000+09:00",
+          "duration_s": 59.145
+        },
+        {
+          "start_kst": "2026-12-02T07:43:00.201000+09:00",
+          "end_kst": "2026-12-02T07:43:59.235000+09:00",
+          "duration_s": 59.034
+        },
+        {
+          "start_kst": "2026-12-02T08:49:00.798000+09:00",
+          "end_kst": "2026-12-02T08:49:59.642000+09:00",
+          "duration_s": 58.844
+        },
+        {
+          "start_kst": "2026-12-02T07:41:00.475000+09:00",
+          "end_kst": "2026-12-02T07:41:59.235000+09:00",
+          "duration_s": 58.76
+        },
+        {
+          "start_kst": "2026-12-02T09:07:00.493000+09:00",
+          "end_kst": "2026-12-02T09:07:59.240000+09:00",
+          "duration_s": 58.747
+        },
+        {
+          "start_kst": "2026-12-02T08:32:00.525000+09:00",
+          "end_kst": "2026-12-02T08:32:59.229000+09:00",
+          "duration_s": 58.704
+        },
+        {
+          "start_kst": "2026-12-02T07:01:00.533000+09:00",
+          "end_kst": "2026-12-02T07:01:59.226000+09:00",
+          "duration_s": 58.693
+        },
+        {
+          "start_kst": "2026-12-02T08:22:00.803000+09:00",
+          "end_kst": "2026-12-02T08:22:59.459000+09:00",
+          "duration_s": 58.656
+        },
+        {
+          "start_kst": "2026-12-02T08:58:00.813000+09:00",
+          "end_kst": "2026-12-02T08:58:59.436000+09:00",
+          "duration_s": 58.623
+        },
+        {
+          "start_kst": "2026-12-02T08:20:00.784000+09:00",
+          "end_kst": "2026-12-02T08:20:59.231000+09:00",
+          "duration_s": 58.447
+        },
+        {
+          "start_kst": "2026-12-02T07:11:24.499000+09:00",
+          "end_kst": "2026-12-02T07:11:59.425000+09:00",
+          "duration_s": 34.926
+        },
+        {
+          "start_kst": "2026-12-02T09:09:00.442000+09:00",
+          "end_kst": "2026-12-02T09:09:17.043000+09:00",
+          "duration_s": 16.601
+        }
+      ],
+      "windows_with_screened_departures": []
+    }
+  ]
+}
