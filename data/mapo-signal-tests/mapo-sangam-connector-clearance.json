@@ -1,0 +1,590 @@
+{
+  "source_baseline": [
+    {
+      "approach": [
+        [
+          [
+            75380,
+            -1
+          ],
+          41.65625838,
+          45.65625838
+        ]
+      ],
+      "connector": [
+        87940,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            80364,
+            -1
+          ],
+          0.0,
+          4.0
+        ]
+      ],
+      "route_indices": [
+        0,
+        1
+      ],
+      "tests": 59,
+      "outside_poses": 15,
+      "max_outside_area_m2": 0.0027734954537852676,
+      "worst_segment": "connector",
+      "worst_lane": [
+        87940,
+        -1
+      ],
+      "worst_s_m": 5.143129726875,
+      "worst_lane_width_m": 3.2
+    },
+    {
+      "approach": [
+        [
+          [
+            71633,
+            -1
+          ],
+          2.40803765,
+          6.40803765
+        ]
+      ],
+      "connector": [
+        109915,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            75368,
+            -1
+          ],
+          0.0,
+          4.0
+        ]
+      ],
+      "route_indices": [
+        0,
+        1
+      ],
+      "tests": 106,
+      "outside_poses": 14,
+      "max_outside_area_m2": 1.9692856143974564,
+      "worst_segment": "approach",
+      "worst_lane": [
+        71633,
+        -1
+      ],
+      "worst_s_m": 6.40793765,
+      "worst_lane_width_m": 3.2
+    },
+    {
+      "approach": [
+        [
+          [
+            75371,
+            -1
+          ],
+          131.64957013,
+          135.64957013
+        ]
+      ],
+      "connector": [
+        109945,
+        -1
+      ],
+      "departure": [
+        [
+          [
+            70361,
+            -1
+          ],
+          0.0,
+          4.0
+        ]
+      ],
+      "route_indices": [
+        0,
+        1
+      ],
+      "tests": 59,
+      "outside_poses": 18,
+      "max_outside_area_m2": 0.011754355412354735,
+      "worst_segment": "connector",
+      "worst_lane": [
+        109945,
+        -1
+      ],
+      "worst_s_m": 5.221864860625,
+      "worst_lane_width_m": 3.2
+    }
+  ],
+  "original_road_tile_check": {
+    "source_fixture_sha256": "0d5ddbb93d0653d449d926a62205937f5edf3f3e004b22d663cd41dae4d9a2a5",
+    "fixture_lane_context": [
+      [
+        71633,
+        -1
+      ],
+      [
+        109915,
+        -1
+      ],
+      [
+        75368,
+        -1
+      ]
+    ],
+    "tiles": [
+      [
+        "tile_1_-1.glb",
+        "5d9f465954af0e65fb105c3c221c75a22a210d89b1ed0443fa20e54a912d55dc"
+      ]
+    ],
+    "samples": 106,
+    "maximum_outside_planned_lane": {
+      "road": 71633,
+      "s_m": 6.407037734985352,
+      "heading_deg": 41.63787078857422,
+      "outside_planned_lane_m2": 1.967342449938618,
+      "outside_existing_road_mesh_m2": 0.0,
+      "on_sidewalk_m2": 0.0,
+      "on_building_m2": 0.0,
+      "on_crosswalk_m2": null
+    },
+    "max_outside_road_mesh_m2": 0.15411521733350314,
+    "max_body_overlap_by_source_layer_m2": {
+      "on_sidewalk_m2": 0.0,
+      "on_building_m2": 0.0,
+      "on_crosswalk_m2": null
+    },
+    "scope": "Static projected Model 3 body on current lane geometry and current underlying GLB layers. Surface overlaps are not physical contacts."
+  },
+  "curve_clearance": {
+    "109915": {
+      "scope": "Static curve and body clearance. Radius is a trial parameter.",
+      "source_xodr_sha256": "0d5ddbb93d0653d449d926a62205937f5edf3f3e004b22d663cd41dae4d9a2a5",
+      "road_tile_sha256": {
+        "tile_1_-1.glb": "5d9f465954af0e65fb105c3c221c75a22a210d89b1ed0443fa20e54a912d55dc"
+      },
+      "ordered_native_source_lanes": [
+        [
+          71633,
+          -1
+        ],
+        [
+          109915,
+          -1
+        ],
+        [
+          75368,
+          -1
+        ]
+      ],
+      "lane_boundary_buffer_m": 0.05,
+      "min_required_radius_m": 5.0,
+      "cubic_coarse": {
+        "examined": 10816,
+        "radius_qualified": 7363,
+        "inside_both": 0,
+        "best_max_outside_both_m2": 0.18267362107200977,
+        "entrance_s_m": 3.2,
+        "departure_s_m": 3.0
+      },
+      "cubic_dense": {
+        "samples": 801,
+        "min_sampled_radius_m": 5.027159817709161,
+        "max_outside_both_m2": 0.18275290607252856,
+        "max_sample_step_m": 0.07046049597503368,
+        "minimum_clearance_to_both_boundaries_m": null,
+        "max_outside_lane_m2": 0.03506406865094654,
+        "max_outside_road_m2": 0.15091139588341804,
+        "control_points_carla_xy_m": [
+          [
+            654.7793579101562,
+            134.11428833007812
+          ],
+          [
+            659.2589623712831,
+            138.09676535994984
+          ],
+          [
+            655.313453824663,
+            142.51366987889696
+          ],
+          [
+            653.4490356445312,
+            161.22801208496094
+          ]
+        ],
+        "passes_both_surfaces_and_radius": false
+      },
+      "quintic_evaluated": 1074,
+      "quintic_radius_qualified": 609,
+      "quintic_dense": {
+        "samples": 801,
+        "min_sampled_radius_m": 5.000534823844743,
+        "max_outside_both_m2": 0.11486052907629188,
+        "max_sample_step_m": 0.0673128850647119,
+        "minimum_clearance_to_both_boundaries_m": null,
+        "max_outside_lane_m2": 0.03487158830371261,
+        "max_outside_road_m2": 0.09164841046784516,
+        "control_points_carla_xy_m": [
+          [
+            654.9753619139957,
+            133.8938174012034
+          ],
+          [
+            657.3591764286025,
+            136.01308633002932
+          ],
+          [
+            657.7523493611844,
+            138.8985890126468
+          ],
+          [
+            656.3106645706358,
+            142.39987649381922
+          ],
+          [
+            654.309003630895,
+            150.48393774620217
+          ],
+          [
+            653.2406920136794,
+            161.20725583027684
+          ]
+        ],
+        "passes_both_surfaces_and_radius": false
+      }
+    },
+    "109945": {
+      "scope": "Static curve and body clearance. Radius is a trial parameter.",
+      "source_xodr_sha256": "0d5ddbb93d0653d449d926a62205937f5edf3f3e004b22d663cd41dae4d9a2a5",
+      "road_tile_sha256": {
+        "tile_1_-1.glb": "5d9f465954af0e65fb105c3c221c75a22a210d89b1ed0443fa20e54a912d55dc"
+      },
+      "ordered_native_source_lanes": [
+        [
+          75371,
+          -1
+        ],
+        [
+          109945,
+          -1
+        ],
+        [
+          70361,
+          -1
+        ]
+      ],
+      "lane_boundary_buffer_m": 0.05,
+      "min_required_radius_m": 5.0,
+      "cubic_coarse": {
+        "examined": 10816,
+        "radius_qualified": 5496,
+        "inside_both": 0,
+        "best_max_outside_both_m2": 0.2918214103262642,
+        "entrance_s_m": 133.0,
+        "departure_s_m": 12.0
+      },
+      "cubic_dense": {
+        "samples": 801,
+        "min_sampled_radius_m": 5.025455452920304,
+        "max_outside_both_m2": 0.2918966473062028,
+        "max_sample_step_m": 0.04775657019792835,
+        "minimum_clearance_to_both_boundaries_m": null,
+        "max_outside_lane_m2": 0.27443220608648367,
+        "max_outside_road_m2": 0.2656813577263588,
+        "control_points_carla_xy_m": [
+          [
+            766.6326904296875,
+            467.7190246582031
+          ],
+          [
+            768.3127947642473,
+            480.3661860969536
+          ],
+          [
+            755.4464560598417,
+            476.2183040836462
+          ],
+          [
+            750.0917358398438,
+            475.81396484375
+          ]
+        ],
+        "passes_both_surfaces_and_radius": false
+      },
+      "quintic_evaluated": 1305,
+      "quintic_radius_qualified": 864,
+      "quintic_dense": {
+        "samples": 801,
+        "min_sampled_radius_m": 5.00001149052841,
+        "max_outside_both_m2": 0.023639799008611295,
+        "max_sample_step_m": 0.04775663723442487,
+        "minimum_clearance_to_both_boundaries_m": null,
+        "max_outside_lane_m2": 0.020946900414054823,
+        "max_outside_road_m2": 0.019950822276046835,
+        "control_points_carla_xy_m": [
+          [
+            766.9796423788491,
+            467.67293404123
+          ],
+          [
+            767.987704979585,
+            475.26123090448027
+          ],
+          [
+            764.3161327194697,
+            477.8571053490863
+          ],
+          [
+            759.3990594772886,
+            477.1722347636488
+          ],
+          [
+            752.6492410469411,
+            475.8218414583682
+          ],
+          [
+            750.1056443580628,
+            475.62977242216675
+          ]
+        ],
+        "passes_both_surfaces_and_radius": false
+      }
+    },
+    "87940": {
+      "scope": "Static curve and body clearance. Radius is a trial parameter.",
+      "source_xodr_sha256": "0d5ddbb93d0653d449d926a62205937f5edf3f3e004b22d663cd41dae4d9a2a5",
+      "road_tile_sha256": {
+        "tile_0_-1.glb": "30b0e2793bc84e9a5532d2eafc1e6c63e3185b5975d86d8896c232270ae1dcee",
+        "tile_1_-1.glb": "5d9f465954af0e65fb105c3c221c75a22a210d89b1ed0443fa20e54a912d55dc"
+      },
+      "ordered_native_source_lanes": [
+        [
+          75380,
+          -1
+        ],
+        [
+          87940,
+          -1
+        ],
+        [
+          80364,
+          -1
+        ]
+      ],
+      "lane_boundary_buffer_m": 0.05,
+      "min_required_radius_m": 5.0,
+      "cubic_coarse": {
+        "examined": 10816,
+        "radius_qualified": 6160,
+        "inside_both": 0,
+        "best_max_outside_both_m2": 0.07474915002451805,
+        "entrance_s_m": 43.0,
+        "departure_s_m": 12.0
+      },
+      "cubic_dense": {
+        "samples": 801,
+        "min_sampled_radius_m": 5.018611066867205,
+        "max_outside_both_m2": 0.07482186967032581,
+        "max_sample_step_m": 0.044792977428709656,
+        "minimum_clearance_to_both_boundaries_m": null,
+        "max_outside_lane_m2": 0.07508568474634825,
+        "max_outside_road_m2": 0.025211358443377834,
+        "control_points_carla_xy_m": [
+          [
+            583.6156005859375,
+            454.2479248046875
+          ],
+          [
+            576.9342098949426,
+            464.17333964980224
+          ],
+          [
+            571.4343643315497,
+            455.6499297414707
+          ],
+          [
+            564.7025146484375,
+            450.7386169433594
+          ]
+        ],
+        "passes_both_surfaces_and_radius": false
+      },
+      "quintic_evaluated": 728,
+      "quintic_radius_qualified": 647,
+      "quintic_dense": {
+        "samples": 801,
+        "min_sampled_radius_m": 5.047364590188298,
+        "max_outside_both_m2": 0.0,
+        "max_sample_step_m": 0.044787575000067185,
+        "minimum_clearance_to_both_boundaries_m": 0.03831419400771507,
+        "max_outside_lane_m2": 0.0,
+        "max_outside_road_m2": 0.0,
+        "control_points_carla_xy_m": [
+          [
+            583.9059451450022,
+            454.4433731022537
+          ],
+          [
+            579.8971107304052,
+            460.3986220093226
+          ],
+          [
+            576.2023952950242,
+            460.3737751927913
+          ],
+          [
+            572.9111330322563,
+            457.715821434159
+          ],
+          [
+            569.1567152238489,
+            453.8799282155821
+          ],
+          [
+            564.7540855310934,
+            450.6679296456172
+          ]
+        ],
+        "passes_both_surfaces_and_radius": true
+      }
+    }
+  },
+  "published_road_name_width_classes": [
+    {
+      "dataset": "OA-23038",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-23038/S/1/datasetView.do",
+      "source_bytes": 1301862,
+      "source_sha256": "77118bdc351a8e208a9786a51e6dd3585d66badb9c8f3cb308ce1a47e30025cb",
+      "fields": [
+        "순번",
+        "노선명(도로명)",
+        "도로종류",
+        "도로기능",
+        "도로규모",
+        "도로폭",
+        "X좌표",
+        "Y좌표"
+      ],
+      "rows": 14073,
+      "named_roads": {
+        "월드컵북로48길": [
+          {
+            "순번": "10725",
+            "노선명(도로명)": "월드컵북로48길",
+            "도로종류": "일반도로",
+            "도로기능": "국지도로",
+            "도로규모": "소로",
+            "도로폭": "6m미만",
+            "X좌표": "946472.332334",
+            "Y좌표": "1953201.650594"
+          }
+        ],
+        "성암로13길": [
+          {
+            "순번": "7824",
+            "노선명(도로명)": "성암로13길",
+            "도로종류": "일반도로",
+            "도로기능": "국지도로",
+            "도로규모": "소로3류",
+            "도로폭": "폭6-8m",
+            "X좌표": "946721.577303",
+            "Y좌표": "1953327.645260"
+          }
+        ],
+        "성암로": [
+          {
+            "순번": "7822",
+            "노선명(도로명)": "성암로",
+            "도로종류": "일반도로",
+            "도로기능": "국지도로",
+            "도로규모": "소로2류",
+            "도로폭": "폭8-10m",
+            "X좌표": "948290.623898",
+            "Y좌표": "1952265.254247"
+          }
+        ],
+        "월드컵북로": [
+          {
+            "순번": "10692",
+            "노선명(도로명)": "월드컵북로",
+            "도로종류": "일반도로",
+            "도로기능": "국지도로",
+            "도로규모": "소로3류",
+            "도로폭": "폭6-8m",
+            "X좌표": "948848.492624",
+            "Y좌표": "1950845.076382"
+          }
+        ]
+      }
+    },
+    {
+      "dataset": "OA-22650",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-22650/S/1/datasetView.do",
+      "source_bytes": 850613,
+      "source_sha256": "b926c1f284b7c90506448e112ea5fdcc89077b514b9108ce60e1026f948e458a",
+      "fields": [
+        "순번",
+        "노선명(도로명)",
+        "도로종류",
+        "도로기능",
+        "도로규모",
+        "도로폭"
+      ],
+      "rows": 14073,
+      "named_roads": {
+        "월드컵북로48길": [
+          {
+            "순번": "10725",
+            "노선명(도로명)": "월드컵북로48길",
+            "도로종류": "일반도로",
+            "도로기능": "국지도로",
+            "도로규모": "소로",
+            "도로폭": "6m미만"
+          }
+        ],
+        "성암로13길": [
+          {
+            "순번": "7824",
+            "노선명(도로명)": "성암로13길",
+            "도로종류": "일반도로",
+            "도로기능": "국지도로",
+            "도로규모": "소로3류",
+            "도로폭": "폭6-8m"
+          }
+        ],
+        "성암로": [
+          {
+            "순번": "7822",
+            "노선명(도로명)": "성암로",
+            "도로종류": "일반도로",
+            "도로기능": "국지도로",
+            "도로규모": "소로2류",
+            "도로폭": "폭8-10m"
+          }
+        ],
+        "월드컵북로": [
+          {
+            "순번": "10692",
+            "노선명(도로명)": "월드컵북로",
+            "도로종류": "일반도로",
+            "도로기능": "국지도로",
+            "도로규모": "소로3류",
+            "도로폭": "폭6-8m"
+          }
+        ]
+      }
+    }
+  ],
+  "public_reference_candidates": {
+    "seoul_1000": "https://news.seoul.go.kr/gov/archives/528208",
+    "ngii_hd_road": "https://www.data.go.kr/data/15059912/fileData.do",
+    "ngii_road_boundary": "https://www.data.go.kr/data/15059910/fileData.do"
+  }
+}
