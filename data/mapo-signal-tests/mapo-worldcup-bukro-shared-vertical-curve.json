@@ -1,0 +1,34 @@
+{
+  "scope": "Single isolated Mapo vertical curve with the horizontal path and external elevation endpoints preserved.",
+  "source_fixture_sha256": "5fbb6fbea506d25e46844f44984fe82de2624f74fd1ca4010a492f4ba6b036e1",
+  "candidate_fixture_sha256": "3ffa921291888836e88d47ff574dc0a147495df4a91968d3ef904ca45844ad43",
+  "approach_road": 66036,
+  "connector_road": 102715,
+  "affected_distance_each_side_m": 4.0,
+  "maximum_pointwise_height_difference_m": 0.08731691296786259,
+  "maximum_curve_vertical_curvature_inverse_m": 0.010914631943525668,
+  "source_approach_end_height_m": 4.4999998859357255,
+  "candidate_seam_height_m": 4.412682972967863,
+  "grade_at_blend_entry": 0.08731697,
+  "grade_at_candidate_seam": 0.043658506387051335,
+  "grade_at_blend_exit": 0.0,
+  "native_comparison": {
+    "before": {
+      "native_forward_join_count": 2,
+      "native_pitch_delta_deg": 5.002893447875977,
+      "native_seam_z_gap_m": 8.726119995117188e-05
+    },
+    "after": {
+      "native_forward_join_count": 2,
+      "native_pitch_delta_deg": 0.0037479400634765625,
+      "native_seam_z_gap_m": 0.00017452239990234375
+    },
+    "shared-vertical-curve": {
+      "native_forward_join_count": 2,
+      "native_pitch_delta_deg": 0.0012507438659667969,
+      "native_seam_z_gap_m": 8.726119995117188e-05
+    }
+  },
+  "one_sided_prototype_max_vertical_curvature_inverse_m": 0.06468658661815982,
+  "candidate_isolated_3_road_geometry_only": true
+}
