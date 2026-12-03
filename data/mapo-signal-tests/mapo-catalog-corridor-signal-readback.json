@@ -1,0 +1,83 @@
+{
+  "scope": "In-memory CARLA map with the road geometry from the verified trials and four signal landmarks.",
+  "source_xodr_sha256": "2f09ab01707a3d22824a71c177ee089f72e3882c45884968d4333fb88e81faaf",
+  "staged_xodr_sha256": "9865788561034aed293cebe91426d8267d81b66dbf99800ccde8d4d731498dd8",
+  "trial_geometry_matches": {
+    "mapo-worldcup9-native-seam-trial.zip": {
+      "route_road_lane_entries_compared": 3,
+      "stop_references": 1
+    },
+    "mapo-mangwon-native-through-trial.zip": {
+      "route_road_lane_entries_compared": 17,
+      "stop_references": 2
+    },
+    "mapo-worldcup7-worldcup9-historical-through.zip": {
+      "route_road_lane_entries_compared": 9,
+      "stop_references": 2
+    }
+  },
+  "landmarks_before": 0,
+  "landmarks_after": 4,
+  "native_readback": {
+    "cits_3083_60_76778": {
+      "road_id": 76778,
+      "source_station_m": 146.61542257,
+      "native_station_m": 146.61541257,
+      "lane_validity": [
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    "cits_3867_80_66308": {
+      "road_id": 66308,
+      "source_station_m": 56.4243044,
+      "native_station_m": 56.424294399999994,
+      "lane_validity": [
+        [
+          -2,
+          -2
+        ],
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    "cits_3590_60_73258": {
+      "road_id": 73258,
+      "source_station_m": 24.80812309,
+      "native_station_m": 24.80811309,
+      "lane_validity": [
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    "cits_3863_80_73713": {
+      "road_id": 73713,
+      "source_station_m": 18.76801138,
+      "native_station_m": 18.76800138,
+      "lane_validity": [
+        [
+          -4,
+          -4
+        ],
+        [
+          -3,
+          -3
+        ],
+        [
+          -2,
+          -2
+        ]
+      ]
+    }
+  },
+  "native_routes_passed": 411,
+  "passed_lane_transitions": 1260,
+  "signal_actors_simulated": false,
+  "vehicles_simulated": false
+}
