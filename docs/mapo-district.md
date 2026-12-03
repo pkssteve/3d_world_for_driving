@@ -642,6 +642,35 @@ python scripts/seoul/stage-mapo-grade-fixtures.py --opendrive out/mapo-final/Map
   --output out/moraenae-grade-fixtures
 ```
 
+### 경사별 가속 페달 해제 시험
+
+독립 CARLA 월드 안에 같은 평면 구성의 원본, 오르막, 내리막 차로를 따로 만들었습니다.
+Model 3 기준 차량의 질량 1,845kg과 바퀴 설정은 12회 모두 같았습니다. 각 도로에서
+가속 페달을 뗀 관성 주행과 회생제동을 각각 두 번씩 2초 동안 측정했습니다.
+목표 출발 속도는 8m/s였고 첫 프레임의 실제 출발 속도는 6.814~6.868m/s였습니다.
+차로 밖으로 나간 시험 및 접촉 이벤트는 각각 0건이었습니다.
+
+| 차로 | 관성 주행 평균 감속 | 회생제동 적용 평균 감속 | 감속 증가량 |
+| --- | ---: | ---: | ---: |
+| 오르막 +5.687% | 2.502m/s² | 2.896m/s² | 0.394m/s² |
+| 원본 모래내로 | 2.183m/s² | 2.617m/s² | 0.435m/s² |
+| 내리막 −5.687% | 1.905m/s² | 2.346m/s² | 0.441m/s² |
+
+회생제동에는 모델 저장소의 신호를 그대로 사용했습니다. 차량 속도가 2m/s 이상일 때
+기준 종감속 명령은 0.8m/s²이며 마찰 브레이크는 0입니다. 표에는 물리 엔진에서 읽은
+실제 속도 변화를 표시했습니다. `mapo-moraenae-native-grade-regeneration.zip`에
+시험 XODR과 원본 속도 및 명령 기록을 넣었습니다.
+`bcdb7e96a51353da1feb4935fae78cc750b2acdf80c0954b0f537a03c7cc5a7f`
+[모델 저장소](https://github.com/pkssteve/auto_driving)
+
+```bash
+python scripts/seoul/smoke-mapo-pedestrian.py --generate-only --port 2726 \
+  --opendrive out/moraenae-native/Moraenae-grade-dose-world.xodr --cache out/moraenae-generate-cache
+PYTHONPATH=/path/to/auto_driving python scripts/seoul/smoke-mapo-grade-regeneration.py \
+  --port 2726 --cache out/moraenae-probe-cache --opendrive out/moraenae-native/Moraenae-grade-dose-world.xodr \
+  --fixture out/moraenae-native/grade-dose-roads.json --report out/moraenae-native-result.json
+```
+
 공개 Copernicus GLO-30의 마포구 해당 구간을 읽어 경계 안의 픽셀 31,589개를
 검증했습니다. 높이 범위는 2.45–106.49m였고 중앙값은 16.70m였습니다.
 이 수치표면모델에는 건물과 식생의 높이가 들어 있습니다. 지면 높이 후보로는
