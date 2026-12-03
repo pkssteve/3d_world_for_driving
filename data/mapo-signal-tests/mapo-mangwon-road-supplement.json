@@ -1,0 +1,106 @@
+{
+  "scope": "Additive flat experimental road surface under the surveyed Mangwon through lane. Existing tile preserved.",
+  "source_tile": "tile_2_-4.glb",
+  "source_tile_sha256": "27862b3bc82d9c97a9f6ccd4e59db9dc8e0208b8fdd3176b72ffa4651e680e20",
+  "fixture_sha256": "0b4b410a6143ed0006ef5a7e97c4e870c237d86bf6cb0388a5b61c39b15159dd",
+  "surface_patch": "tile_2_-4-mangwon-road-supplement.glb",
+  "patch_sha256": "d563effd54557f443baabce1b1d6ca324a1ba4f9a7df5a8702f109acb0189c41",
+  "layer": {
+    "Road": {
+      "triangles": 38,
+      "vertices": 40
+    }
+  },
+  "added_area_m2": 7.577381500000145,
+  "obstructed_area_m2": {
+    "Buildings": 0.0,
+    "Sidewalk": 0.0,
+    "Crosswalk": 0.0,
+    "MunicipalMounts": 0.0,
+    "MunicipalPedestrianSignals": 0.0
+  },
+  "new_surface_overlap_existing_area_m2": 0.0008464952276296907,
+  "road_center_samples": 188,
+  "supported_before": 159,
+  "supported_after": 188,
+  "vehicle_width_samples_at_offsets_m": [
+    -1.0,
+    0.0,
+    1.0
+  ],
+  "vehicle_width_samples": 564,
+  "vehicle_width_supported_before": 500,
+  "vehicle_width_supported_after": 564,
+  "xy_sample_tolerance_m": 0.002,
+  "sibling_arc_screen": {
+    "scope": "Native-sourced Mangwon companion movement, offline tangent circular arc-pair search of aligned endpoints.",
+    "probed_middle_tangent_count": 2501,
+    "radius_floor_m": 5.0,
+    "clearance_floor_m": 0.15,
+    "candidate_count_inside_curvature_limit": 1,
+    "candidate_count_with_both_limits": 0,
+    "closest_clearance_candidate": {
+      "start_and_finish_radii_m": [
+        5.028338462514015,
+        5.32858892211147
+      ],
+      "max_curvature_inverse_m": 0.19887284983995104,
+      "intermediate_heading_deg": 69.13474614284758,
+      "minimum_clearance_m": 0.0,
+      "marks": {
+        "11-0000158096": {
+          "clearance_m": 0.8966003858531946,
+          "path_inside_vehicle_box_sweep_m": 0.0
+        },
+        "11-0000162521": {
+          "clearance_m": 0.0,
+          "path_inside_vehicle_box_sweep_m": 3.726784348718554
+        },
+        "11-0000162522": {
+          "clearance_m": 2.8272975998749814,
+          "path_inside_vehicle_box_sweep_m": 0.0
+        },
+        "11-0000381103": {
+          "clearance_m": 0.33502430046508275,
+          "path_inside_vehicle_box_sweep_m": 0.0
+        }
+      }
+    },
+    "curvature_and_clearance_candidates": [
+      {
+        "start_and_finish_radii_m": [
+          5.028338462514015,
+          5.32858892211147
+        ],
+        "max_curvature_inverse_m": 0.19887284983995104,
+        "intermediate_heading_deg": 69.13474614284758,
+        "minimum_clearance_m": 0.0,
+        "marks": {
+          "11-0000158096": {
+            "clearance_m": 0.8966003858531946,
+            "path_inside_vehicle_box_sweep_m": 0.0
+          },
+          "11-0000162521": {
+            "clearance_m": 0.0,
+            "path_inside_vehicle_box_sweep_m": 3.726784348718554
+          },
+          "11-0000162522": {
+            "clearance_m": 2.8272975998749814,
+            "path_inside_vehicle_box_sweep_m": 0.0
+          },
+          "11-0000381103": {
+            "clearance_m": 0.33502430046508275,
+            "path_inside_vehicle_box_sweep_m": 0.0
+          }
+        }
+      }
+    ],
+    "source_departure_lane": -1,
+    "source_connector": 83345
+  },
+  "archive": {
+    "filename": "mapo-mangwon-road-supplement.zip",
+    "bytes": 3276,
+    "sha256": "03aff3c098fef27dbdbb454214713a31926753c9aa272dfd8ed6c7fb9ded1eb0"
+  }
+}
