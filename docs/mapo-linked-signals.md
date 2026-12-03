@@ -243,9 +243,9 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 
 ![2026년 11월 30일 서울시 남동향 직진 신호와 중동교부터 상암MBC까지 기준 차량 정지선 통과 시각](media/mapo-joongdong-sangam-six-historical-replay.png)
 
-## 상암MBC에서 중동교까지 북서쪽 직진
+## 상암MBC에서 중동교까지 북서 접근로의 직진 신호
 
-같은 OpenDRIVE의 반대 방향에서 상암MBC, 상암SBS, 성암삼거리, 중소기업DMC타워, 수색역 서측, 중동교를 지나는 차로 25개를 확인했습니다. 24개 CARLA 연결의 최대 이음매 틈은 2.04mm입니다. 여섯 교차로의 시험 차로는 서울시 그룹 80의 북서쪽 직진에 대응합니다. 상암 일대 3개 신호에 이어 북서 방향의 물리 주행 검증 범위를 6개로 늘렸습니다. [반대편 연결과 방향](../data/mapo-signal-tests/sangam-joongdong-northwest-topology.json) · [경로 설정](../data/mapo-signal-tests/sangam-joongdong-northwest-route.json) · [서울시 방향 코드](https://t-data.seoul.go.kr/dataprovide/download.do?id=10000)
+같은 OpenDRIVE의 반대 방향에서 상암MBC, 상암SBS, 성암삼거리, 중소기업DMC타워, 수색역 서측, 중동교를 지나는 차로 25개를 확인했습니다. 24개 CARLA 연결의 최대 이음매 틈은 2.04mm입니다. 여섯 교차로의 시험 차로는 서울시 그룹 80의 북서쪽 접근로 직진 신호에 대응합니다. 상암 일대 3개 신호에 이어 해당 접근 신호의 물리 주행 검증 범위를 6개로 늘렸습니다. [반대편 연결과 방향](../data/mapo-signal-tests/sangam-joongdong-northwest-topology.json) · [경로 설정](../data/mapo-signal-tests/sangam-joongdong-northwest-route.json) · [서울시 방향 코드](https://t-data.seoul.go.kr/dataprovide/download.do?id=10000)
 
 목표 속도 14km/h의 기준 차량이 통제 신호에서 1,259.67m를 340.25초에 완주했습니다. 여섯 정지선에서 정차를 확인한 뒤 녹색으로 바꿨습니다. 앞 범퍼 여유는 3.62–4.48m였고 접촉 0회, 적색 통과 0회, 차체 이탈 0/6,799틱입니다. 차로 중심 최대 편차는 0.038m였습니다. [북서 방향 통제 주행](../data/mapo-signal-tests/sangam-joongdong-northwest-controlled-runtime.json)
 
@@ -270,7 +270,9 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 
 후보 기준 차량은 목표 속도 28.75km/h와 적색 감지 기본 거리 12m를 사용했습니다. 11월 30일 09:50:06 KST 출발을 계산했을 때 양쪽 접근로 12개를 293초간 관측하며, 앞 범퍼가 건너는 6곳 가운데 상암SBS의 마지막 녹색 관측 여유가 1.795초로 가장 짧았습니다. 64가지 민감도 조건 가운데 51가지가 통과했으므로 실제 주행 전에는 후보로 다룹니다. 12월 2일 08:20:06 KST도 별도 날짜의 같은 설정 후보로 확인했습니다. 기준 속도와 실측 상한 30km/h는 시험 설정입니다. [오프라인 후보 계산](../data/mapo-signal-tests/sangam-joongdong-opposing-reference-screen.json) · [양방향 111개 초기·전환 상태 일정](../data/mapo-signal-tests/sangam-joongdong-opposing-20261130-schedule.json)
 
-11월 30일 09:50:06 KST 출발 후보가 실제 시뮬레이션에서 통과했습니다. 양방향 12개 접근로에서 초기 상태 12개와 전환 99개, CARLA 상태 조회 4,188회가 모두 공식 일정과 일치했습니다. 북서 방향 기준 차량은 상암MBC에서 중동교까지 1,259.98m를 178.85초에 완주했습니다. 최고속도 29.688km/h, 중소기업DMC타워 적색 정차 때 앞 범퍼 여유 11.530m, 차체 이탈 0/3,577틱, 접촉 0회, 적색 및 황색 통과 0회였습니다. 상암SBS는 마지막 관측 녹색보다 1.270초 앞서 통과했고, 공통 관측 종료 전 114.890초에 주행을 마쳤습니다. [두 방향 신호 원본 대조와 북서 실측 주행](../data/mapo-signal-tests/sangam-joongdong-opposing-20261130-native.json)
+11월 30일 09:50:06 KST 출발 후보가 실제 시뮬레이션에서 통과했습니다. 양방향 12개 접근로에서 초기 상태 12개와 전환 99개, CARLA 상태 조회 4,188회가 모두 공식 일정과 일치했습니다. 기준 차량은 상암MBC에서 중동교까지 1,259.98m를 178.85초에 완주했습니다. 최고속도 29.688km/h, 중소기업DMC타워 적색 정차 때 앞 범퍼 여유 11.530m, 차체 이탈 0/3,577틱, 접촉 0회, 적색 및 황색 통과 0회였습니다. 상암SBS는 마지막 관측 녹색보다 1.270초 앞서 통과했고, 공통 관측 종료 전 114.890초에 주행을 마쳤습니다. [두 방향 신호 원본 대조와 북서 실측 주행](../data/mapo-signal-tests/sangam-joongdong-opposing-20261130-native.json)
+
+12월 2일 08:20:06 KST에 같은 경로, 차량 설정과 독립 공개 일정을 적용했습니다. 양방향 12개 접근로의 89개 초기·전환 상태와 3,324회 CARLA 읽기가 일치했습니다. 6곳을 녹색으로 통과해 1,259.89m를 178.80초에 완주했습니다. 첫 날짜와 비교한 주행 시간 차는 0.05초입니다. 최대 속도 29.676km/h, 차체 이탈 0/3,576틱, 접촉과 적색·황색 통과는 0회였습니다. 상암SBS의 마지막 관측 녹색보다 1.200초 앞서 통과했고, 가장 긴 공통 관측 종료까지 54.622초가 남았습니다. [12월 2일 독립 주행 결과](../data/mapo-signal-tests/sangam-joongdong-opposing-20261202-native.json) · [89개 초기·전환 상태 일정](../data/mapo-signal-tests/sangam-joongdong-opposing-20261202-schedule.json)
 
 ## 디지털미디어시티에서 월드컵파크5단지까지
 
@@ -305,4 +307,6 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 
 첫 경로 검사에서 제외된 13개 연결의 차로 중심을 양쪽 끝에서 다시 비교했습니다. 7개 연결은 주로 진행 방향에 직각으로 3.1–3.3m씩 어긋났습니다. 단순히 양쪽 중 한 곳의 이웃 차로를 선택하는 방식으로 0.20m 안에 연결되는 조합은 없었습니다. 월드컵파크9단지입구 등에서 인접 차로와 연결부 중심선을 추가 대조해야 합니다. [13개 연결의 차로와 이음매 진단](../data/mapo-signal-tests/mapo-district-rejected-join-neighbor-diagnosis.json)
 
-서울시 MAP 교차로 자료의 자동차 최고속도 속성도 점검했습니다. 검증된 경로가 지나가는 공개 교차로 34곳 중 27곳, 전체 386경로 중 360경로에서 모든 통과 교차로의 속도 필드를 확보했습니다. 294경로에는 서로 다른 값이 두 개 이상 기록된 교차로가 있습니다. SAE의 속도 단위를 적용하면 416·556·694·833은 각각 약 30·40·50·60km/h입니다. 북서 방향 6신호 경로에는 약 50 또는 60km/h가 교차로 단위로 기록되어 있습니다. 차량의 시험 상한 30km/h와 실제 도로 접근 방향에 적용할 속도는 별도 값으로 유지합니다. [경로와 교차로 원본 속도 필드](../data/mapo-signal-tests/mapo-verified-route-intersection-speed-fields.json) · [서울시 필드 정의](https://t-data.seoul.go.kr/category/dataviewopenapi.do?data_id=10121) · [SAE J2735 속도 단위](https://webstore.ansi.org/preview-pages/SAE/preview_J2735_202409.pdf#page=87)
+서울시 MAP 교차로 자료의 자동차 최고속도 속성도 점검했습니다. 검증된 경로가 지나가는 공개 교차로 34곳 중 27곳, 전체 386경로 중 360경로에서 모든 통과 교차로의 속도 필드를 확보했습니다. 294경로에는 서로 다른 값이 두 개 이상 기록된 교차로가 있습니다. SAE의 속도 단위를 적용하면 416·556·694·833은 각각 약 30·40·50·60km/h입니다. 그룹 80 접근로를 이용하는 6신호 경로에는 약 50 또는 60km/h가 교차로 단위로 기록되어 있습니다. 차량의 시험 상한 30km/h와 실제 도로 접근 방향에 적용할 속도는 별도 값으로 유지합니다. [경로와 교차로 원본 속도 필드](../data/mapo-signal-tests/mapo-verified-route-intersection-speed-fields.json) · [서울시 필드 정의](https://t-data.seoul.go.kr/category/dataviewopenapi.do?data_id=10121) · [SAE J2735 속도 단위](https://webstore.ansi.org/preview-pages/SAE/preview_J2735_202409.pdf#page=87)
+
+![디지털미디어시티와 월드컵파크5단지 사이 25m 및 50m 범위의 기존 지붕, 서울시 시설과 별도 건물 배치 후보](media/mapo-dmc-worldcup5-streetscape-coverage.png)

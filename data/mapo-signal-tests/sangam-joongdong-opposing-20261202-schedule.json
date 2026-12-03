@@ -1,0 +1,727 @@
+{
+  "scope": "Official historical phases for twelve matched approaches in both directions. The reference vehicle follows only the six northwest approach lanes.",
+  "fixture_sha256": "0ddf3123b1288b2bf2c69dddd33df10d08073de5375a15c63b590160446a0e01",
+  "source_archive_sha256": "42ad2bfdff9395d6461aacf410d2eb1ffc5797c1c29ba67b41c57ad5e1b8c47c",
+  "source_sample_sha256": "e4b1d0c382a761c9daffaf7ef356716122d39a0ceb83e9b98519832c05ba792f",
+  "fixed_tick_ms": 50,
+  "start_utc_ms": 1796167206000,
+  "start_kst": "2026-12-02T08:20:06+09:00",
+  "end_tick": 4660,
+  "maximum_source_gap_ms": 2200,
+  "approaches": [
+    {
+      "junction_id": "4725",
+      "public_id": "3185",
+      "road_id": 71639,
+      "lane_id": -1,
+      "source_signal_id": "cits_3185_80_71639",
+      "source_stop_s_m": 35.8951224,
+      "spat_straight_status_field": "NW_STSG_STAT_NM",
+      "source_field": "NW_STSG_STAT_NM",
+      "device": "CIB1130000900",
+      "source_signal_group": "80",
+      "observations_with_bounds": 235,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205238,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 45,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167208246,
+          "last_previous_sample_utc_ms": 1796167207258
+        },
+        {
+          "at_tick": 925,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167252228,
+          "last_previous_sample_utc_ms": 1796167251238
+        },
+        {
+          "at_tick": 1005,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167256228,
+          "last_previous_sample_utc_ms": 1796167255229
+        },
+        {
+          "at_tick": 2445,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167328232,
+          "last_previous_sample_utc_ms": 1796167327230
+        },
+        {
+          "at_tick": 3326,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167372252,
+          "last_previous_sample_utc_ms": 1796167371238
+        },
+        {
+          "at_tick": 3405,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167376229,
+          "last_previous_sample_utc_ms": 1796167375218
+        }
+      ]
+    },
+    {
+      "junction_id": "4724",
+      "public_id": "3186",
+      "road_id": 71638,
+      "lane_id": -1,
+      "source_signal_id": "cits_3186_80_71638",
+      "source_stop_s_m": 287.73890712,
+      "spat_straight_status_field": "NW_STSG_STAT_NM",
+      "source_field": "NW_STSG_STAT_NM",
+      "device": "CIB1130001200",
+      "source_signal_group": "80",
+      "observations_with_bounds": 234,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205670,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 34,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167207670,
+          "last_previous_sample_utc_ms": 1796167206670
+        },
+        {
+          "at_tick": 914,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167251690,
+          "last_previous_sample_utc_ms": 1796167250550
+        },
+        {
+          "at_tick": 991,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167255540,
+          "last_previous_sample_utc_ms": 1796167254621
+        },
+        {
+          "at_tick": 2433,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167327644,
+          "last_previous_sample_utc_ms": 1796167326490
+        },
+        {
+          "at_tick": 3313,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167371632,
+          "last_previous_sample_utc_ms": 1796167370600
+        },
+        {
+          "at_tick": 3373,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167374632,
+          "last_previous_sample_utc_ms": 1796167373670
+        }
+      ]
+    },
+    {
+      "junction_id": "3204",
+      "public_id": "3187",
+      "road_id": 71637,
+      "lane_id": -1,
+      "source_signal_id": "cits_3187_80_71637",
+      "source_stop_s_m": 181.58972682,
+      "spat_straight_status_field": "NW_STSG_STAT_NM",
+      "source_field": "NW_STSG_STAT_NM",
+      "device": "CIB1130001700",
+      "source_signal_group": "80",
+      "observations_with_bounds": 235,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205651,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 355,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167223710,
+          "last_previous_sample_utc_ms": 1796167222679
+        },
+        {
+          "at_tick": 1714,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167291689,
+          "last_previous_sample_utc_ms": 1796167290840
+        },
+        {
+          "at_tick": 1795,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167295729,
+          "last_previous_sample_utc_ms": 1796167294650
+        },
+        {
+          "at_tick": 2756,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167343790,
+          "last_previous_sample_utc_ms": 1796167342709
+        },
+        {
+          "at_tick": 4113,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167411648,
+          "last_previous_sample_utc_ms": 1796167410679
+        },
+        {
+          "at_tick": 4194,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167415678,
+          "last_previous_sample_utc_ms": 1796167414848
+        }
+      ]
+    },
+    {
+      "junction_id": "4136",
+      "public_id": "3189",
+      "road_id": 71632,
+      "lane_id": -1,
+      "source_signal_id": "cits_3189_80_71632",
+      "source_stop_s_m": 102.74715587,
+      "spat_straight_status_field": "NW_STSG_STAT_NM",
+      "source_field": "NW_STSG_STAT_NM",
+      "device": "CIB1130002300",
+      "source_signal_group": "80",
+      "observations_with_bounds": 235,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205448,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 130,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167212457,
+          "last_previous_sample_utc_ms": 1796167211418
+        },
+        {
+          "at_tick": 1789,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167295434,
+          "last_previous_sample_utc_ms": 1796167294452
+        },
+        {
+          "at_tick": 1850,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167298457,
+          "last_previous_sample_utc_ms": 1796167297417
+        },
+        {
+          "at_tick": 2529,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167332417,
+          "last_previous_sample_utc_ms": 1796167331423
+        },
+        {
+          "at_tick": 4189,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167415439,
+          "last_previous_sample_utc_ms": 1796167414435
+        },
+        {
+          "at_tick": 4249,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167418444,
+          "last_previous_sample_utc_ms": 1796167417439
+        }
+      ]
+    },
+    {
+      "junction_id": "4723",
+      "public_id": "3613",
+      "road_id": 71630,
+      "lane_id": -1,
+      "source_signal_id": "cits_3613_80_71630",
+      "source_stop_s_m": 81.15845204,
+      "spat_straight_status_field": "NW_STSG_STAT_NM",
+      "source_field": "NW_STSG_STAT_NM",
+      "device": "CIB1130002500",
+      "source_signal_group": "80",
+      "observations_with_bounds": 235,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205629,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 173,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167214650,
+          "last_previous_sample_utc_ms": 1796167213629
+        },
+        {
+          "at_tick": 1374,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167274658,
+          "last_previous_sample_utc_ms": 1796167273646
+        },
+        {
+          "at_tick": 1453,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167278648,
+          "last_previous_sample_utc_ms": 1796167277453
+        },
+        {
+          "at_tick": 2553,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167333628,
+          "last_previous_sample_utc_ms": 1796167332645
+        },
+        {
+          "at_tick": 3793,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167395640,
+          "last_previous_sample_utc_ms": 1796167394620
+        },
+        {
+          "at_tick": 3853,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167398628,
+          "last_previous_sample_utc_ms": 1796167397619
+        }
+      ]
+    },
+    {
+      "junction_id": "2455",
+      "public_id": "3614",
+      "road_id": 72820,
+      "lane_id": -1,
+      "source_signal_id": "cits_3614_80_72820",
+      "source_stop_s_m": 61.8707431,
+      "spat_straight_status_field": "NW_STSG_STAT_NM",
+      "source_field": "NW_STSG_STAT_NM",
+      "device": "CIB1130002900",
+      "source_signal_group": "80",
+      "observations_with_bounds": 235,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205459,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 170,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167214479,
+          "last_previous_sample_utc_ms": 1796167213529
+        },
+        {
+          "at_tick": 1850,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167298479,
+          "last_previous_sample_utc_ms": 1796167297509
+        },
+        {
+          "at_tick": 1910,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167301459,
+          "last_previous_sample_utc_ms": 1796167300489
+        },
+        {
+          "at_tick": 2570,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167334479,
+          "last_previous_sample_utc_ms": 1796167333489
+        },
+        {
+          "at_tick": 4250,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167418499,
+          "last_previous_sample_utc_ms": 1796167417509
+        },
+        {
+          "at_tick": 4309,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167421445,
+          "last_previous_sample_utc_ms": 1796167420459
+        }
+      ]
+    },
+    {
+      "junction_id": "2455",
+      "public_id": "3614",
+      "road_id": 80350,
+      "lane_id": -1,
+      "source_signal_id": "cits_3614_60_80350",
+      "source_stop_s_m": 166.79273472,
+      "spat_straight_status_field": "SE_STSG_STAT_NM",
+      "source_field": "SE_STSG_STAT_NM",
+      "device": "CIB1130002900",
+      "source_signal_group": "60",
+      "observations_with_bounds": 235,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205459,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 170,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167214479,
+          "last_previous_sample_utc_ms": 1796167213529
+        },
+        {
+          "at_tick": 1850,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167298479,
+          "last_previous_sample_utc_ms": 1796167297509
+        },
+        {
+          "at_tick": 1910,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167301459,
+          "last_previous_sample_utc_ms": 1796167300489
+        },
+        {
+          "at_tick": 2570,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167334479,
+          "last_previous_sample_utc_ms": 1796167333489
+        },
+        {
+          "at_tick": 4250,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167418499,
+          "last_previous_sample_utc_ms": 1796167417509
+        },
+        {
+          "at_tick": 4309,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167421445,
+          "last_previous_sample_utc_ms": 1796167420459
+        }
+      ]
+    },
+    {
+      "junction_id": "4723",
+      "public_id": "3613",
+      "road_id": 80333,
+      "lane_id": -1,
+      "source_signal_id": "cits_3613_60_80333",
+      "source_stop_s_m": 68.03645793,
+      "spat_straight_status_field": "SE_STSG_STAT_NM",
+      "source_field": "SE_STSG_STAT_NM",
+      "device": "CIB1130002500",
+      "source_signal_group": "60",
+      "observations_with_bounds": 235,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205629,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 13,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167206649,
+          "last_previous_sample_utc_ms": 1796167205629
+        },
+        {
+          "at_tick": 93,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167210648,
+          "last_previous_sample_utc_ms": 1796167209639
+        },
+        {
+          "at_tick": 153,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167213629,
+          "last_previous_sample_utc_ms": 1796167212653
+        },
+        {
+          "at_tick": 1374,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167274658,
+          "last_previous_sample_utc_ms": 1796167273646
+        },
+        {
+          "at_tick": 1453,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167278648,
+          "last_previous_sample_utc_ms": 1796167277453
+        },
+        {
+          "at_tick": 2173,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167314645,
+          "last_previous_sample_utc_ms": 1796167313644
+        },
+        {
+          "at_tick": 2493,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167330618,
+          "last_previous_sample_utc_ms": 1796167329635
+        },
+        {
+          "at_tick": 2553,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167333628,
+          "last_previous_sample_utc_ms": 1796167332645
+        },
+        {
+          "at_tick": 3793,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167395640,
+          "last_previous_sample_utc_ms": 1796167394620
+        },
+        {
+          "at_tick": 3853,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167398628,
+          "last_previous_sample_utc_ms": 1796167397619
+        },
+        {
+          "at_tick": 4574,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167434653,
+          "last_previous_sample_utc_ms": 1796167433428
+        }
+      ]
+    },
+    {
+      "junction_id": "4136",
+      "public_id": "3189",
+      "road_id": 80295,
+      "lane_id": -1,
+      "source_signal_id": "cits_3189_60_80295",
+      "source_stop_s_m": 90.93653712,
+      "spat_straight_status_field": "SE_STSG_STAT_NM",
+      "source_field": "SE_STSG_STAT_NM",
+      "device": "CIB1130002300",
+      "source_signal_group": "60",
+      "observations_with_bounds": 235,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205448,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 130,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167212457,
+          "last_previous_sample_utc_ms": 1796167211418
+        },
+        {
+          "at_tick": 1789,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167295434,
+          "last_previous_sample_utc_ms": 1796167294452
+        },
+        {
+          "at_tick": 1850,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167298457,
+          "last_previous_sample_utc_ms": 1796167297417
+        },
+        {
+          "at_tick": 2529,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167332417,
+          "last_previous_sample_utc_ms": 1796167331423
+        },
+        {
+          "at_tick": 4189,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167415439,
+          "last_previous_sample_utc_ms": 1796167414435
+        },
+        {
+          "at_tick": 4249,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167418444,
+          "last_previous_sample_utc_ms": 1796167417439
+        }
+      ]
+    },
+    {
+      "junction_id": "3204",
+      "public_id": "3187",
+      "road_id": 80300,
+      "lane_id": -1,
+      "source_signal_id": "cits_3187_60_80300",
+      "source_stop_s_m": 90.72806738,
+      "spat_straight_status_field": "SE_STSG_STAT_NM",
+      "source_field": "SE_STSG_STAT_NM",
+      "device": "CIB1130001700",
+      "source_signal_group": "60",
+      "observations_with_bounds": 235,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205651,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 55,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167208729,
+          "last_previous_sample_utc_ms": 1796167207841
+        },
+        {
+          "at_tick": 1714,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167291689,
+          "last_previous_sample_utc_ms": 1796167290840
+        },
+        {
+          "at_tick": 1795,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167295729,
+          "last_previous_sample_utc_ms": 1796167294650
+        },
+        {
+          "at_tick": 2454,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167328689,
+          "last_previous_sample_utc_ms": 1796167327760
+        },
+        {
+          "at_tick": 4113,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167411648,
+          "last_previous_sample_utc_ms": 1796167410679
+        },
+        {
+          "at_tick": 4194,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167415678,
+          "last_previous_sample_utc_ms": 1796167414848
+        }
+      ]
+    },
+    {
+      "junction_id": "4724",
+      "public_id": "3186",
+      "road_id": 80301,
+      "lane_id": -1,
+      "source_signal_id": "cits_3186_60_80301",
+      "source_stop_s_m": 181.58972682,
+      "spat_straight_status_field": "SE_STSG_STAT_NM",
+      "source_field": "SE_STSG_STAT_NM",
+      "device": "CIB1130001200",
+      "source_signal_group": "60",
+      "observations_with_bounds": 234,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205670,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 34,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167207670,
+          "last_previous_sample_utc_ms": 1796167206670
+        },
+        {
+          "at_tick": 914,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167251690,
+          "last_previous_sample_utc_ms": 1796167250550
+        },
+        {
+          "at_tick": 991,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167255540,
+          "last_previous_sample_utc_ms": 1796167254621
+        },
+        {
+          "at_tick": 2433,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167327644,
+          "last_previous_sample_utc_ms": 1796167326490
+        },
+        {
+          "at_tick": 3313,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167371632,
+          "last_previous_sample_utc_ms": 1796167370600
+        },
+        {
+          "at_tick": 3373,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167374632,
+          "last_previous_sample_utc_ms": 1796167373670
+        }
+      ]
+    },
+    {
+      "junction_id": "4725",
+      "public_id": "3185",
+      "road_id": 80302,
+      "lane_id": -1,
+      "source_signal_id": "cits_3185_60_80302",
+      "source_stop_s_m": 287.73890712,
+      "spat_straight_status_field": "SE_STSG_STAT_NM",
+      "source_field": "SE_STSG_STAT_NM",
+      "device": "CIB1130000900",
+      "source_signal_group": "60",
+      "observations_with_bounds": 235,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167205238,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 45,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167208246,
+          "last_previous_sample_utc_ms": 1796167207258
+        },
+        {
+          "at_tick": 925,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167252228,
+          "last_previous_sample_utc_ms": 1796167251238
+        },
+        {
+          "at_tick": 1005,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167256228,
+          "last_previous_sample_utc_ms": 1796167255229
+        },
+        {
+          "at_tick": 2445,
+          "state": "Green",
+          "first_observed_utc_ms": 1796167328232,
+          "last_previous_sample_utc_ms": 1796167327230
+        },
+        {
+          "at_tick": 3326,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796167372252,
+          "last_previous_sample_utc_ms": 1796167371238
+        },
+        {
+          "at_tick": 3405,
+          "state": "Red",
+          "first_observed_utc_ms": 1796167376229,
+          "last_previous_sample_utc_ms": 1796167375218
+        }
+      ]
+    }
+  ]
+}
