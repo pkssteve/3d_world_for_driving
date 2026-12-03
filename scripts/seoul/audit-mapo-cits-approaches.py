@@ -2,7 +2,6 @@
 
 import argparse
 from collections import defaultdict
-import csv
 from hashlib import sha256
 import json
 from math import atan2, degrees, hypot
@@ -10,26 +9,15 @@ from pathlib import Path
 
 import carla
 from pyproj import Transformer
-from shapely.geometry import LineString, Point
+from shapely.geometry import Point
 
 from _district_geo import PROJECTION
+from _mapo_cits import approach_centerline, read_rows
 from _mapo_runtime import road_lengths
 from _output import write_json
 
 
 OCTANTS = ("ET", "NE", "NT", "NW", "WT", "SW", "ST", "SE")
-
-
-def read_rows(path, wanted):
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        for row in csv.DictReader(stream):
-            if row["ITST_ID"] in wanted:
-                yield row
-
-
-def point_on_axis(network, road, lane, s):
-    location = network.get_waypoint_xodr(road, lane, s).transform.location
-    return (location.x, -location.y)
 
 
 def candidates(city_crossroad, city_maneuvers, city_nodes, approach, projection):
@@ -96,7 +84,7 @@ def main():
         if lane >= 0:
             raise ValueError("This approach audit requires a lane traveling in increasing s.")
         length_m = lengths[road]
-        native = LineString([point_on_axis(network, road, lane, length_m * index / 100. * .9999) for index in range(101)])
+        native = approach_centerline(network, road, lane, length_m)
         ranked = candidates(centers[identity], movements[identity], nodes[identity], native, projection)
         close = [row for row in ranked if row["city_anchor_to_expected_lane_m"] <= 6.
                  and row["city_radial_versus_open_drive_heading_deg"] <= 25.]
