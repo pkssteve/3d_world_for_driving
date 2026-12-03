@@ -1,0 +1,409 @@
+{
+  "scope": "Two independent source-permitted Mangwon turns by a CARLA reference vehicle under controlled red and green phases.",
+  "cits_crossing": "3863",
+  "cits_signal_group": "70",
+  "carla_junction": "1567",
+  "source_link_url": "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10146",
+  "source_route_fixture_sha256": "60991c157ff267168fbe36206c5480e1161d45c1c729d9f541c40ea0214b891b",
+  "vehicle_blueprint": "vehicle.tesla.model3",
+  "vehicle_controller": "CARLA BasicAgent",
+  "target_speed_kph": 11,
+  "reference_lookahead_floor_m": 0.65,
+  "scope_before_native": {
+    "static_route_count": 2,
+    "native_confirmed_route_count": 0
+  },
+  "scope_after_native": {
+    "native_confirmed_route_count": 2
+  },
+  "trials": {
+    "left": {
+      "passed": true,
+      "source_route": {
+        "role": "M38 official source movement on native Mapo roads: left",
+        "fixture_sha256": "60991c157ff267168fbe36206c5480e1161d45c1c729d9f541c40ea0214b891b",
+        "start": {
+          "road_id": 76463,
+          "lane_id": -1,
+          "s_m": 19.904643729999997
+        },
+        "goal": {
+          "road_id": 73716,
+          "lane_id": -1,
+          "s_m": 15.97401434
+        },
+        "stops": [
+          {
+            "junction_id": "1567",
+            "road_id": 76463,
+            "lane_id": -1,
+            "public_id": "3863",
+            "official_group": "70",
+            "signal_ids_on_approach": [
+              "cits_3863_70_76463"
+            ],
+            "native_stop_s_m": 40.90440368652346,
+            "red_hold": {
+              "bumper_distance_m": 4.244731903076172,
+              "frame": 178,
+              "sim_time_s": 6.45000009611249,
+              "reference_detected_red_signal_id": "cits_3863_70_76463",
+              "xyz_m": [
+                1412.949462890625,
+                2023.0010986328125,
+                0.0016840362222865224
+              ],
+              "front_xyz_m": [
+                1415.048583984375,
+                2021.7864990234375,
+                0.0016426948131993413
+              ],
+              "road_lane_s": [
+                76463,
+                -1,
+                34.23448181152346
+              ],
+              "front_road_lane_s": [
+                76463,
+                -1,
+                36.65967178344729
+              ],
+              "speed_mps": 4.038890892843483e-06,
+              "signal": null,
+              "signal_state": "Green",
+              "steering": -0.002197082620114088,
+              "throttle": 0.0,
+              "brake": 0.5,
+              "planned_lane_occupancy": {
+                "progress_m": 34.234488252143926,
+                "center_error_m": 0.0018462756095533489,
+                "body_outside_area_m2": 0.0
+              }
+            },
+            "green_frame": 179
+          }
+        ],
+        "planner_road_lanes": [
+          [
+            76463,
+            -1
+          ],
+          [
+            108907,
+            -1
+          ],
+          [
+            73716,
+            -1
+          ]
+        ],
+        "explicit_checked_lane_itinerary": true
+      },
+      "matched_native_lamp_count": 4,
+      "phase_history": [
+        {
+          "frame": 39,
+          "open_roads_by_junction": {},
+          "observed_state_by_id": {
+            "cits_3863_50_75299": "Red",
+            "cits_3863_60_73719": "Red",
+            "cits_3863_70_76463": "Red",
+            "cits_3863_80_73713": "Red"
+          },
+          "native_state_settling_frames": [
+            {
+              "frame": 39,
+              "mismatches": {}
+            }
+          ]
+        },
+        {
+          "frame": 179,
+          "open_roads_by_junction": {
+            "1567": 76463
+          },
+          "observed_state_by_id": {
+            "cits_3863_50_75299": "Red",
+            "cits_3863_60_73719": "Red",
+            "cits_3863_70_76463": "Green",
+            "cits_3863_80_73713": "Red"
+          },
+          "native_state_settling_frames": [
+            {
+              "frame": 179,
+              "mismatches": {}
+            }
+          ]
+        }
+      ],
+      "route_distance_m": 61.655345769981075,
+      "elapsed_s": 22.550000336021185,
+      "red_stop_bumper_distance_m": 4.244731903076172,
+      "red_stop_after_s": 6.45000009611249,
+      "contact_count": 0,
+      "red_entry_count": 0,
+      "maximum_logged_speed_kph": 12.253308391571045,
+      "nearest_label_sequence_passed": false,
+      "full_body_occupancy": {
+        "source_lane_sample_step_at_most_m": 0.125,
+        "lane_boundary_buffer_m": 0.05,
+        "evaluated_ticks": 450,
+        "recorded_body_outside_ticks": 0,
+        "maximum_body_outside_area_m2": 0.0,
+        "maximum_center_error_m": 0.40210291691585953,
+        "largest_backwards_step_m": 0.0,
+        "nearer_non_route_labels": 18,
+        "max_center_error_when_nearer_non_route_label_m": 0.3698914119075544,
+        "net_forward_distance_m": 61.655345769981075
+      },
+      "native_lane_joins": [
+        {
+          "source": [
+            76463,
+            -1
+          ],
+          "target": [
+            108907,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              108907,
+              -1
+            ],
+            [
+              108906,
+              -1
+            ],
+            [
+              108905,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.0019107026174924962
+        },
+        {
+          "source": [
+            108907,
+            -1
+          ],
+          "target": [
+            73716,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              73716,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.023802458901367347
+        }
+      ],
+      "compressed_report_sha256": "3d067d04bed57c0d3f9e7c00ba3a2ea67dadafa7da3872a0c63fdfafea3c871a"
+    },
+    "right": {
+      "passed": true,
+      "source_route": {
+        "role": "M38 official source movement on native Mapo roads: right",
+        "fixture_sha256": "60991c157ff267168fbe36206c5480e1161d45c1c729d9f541c40ea0214b891b",
+        "start": {
+          "road_id": 76463,
+          "lane_id": -1,
+          "s_m": 19.904643729999997
+        },
+        "goal": {
+          "road_id": 80172,
+          "lane_id": -3,
+          "s_m": 19.0
+        },
+        "stops": [
+          {
+            "junction_id": "1567",
+            "road_id": 76463,
+            "lane_id": -1,
+            "public_id": "3863",
+            "official_group": "70",
+            "signal_ids_on_approach": [
+              "cits_3863_70_76463"
+            ],
+            "native_stop_s_m": 40.90440368652346,
+            "red_hold": {
+              "bumper_distance_m": 4.2440185546875,
+              "frame": 667,
+              "sim_time_s": 6.45000009611249,
+              "reference_detected_red_signal_id": "cits_3863_70_76463",
+              "xyz_m": [
+                1412.9500732421875,
+                2023.000732421875,
+                0.0016840362222865224
+              ],
+              "front_xyz_m": [
+                1415.0491943359375,
+                2021.7861328125,
+                0.0016426948131993413
+              ],
+              "road_lane_s": [
+                76463,
+                -1,
+                34.23519515991213
+              ],
+              "front_road_lane_s": [
+                76463,
+                -1,
+                36.66038513183596
+              ],
+              "speed_mps": 4.068153430125676e-06,
+              "signal": null,
+              "signal_state": "Green",
+              "steering": -0.0021493365056812763,
+              "throttle": 0.0,
+              "brake": 0.5,
+              "planned_lane_occupancy": {
+                "progress_m": 34.2351999756802,
+                "center_error_m": 0.0018557142799186315,
+                "body_outside_area_m2": 0.0
+              }
+            },
+            "green_frame": 668
+          }
+        ],
+        "planner_road_lanes": [
+          [
+            76463,
+            -1
+          ],
+          [
+            108905,
+            -1
+          ],
+          [
+            80172,
+            -3
+          ]
+        ],
+        "explicit_checked_lane_itinerary": true
+      },
+      "matched_native_lamp_count": 4,
+      "phase_history": [
+        {
+          "frame": 528,
+          "open_roads_by_junction": {},
+          "observed_state_by_id": {
+            "cits_3863_50_75299": "Red",
+            "cits_3863_60_73719": "Red",
+            "cits_3863_70_76463": "Red",
+            "cits_3863_80_73713": "Red"
+          },
+          "native_state_settling_frames": [
+            {
+              "frame": 528,
+              "mismatches": {}
+            }
+          ]
+        },
+        {
+          "frame": 668,
+          "open_roads_by_junction": {
+            "1567": 76463
+          },
+          "observed_state_by_id": {
+            "cits_3863_50_75299": "Red",
+            "cits_3863_60_73719": "Red",
+            "cits_3863_70_76463": "Green",
+            "cits_3863_80_73713": "Red"
+          },
+          "native_state_settling_frames": [
+            {
+              "frame": 668,
+              "mismatches": {}
+            }
+          ]
+        }
+      ],
+      "route_distance_m": 54.1008387107456,
+      "elapsed_s": 20.050000298768282,
+      "red_stop_bumper_distance_m": 4.2440185546875,
+      "red_stop_after_s": 6.45000009611249,
+      "contact_count": 0,
+      "red_entry_count": 0,
+      "maximum_logged_speed_kph": 12.253308391571045,
+      "nearest_label_sequence_passed": true,
+      "full_body_occupancy": {
+        "source_lane_sample_step_at_most_m": 0.125,
+        "lane_boundary_buffer_m": 0.05,
+        "evaluated_ticks": 400,
+        "recorded_body_outside_ticks": 0,
+        "maximum_body_outside_area_m2": 0.0,
+        "maximum_center_error_m": 0.36970821597100695,
+        "largest_backwards_step_m": 0.0,
+        "nearer_non_route_labels": 0,
+        "max_center_error_when_nearer_non_route_label_m": 0.0,
+        "net_forward_distance_m": 54.1008387107456
+      },
+      "native_lane_joins": [
+        {
+          "source": [
+            76463,
+            -1
+          ],
+          "target": [
+            108905,
+            -1
+          ],
+          "native_forward_choices": [
+            [
+              108907,
+              -1
+            ],
+            [
+              108906,
+              -1
+            ],
+            [
+              108905,
+              -1
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.0018023465649698975
+        },
+        {
+          "source": [
+            108905,
+            -1
+          ],
+          "target": [
+            80172,
+            -3
+          ],
+          "native_forward_choices": [
+            [
+              80172,
+              -3
+            ]
+          ],
+          "endpoint_gap_xy_m": 0.011182600088475377
+        }
+      ],
+      "compressed_report_sha256": "7ef486c7e6b0832a235b3200db56fe80f7448f53cd416ec4f401e7044b7856cd"
+    }
+  },
+  "release": {
+    "completed_utc": "2026-12-03T18:07:31.907460+00:00",
+    "final_release_marker": "/workspace/work/mapo-world/heavy-slot-58-released",
+    "final_port": 2836,
+    "status": "released",
+    "trial_exit_code": 0
+  },
+  "underlying_osm_attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "unchanged_stock_carla_map_sha256": "1717e6a9562c481de0be56a128182e0e85a155641ba5c5d8b80e6201db4e7d85",
+  "limits": [
+    "The closest CARLA waypoint label changed and returned across geometry overlap during the left turn. The measured body footprint was inside the exact prescribed route-lane envelope on every tick.",
+    "The fixture uses the simulator’s generated road meshes and controlled traffic-signal phases. It does not contain a pedestrian trajectory, historic signal replay, or a learned driving policy."
+  ],
+  "archive": {
+    "filename": "mapo-mangwon-native-turns.zip",
+    "bytes": 40711,
+    "sha256": "d5005a814e923ac722ea9993ca3485d37714daade41bd5ba51061ba0510fc785"
+  }
+}
