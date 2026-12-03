@@ -1,0 +1,815 @@
+{
+  "scope": "In-memory grade continuity check for a separate prototype, with unchanged horizontal geometry.",
+  "geometry": {
+    "initial_source_sha256": "06d4d20c5b550e1b7034ddad856f0f52df3ec780ea96c9db482e3900a476b420",
+    "prototype_sha256": "f393ea10e70fd07631859bb37ad2845a8e6dfff8cce0ef2516f113495015fcfb",
+    "accepted_connectors": 5,
+    "accepted_ends": [
+      {
+        "offset_m": 4.8877902632,
+        "length_m": 4.5118063968,
+        "new_height_coefficients": [
+          0.14612460945159503,
+          0.05411490964485886,
+          -0.034127986956320744,
+          0.0012460725116744274
+        ],
+        "max_displacement_m": 0.05940236134285612,
+        "peak_grade_after": 0.17774619000000003,
+        "peak_grade_before": 0.2666186061141772,
+        "max_vertical_curvature_inverse_m": 0.06795724409686203,
+        "adjacent_source_grade": -0.17774619,
+        "road_id": 98697,
+        "endpoint": "end"
+      },
+      {
+        "offset_m": 0.0,
+        "length_m": 4.5118063968,
+        "new_height_coefficients": [
+          -0.19,
+          0.17774619,
+          -0.017261634975180993,
+          -0.0012461061072966799
+        ],
+        "max_displacement_m": 0.05940281845243564,
+        "peak_grade_after": 0.17774619,
+        "peak_grade_before": 0.26661929,
+        "max_vertical_curvature_inverse_m": 0.06795767635001959,
+        "adjacent_source_grade": 0.17774619,
+        "road_id": 98702,
+        "endpoint": "start"
+      },
+      {
+        "offset_m": 4.688288030400001,
+        "length_m": 4.3276504896,
+        "new_height_coefficients": [
+          -1.51,
+          0.0,
+          0.020842205306726813,
+          -0.00481605558415907
+        ],
+        "max_displacement_m": 0.05782880989301242,
+        "peak_grade_after": 0.09019778,
+        "peak_grade_before": 0.0,
+        "max_vertical_curvature_inverse_m": 0.0823616822772751,
+        "adjacent_source_grade": -0.09019778,
+        "road_id": 98709,
+        "endpoint": "end"
+      },
+      {
+        "offset_m": 0.0,
+        "length_m": 4.3276504896,
+        "new_height_coefficients": [
+          -1.51,
+          0.09019778,
+          -0.041684410613453626,
+          0.00481605558415907
+        ],
+        "max_displacement_m": 0.0578288098930122,
+        "peak_grade_after": 0.09019778,
+        "peak_grade_before": 0.0,
+        "max_vertical_curvature_inverse_m": 0.0823616822772751,
+        "adjacent_source_grade": 0.09019778,
+        "road_id": 98714,
+        "endpoint": "start"
+      },
+      {
+        "offset_m": 0.0,
+        "length_m": 5.338220327999999,
+        "new_height_coefficients": [
+          4.5,
+          0.08731697,
+          -0.032713887638547094,
+          0.0030641192783816378
+        ],
+        "max_displacement_m": 0.06905327092627722,
+        "peak_grade_after": 0.08731697,
+        "peak_grade_before": 0.0,
+        "max_vertical_curvature_inverse_m": 0.06468658661815982,
+        "adjacent_source_grade": 0.08731697,
+        "road_id": 102715,
+        "endpoint": "start"
+      }
+    ],
+    "guarded_ends": [
+      {
+        "road_id": 81969,
+        "endpoint": "start",
+        "cause": "displacement_grade_or_curvature_limit"
+      },
+      {
+        "road_id": 81970,
+        "endpoint": "end",
+        "cause": "displacement_grade_or_curvature_limit"
+      },
+      {
+        "road_id": 81977,
+        "endpoint": "end",
+        "cause": "displacement_grade_or_curvature_limit"
+      },
+      {
+        "road_id": 81978,
+        "endpoint": "start",
+        "cause": "displacement_grade_or_curvature_limit"
+      },
+      {
+        "road_id": 82007,
+        "endpoint": "start",
+        "cause": "no_single_source_profile_and_neighbor"
+      },
+      {
+        "road_id": 98709,
+        "endpoint": "start",
+        "cause": "displacement_grade_or_curvature_limit"
+      },
+      {
+        "road_id": 98714,
+        "endpoint": "end",
+        "cause": "displacement_grade_or_curvature_limit"
+      },
+      {
+        "road_id": 107694,
+        "endpoint": "start",
+        "cause": "displacement_grade_or_curvature_limit"
+      },
+      {
+        "road_id": 107695,
+        "endpoint": "end",
+        "cause": "displacement_grade_or_curvature_limit"
+      },
+      {
+        "road_id": 108827,
+        "endpoint": "start",
+        "cause": "no_single_source_profile_and_neighbor"
+      }
+    ],
+    "maximum_point_displacement_m": 0.25,
+    "maximum_vertical_curvature_inverse_m": 0.09
+  },
+  "verified_unique_joins": 1158,
+  "prototype_contains_all_road_and_junction_geometry": true,
+  "geometry_checks": {
+    "before": {
+      "max_delta_z_m": 0.000919342041015625,
+      "max_pitch_change_deg": 10.525505065917969,
+      "joins_above_5_deg": 16
+    },
+    "after": {
+      "max_delta_z_m": 0.000919342041015625,
+      "max_pitch_change_deg": 10.525505065917969,
+      "joins_above_5_deg": 11
+    }
+  },
+  "improved_grade_joins": [
+    {
+      "source": [
+        98697,
+        -1
+      ],
+      "target": [
+        78652,
+        -1
+      ],
+      "before": {
+        "pitch_delta_deg": 5.085522651672363,
+        "height_delta_m": 0.0004464834928512573,
+        "join_gap_m": 0.00201416015625
+      },
+      "after": {
+        "pitch_delta_deg": 0.0019779205322265625,
+        "height_delta_m": 0.00035765767097473145,
+        "join_gap_m": 0.00201416015625
+      }
+    },
+    {
+      "source": [
+        98709,
+        -1
+      ],
+      "target": [
+        78654,
+        -1
+      ],
+      "before": {
+        "pitch_delta_deg": 5.167951583862305,
+        "height_delta_m": 9.02414321899414e-05,
+        "join_gap_m": 0.0019155706575287128
+      },
+      "after": {
+        "pitch_delta_deg": 0.0047760009765625,
+        "height_delta_m": 0.00018036365509033203,
+        "join_gap_m": 0.0019155706575287128
+      }
+    },
+    {
+      "source": [
+        66036,
+        -1
+      ],
+      "target": [
+        102715,
+        -1
+      ],
+      "before": {
+        "pitch_delta_deg": 5.002893447875977,
+        "height_delta_m": 8.726119995117188e-05,
+        "join_gap_m": 0.0019871607172973274
+      },
+      "after": {
+        "pitch_delta_deg": 0.0037479400634765625,
+        "height_delta_m": 0.00017452239990234375,
+        "join_gap_m": 0.0019871607172973274
+      }
+    },
+    {
+      "source": [
+        70256,
+        -1
+      ],
+      "target": [
+        98714,
+        -1
+      ],
+      "before": {
+        "pitch_delta_deg": 5.167951583862305,
+        "height_delta_m": 9.012222290039062e-05,
+        "join_gap_m": 0.002020623212554547
+      },
+      "after": {
+        "pitch_delta_deg": 0.0047760009765625,
+        "height_delta_m": 0.00018024444580078125,
+        "join_gap_m": 0.002020623212554547
+      }
+    },
+    {
+      "source": [
+        70253,
+        -1
+      ],
+      "target": [
+        98702,
+        -1
+      ],
+      "before": {
+        "pitch_delta_deg": 5.085561752319336,
+        "height_delta_m": 0.00044423341751098633,
+        "join_gap_m": 0.00201416015625
+      },
+      "after": {
+        "pitch_delta_deg": 0.0019779205322265625,
+        "height_delta_m": 0.0003553926944732666,
+        "join_gap_m": 0.00201416015625
+      }
+    }
+  ],
+  "max_changed_connector_elevation_m": 0.06905327092627722,
+  "verified_routes_before": 386,
+  "verified_routes_after": 386,
+  "verified_joins_before": 1158,
+  "verified_joins_after": 1158,
+  "original_pitch_jumps_over_5_degrees": [
+    {
+      "source": [
+        81763,
+        -3
+      ],
+      "target": [
+        107694,
+        -3
+      ],
+      "forward_choices": [
+        [
+          107694,
+          -3
+        ]
+      ],
+      "join_gap_m": 0.0021001770671490788,
+      "height_gap_m": 0.000919342041015625,
+      "pitch_delta_deg": 10.525505065917969,
+      "result": "passed"
+    },
+    {
+      "source": [
+        107695,
+        -3
+      ],
+      "target": [
+        81763,
+        -3
+      ],
+      "forward_choices": [
+        [
+          81763,
+          -3
+        ]
+      ],
+      "join_gap_m": 0.00413059675675992,
+      "height_gap_m": 0.0009174346923828125,
+      "pitch_delta_deg": 10.27853775024414,
+      "result": "passed"
+    },
+    {
+      "source": [
+        78652,
+        -1
+      ],
+      "target": [
+        81969,
+        -1
+      ],
+      "forward_choices": [
+        [
+          81969,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.00201416015625,
+      "height_gap_m": 0.00017786026000976562,
+      "pitch_delta_deg": 10.18410587310791,
+      "result": "passed"
+    },
+    {
+      "source": [
+        81970,
+        -1
+      ],
+      "target": [
+        70253,
+        -1
+      ],
+      "forward_choices": [
+        [
+          70253,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.00201416015625,
+      "height_gap_m": 0.00017786026000976562,
+      "pitch_delta_deg": 10.18410587310791,
+      "result": "passed"
+    },
+    {
+      "source": [
+        81977,
+        -1
+      ],
+      "target": [
+        78653,
+        -1
+      ],
+      "forward_choices": [
+        [
+          78653,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.0020289026048089186,
+      "height_gap_m": 0.00013494491577148438,
+      "pitch_delta_deg": 7.721371173858643,
+      "result": "passed"
+    },
+    {
+      "source": [
+        78653,
+        -1
+      ],
+      "target": [
+        98709,
+        -1
+      ],
+      "forward_choices": [
+        [
+          98709,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.001972106252612733,
+      "height_gap_m": 0.00013458728790283203,
+      "pitch_delta_deg": 7.721371173858643,
+      "result": "passed"
+    },
+    {
+      "source": [
+        98714,
+        -1
+      ],
+      "target": [
+        70255,
+        -1
+      ],
+      "forward_choices": [
+        [
+          70255,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.001972106252612733,
+      "height_gap_m": 0.0001348257064819336,
+      "pitch_delta_deg": 7.721371173858643,
+      "result": "passed"
+    },
+    {
+      "source": [
+        70255,
+        -1
+      ],
+      "target": [
+        81978,
+        -1
+      ],
+      "forward_choices": [
+        [
+          81978,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.001972106252612733,
+      "height_gap_m": 0.00013446807861328125,
+      "pitch_delta_deg": 7.721371173858643,
+      "result": "passed"
+    },
+    {
+      "source": [
+        73186,
+        -1
+      ],
+      "target": [
+        82007,
+        -1
+      ],
+      "forward_choices": [
+        [
+          82007,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.0019993090031932615,
+      "height_gap_m": 0.00010824203491210938,
+      "pitch_delta_deg": 6.2079620361328125,
+      "result": "passed"
+    },
+    {
+      "source": [
+        78617,
+        -3
+      ],
+      "target": [
+        108827,
+        -3
+      ],
+      "forward_choices": [
+        [
+          108827,
+          -3
+        ]
+      ],
+      "join_gap_m": 0.0019683246455807005,
+      "height_gap_m": 0.00010657310485839844,
+      "pitch_delta_deg": 6.114372730255127,
+      "result": "passed"
+    },
+    {
+      "source": [
+        78617,
+        -1
+      ],
+      "target": [
+        108827,
+        -1
+      ],
+      "forward_choices": [
+        [
+          108827,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.0019683246455807005,
+      "height_gap_m": 0.00010657310485839844,
+      "pitch_delta_deg": 6.114372730255127,
+      "result": "passed"
+    },
+    {
+      "source": [
+        98709,
+        -1
+      ],
+      "target": [
+        78654,
+        -1
+      ],
+      "forward_choices": [
+        [
+          78654,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.0019155706575287128,
+      "height_gap_m": 9.02414321899414e-05,
+      "pitch_delta_deg": 5.167951583862305,
+      "result": "passed"
+    },
+    {
+      "source": [
+        70256,
+        -1
+      ],
+      "target": [
+        98714,
+        -1
+      ],
+      "forward_choices": [
+        [
+          98714,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.002020623212554547,
+      "height_gap_m": 9.012222290039062e-05,
+      "pitch_delta_deg": 5.167951583862305,
+      "result": "passed"
+    },
+    {
+      "source": [
+        70253,
+        -1
+      ],
+      "target": [
+        98702,
+        -1
+      ],
+      "forward_choices": [
+        [
+          98702,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.00201416015625,
+      "height_gap_m": 0.00044423341751098633,
+      "pitch_delta_deg": 5.085561752319336,
+      "result": "passed"
+    },
+    {
+      "source": [
+        98697,
+        -1
+      ],
+      "target": [
+        78652,
+        -1
+      ],
+      "forward_choices": [
+        [
+          78652,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.00201416015625,
+      "height_gap_m": 0.0004464834928512573,
+      "pitch_delta_deg": 5.085522651672363,
+      "result": "passed"
+    },
+    {
+      "source": [
+        66036,
+        -1
+      ],
+      "target": [
+        102715,
+        -1
+      ],
+      "forward_choices": [
+        [
+          102715,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.0019871607172973274,
+      "height_gap_m": 8.726119995117188e-05,
+      "pitch_delta_deg": 5.002893447875977,
+      "result": "passed"
+    }
+  ],
+  "remaining_pitch_jumps_over_5_degrees": [
+    {
+      "source": [
+        81763,
+        -3
+      ],
+      "target": [
+        107694,
+        -3
+      ],
+      "forward_choices": [
+        [
+          107694,
+          -3
+        ]
+      ],
+      "join_gap_m": 0.0021001770671490788,
+      "height_gap_m": 0.000919342041015625,
+      "pitch_delta_deg": 10.525505065917969,
+      "result": "passed"
+    },
+    {
+      "source": [
+        107695,
+        -3
+      ],
+      "target": [
+        81763,
+        -3
+      ],
+      "forward_choices": [
+        [
+          81763,
+          -3
+        ]
+      ],
+      "join_gap_m": 0.00413059675675992,
+      "height_gap_m": 0.0009174346923828125,
+      "pitch_delta_deg": 10.27853775024414,
+      "result": "passed"
+    },
+    {
+      "source": [
+        78652,
+        -1
+      ],
+      "target": [
+        81969,
+        -1
+      ],
+      "forward_choices": [
+        [
+          81969,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.00201416015625,
+      "height_gap_m": 0.00017786026000976562,
+      "pitch_delta_deg": 10.18410587310791,
+      "result": "passed"
+    },
+    {
+      "source": [
+        81970,
+        -1
+      ],
+      "target": [
+        70253,
+        -1
+      ],
+      "forward_choices": [
+        [
+          70253,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.00201416015625,
+      "height_gap_m": 0.00017786026000976562,
+      "pitch_delta_deg": 10.18410587310791,
+      "result": "passed"
+    },
+    {
+      "source": [
+        81977,
+        -1
+      ],
+      "target": [
+        78653,
+        -1
+      ],
+      "forward_choices": [
+        [
+          78653,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.0020289026048089186,
+      "height_gap_m": 0.00013494491577148438,
+      "pitch_delta_deg": 7.721371173858643,
+      "result": "passed"
+    },
+    {
+      "source": [
+        78653,
+        -1
+      ],
+      "target": [
+        98709,
+        -1
+      ],
+      "forward_choices": [
+        [
+          98709,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.001972106252612733,
+      "height_gap_m": 0.00013458728790283203,
+      "pitch_delta_deg": 7.721371173858643,
+      "result": "passed"
+    },
+    {
+      "source": [
+        98714,
+        -1
+      ],
+      "target": [
+        70255,
+        -1
+      ],
+      "forward_choices": [
+        [
+          70255,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.001972106252612733,
+      "height_gap_m": 0.0001348257064819336,
+      "pitch_delta_deg": 7.721371173858643,
+      "result": "passed"
+    },
+    {
+      "source": [
+        70255,
+        -1
+      ],
+      "target": [
+        81978,
+        -1
+      ],
+      "forward_choices": [
+        [
+          81978,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.001972106252612733,
+      "height_gap_m": 0.00013446807861328125,
+      "pitch_delta_deg": 7.721371173858643,
+      "result": "passed"
+    },
+    {
+      "source": [
+        73186,
+        -1
+      ],
+      "target": [
+        82007,
+        -1
+      ],
+      "forward_choices": [
+        [
+          82007,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.0019993090031932615,
+      "height_gap_m": 0.00010824203491210938,
+      "pitch_delta_deg": 6.2079620361328125,
+      "result": "passed"
+    },
+    {
+      "source": [
+        78617,
+        -3
+      ],
+      "target": [
+        108827,
+        -3
+      ],
+      "forward_choices": [
+        [
+          108827,
+          -3
+        ]
+      ],
+      "join_gap_m": 0.0019683246455807005,
+      "height_gap_m": 0.00010657310485839844,
+      "pitch_delta_deg": 6.114372730255127,
+      "result": "passed"
+    },
+    {
+      "source": [
+        78617,
+        -1
+      ],
+      "target": [
+        108827,
+        -1
+      ],
+      "forward_choices": [
+        [
+          108827,
+          -1
+        ]
+      ],
+      "join_gap_m": 0.0019683246455807005,
+      "height_gap_m": 0.00010657310485839844,
+      "pitch_delta_deg": 6.114372730255127,
+      "result": "passed"
+    }
+  ],
+  "route_catalog_sha256": "27d356b7d561d04dbc4d9711af4c7b5e038ae91fd7c318fe52d30405f18709db"
+}
