@@ -1,0 +1,168 @@
+{
+  "scope": "Static reference vehicle sweep and separate flat-road visual striping at one Mapo junction",
+  "official_sources": {
+    "current_points": {
+      "catalog_url": "https://data.seoul.go.kr/dataList/OA-23081/F/1/datasetView.do",
+      "attachment_form": {
+        "infId": "OA-23081",
+        "infSeq": "1",
+        "seq": "1"
+      },
+      "data_label": "2026-08-24",
+      "filename": "서울시 교차로 및 횡단보도 시설·위치정보_20260824.xlsx",
+      "archive_bytes": 1735662,
+      "archive_sha256": "1a5db9ea7a1cd58e2d7f2b4246baf099a3e4d5278f2867a1b87f3d50d21541be",
+      "worksheet_crc32": "7755e903"
+    },
+    "archived_boundaries": {
+      "catalog_url": "https://data.seoul.go.kr/dataList/OA-15554/F/1/datasetView.do",
+      "attachment_form": {
+        "infId": "OA-15554",
+        "infSeq": "3",
+        "seq": "10"
+      },
+      "data_label": "2021",
+      "archive_bytes": 20500176,
+      "archive_sha256": "a99a0e19c0b0c50013ca2261bd885ab91f2cc81a72348dfa9136f8f2167b9cdd",
+      "shape_archive_name": "A004_A_횡단보도.zip",
+      "shape_archive_sha256": "4f0130cc8a4b8f8fb1d3a898a3920918565b95d4ecbcdf2756bdfe8941382969"
+    },
+    "join_filter": {
+      "current_district": "마포구",
+      "matching_crosswalk_id": true,
+      "point_polygon_distance_max_m": 2,
+      "area_range_m2": [
+        3,
+        350
+      ]
+    },
+    "counts": {
+      "current_mapo_crosswalk_centers": 949,
+      "older_mapo_polygons": 1910,
+      "older_id_in_current_table": 889,
+      "older_polygon_current_center_within_2m": 865,
+      "pedestrian_signal_reported_with_polygon": 598,
+      "geometry_topology_corrected": 17
+    }
+  },
+  "existing_district_vs_published_boundaries": {
+    "audited_turns": 34,
+    "turns_with_existing_crosswalk_mesh_overlap": 6,
+    "turns_with_archived_id_verified_polygon_overlap": 31,
+    "turns_with_both_archived_polygon_overlap_and_matching_official_vehicle_signal_group": 23,
+    "unique_verified_crossing_ids_swept": 42,
+    "verified_crossings_with_less_than_five_percent_existing_mesh_overlap": 35,
+    "those_with_reported_pedestrian_signals": 34,
+    "audited_turns_over_those_crossings": 28,
+    "turn_path_audit_sha256": "8a3057a976c9cab2e0768f00dc305a961ef5db767070bd48d25d9912f0489eb9",
+    "official_turn_fixture_sha256": "a5fb88667266ff7220e01a33e9c9ce6d034532ce4683d0e8b5e2ec0708c81285"
+  },
+  "mangwon2_turns": [
+    {
+      "movement": "right",
+      "path": [
+        [
+          76463,
+          -1
+        ],
+        [
+          108905,
+          -1
+        ],
+        [
+          80172,
+          -3
+        ]
+      ],
+      "existing_mesh_overlap_count": 0,
+      "official_polygon_overlap_m2_by_id": {
+        "06-0000018729": 13.362737,
+        "06-0000018727": 7.714
+      }
+    },
+    {
+      "movement": "left",
+      "path": [
+        [
+          76463,
+          -1
+        ],
+        [
+          108907,
+          -1
+        ],
+        [
+          73716,
+          -1
+        ]
+      ],
+      "existing_mesh_overlap_count": 0,
+      "official_polygon_overlap_m2_by_id": {
+        "06-0000018727": 7.443752
+      }
+    }
+  ],
+  "mangwon2_visual_supplement": {
+    "scope": "Separate paint mesh from published crosswalk boundaries over flat Mapo roads.",
+    "source_tile": "tile_2_-4.glb",
+    "source_tile_sha256": "27862b3bc82d9c97a9f6ccd4e59db9dc8e0208b8fdd3176b72ffa4651e680e20",
+    "source_collection_sha256": "97817a2b5662c43e1e31c20a331983ae7d12b23c3812f36bd4ce2d65f1c6df23",
+    "crosswalks": [
+      {
+        "crosswalk_id": "06-0000018729",
+        "surveyed_area_m2": 141.26556475840354,
+        "flat_road_supported_area_m2": 129.34757799999988,
+        "supported_fraction": 0.9156341690291888,
+        "existing_crosswalk_overlap_m2": 0.0,
+        "paint_area_m2": 64.0013925000011,
+        "source_center_to_polygon_m": 0.0,
+        "pedestrian_signal_reported": true
+      },
+      {
+        "crosswalk_id": "06-0000018727",
+        "surveyed_area_m2": 25.19372296831681,
+        "flat_road_supported_area_m2": 21.805719999999898,
+        "supported_fraction": 0.8655219408192427,
+        "existing_crosswalk_overlap_m2": 0.0,
+        "paint_area_m2": 10.19608000000001,
+        "source_center_to_polygon_m": 0.0,
+        "pedestrian_signal_reported": true
+      },
+      {
+        "crosswalk_id": "06-0000018730",
+        "surveyed_area_m2": 25.842688807971626,
+        "flat_road_supported_area_m2": 17.923729500000366,
+        "supported_fraction": 0.693570612299115,
+        "existing_crosswalk_overlap_m2": 0.0,
+        "paint_area_m2": 9.153292000000093,
+        "source_center_to_polygon_m": 0.0,
+        "pedestrian_signal_reported": true
+      }
+    ],
+    "stripe_rendering_width_m": 0.5,
+    "stripe_rendering_period_m": 1.0,
+    "paint_height_above_flat_road_m": 0.038,
+    "mesh": {
+      "Crosswalk": {
+        "triangles": 80,
+        "vertices": 158
+      }
+    },
+    "glb_sha256": "34022d3c7fd3af23c90bc1004bdcca90e365833dcfb08675651dd13353f8de8b"
+  },
+  "reproduction": {
+    "exact_official_archive_hashes": true,
+    "all_archive_crc_checks_valid": true,
+    "feature_list_exact": true,
+    "features_reproduced": 865,
+    "glb_byte_identical": true,
+    "glb_size_bytes": 3876
+  },
+  "limitations": [
+    "Archived boundaries may be outdated despite matching later location and identifier.",
+    "Signal present only describes the facility registry field.",
+    "Static footprint areas cover each test approach and departure in addition to the connector.",
+    "The separate striping mesh is clipped to flat road support and derives spacing and paint height for this simulator.",
+    "No pedestrian trajectory, signal phase, or autonomous yield behavior was measured."
+  ]
+}

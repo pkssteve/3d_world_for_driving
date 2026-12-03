@@ -679,3 +679,33 @@ PYTHONPATH=/path/to/auto_driving python scripts/seoul/smoke-mapo-grade-regenerat
 국토지리정보원의 공개 수치표고모델도 확인했습니다. 이 자료는 IMG 형식으로 제공됩니다.
 [Copernicus DEM 공개 자료](https://registry.opendata.aws/copernicus-dem/) ·
 [국토지리정보원 공개 수치표고모델](https://www.data.go.kr/data/15059920/fileData.do)
+
+## 망원2주민센터 횡단보도 보충
+
+서울시 2021년 조사 면형과 2026년 8월 24일 시설 목록을 횡단보도 관리번호로 비교했습니다.
+마포구 시설 목록 949건 중 889건은 경계 안의 이전 조사 면형과 번호가 일치했습니다.
+면형 면적 3–350㎡, 시설 중심과 면형 사이 거리 2m 이하를 적용하면 865건이 남았으며,
+그중 598건은 최신 시설 목록에 보행등이 등록돼 있었습니다. 조사 시점이 서로 달라
+이 번호와 위치의 일치만으로 현재 도색 범위를 확정할 수 없습니다.
+[서울시 횡단보도 조사 면형 OA-15554](https://data.seoul.go.kr/dataList/OA-15554/F/1/datasetView.do) · [서울시 교차로 및 횡단보도 시설·위치정보 OA-23081](https://data.seoul.go.kr/dataList/OA-23081/F/1/datasetView.do)
+
+MAP 허용 방향을 기존 차로에 대응한 회전 34개의 기준 차량 이동 범위를 확인했습니다.
+기존 GLB의 횡단보도 표시와 겹친 회전은 6개였고, 시설 번호와 위치가 검증된 서울시 조사
+면형과 겹친 회전은 31개였습니다. 겹친 횡단보도 42개 중 35곳에서 기존 표시 면적이
+조사 면형의 5% 미만이었습니다. 망원2주민센터입구의 동일 접근 차로 76463에서 좌회전
+경로는 조사 면형 1곳과 7.444㎡, 우회전은 2곳과 각각 13.363㎡와 7.714㎡ 겹쳤습니다.
+이 면적은 차량 외곽을 진입로·회전 연결로·유출로에서 이어 계산했습니다.
+[회전 경로와 보충 메시 검증 수치](../data/mapo-signal-tests/mapo-mangwon-official-crosswalk-supplement.json)
+
+망원2주민센터입구의 조사 면형 세 곳에 대해 `tile_2_-4.glb`의 평탄한 도로에만
+도색을 추가할 수 있는 별도 GLB를 생성했습니다. 조사 면형과 같은 번호의 최신 시설 중심이
+세 곳 모두 면형 안에 있었습니다. 도색 면적 83.351㎡와 삼각형 80개를 확인했고, 공식 파일을
+다시 받아 원본 해시와 ZIP CRC를 검사한 뒤 만든 GLB도 바이트가 일치했습니다. 띠 폭 0.50m,
+간격 1.00m와 표면 위 높이 0.038m는 시뮬레이터 묘사 설정입니다. 보행등 주기, 보행자와의
+접촉, 차량 양보는 이 단계에서 다루지 않았습니다.
+[검증 수치와 원본 식별자](../data/mapo-signal-tests/mapo-mangwon-official-crosswalk-supplement.json)
+
+파일을 재생성하려면 카탈로그에서 첨부를 받아 SHA-256을 위 수치 파일과 비교합니다. 원래의
+마포 경계에서 `extract-mapo-official-crosswalk-polygons.py --locations FILE.xlsx --survey-archive FILE.zip --boundary data/mapo-boundary.geojson --output crossings.geojson.gz`를 실행합니다.
+별도 표시는 원래 타일과 그 결과를 `stage-mapo-official-crosswalk-supplement.py --source-tile tile_2_-4.glb --collection crossings.geojson.gz --crosswalk 06-0000018729 --crosswalk 06-0000018727 --crosswalk 06-0000018730 --output mangwon-crosswalks.glb --report mangwon-crosswalks.json`에 지정하면 됩니다.
+Python의 openpyxl, pyproj, pyshp, NumPy와 Shapely가 필요합니다.
