@@ -1,0 +1,68 @@
+{
+  "fixture_sha256": "f3a7261c2e232f32778830785e6d643b73b059176d445497b000f58f3980aebe",
+  "role": "reference",
+  "start": {
+    "road_id": 71639,
+    "lane_id": -1,
+    "s_m": 13.895122399999998
+  },
+  "goal": {
+    "road_id": 71636,
+    "lane_id": -1,
+    "s_m": 15.0
+  },
+  "planner_road_lanes": [
+    [
+      71639,
+      -1
+    ],
+    [
+      87214,
+      -1
+    ],
+    [
+      71638,
+      -1
+    ],
+    [
+      87226,
+      -1
+    ],
+    [
+      71637,
+      -1
+    ],
+    [
+      84906,
+      -1
+    ],
+    [
+      71636,
+      -1
+    ]
+  ],
+  "stops": [
+    {
+      "junction_id": "4725",
+      "road_id": 71639,
+      "lane_id": -1,
+      "public_id": "3185",
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "4724",
+      "road_id": 71638,
+      "lane_id": -1,
+      "public_id": "3186",
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    },
+    {
+      "junction_id": "3204",
+      "road_id": 71637,
+      "lane_id": -1,
+      "public_id": "3187",
+      "spat_straight_status_field": "NW_STSG_STAT_NM"
+    }
+  ],
+  "explicit_checked_lane_itinerary": true
+}
