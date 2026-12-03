@@ -1,0 +1,51 @@
+{
+  "fixture_sha256": "cfaec6c02f5c422069a76ee4633c08e5fbbbecd453c3a3be368b3f1335adf1f3",
+  "role": "reference",
+  "start": {
+    "road_id": 71604,
+    "lane_id": -1,
+    "s_m": 65.0
+  },
+  "goal": {
+    "road_id": 71516,
+    "lane_id": -1,
+    "s_m": 10.0
+  },
+  "planner_road_lanes": [
+    [
+      71604,
+      -1
+    ],
+    [
+      99817,
+      -1
+    ],
+    [
+      66693,
+      -1
+    ],
+    [
+      109198,
+      -1
+    ],
+    [
+      71516,
+      -1
+    ]
+  ],
+  "stops": [
+    {
+      "junction_id": "916",
+      "road_id": 71604,
+      "lane_id": -1,
+      "public_id": "3658"
+    },
+    {
+      "junction_id": "917",
+      "road_id": 66693,
+      "lane_id": -1,
+      "public_id": "3657"
+    }
+  ],
+  "explicit_checked_lane_itinerary": true
+}

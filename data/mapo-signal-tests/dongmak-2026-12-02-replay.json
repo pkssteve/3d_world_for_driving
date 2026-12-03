@@ -1,0 +1,85 @@
+{
+  "scope": "Historical replay of two matched straight approaches. Other signal movements are out of scope.",
+  "fixture_sha256": "cfaec6c02f5c422069a76ee4633c08e5fbbbecd453c3a3be368b3f1335adf1f3",
+  "source_archive_sha256": "d6b23fbe03b3a65d9fd58db2cf66434296cdeb33f5a82c544a70ae317d8179c5",
+  "source_sample_sha256": "9a8ff9566ad621b4d531eae9b4d68d480ffcd976a2e5b6693275ae812a79cfc5",
+  "fixed_tick_ms": 50,
+  "start_utc_ms": 1796166062000,
+  "start_kst": "2026-12-02T08:01:02+09:00",
+  "end_tick": 2100,
+  "maximum_source_gap_ms": 2200,
+  "approaches": [
+    {
+      "junction_id": "916",
+      "road_id": 71604,
+      "lane_id": -1,
+      "public_id": "3658",
+      "source_field": "ET_STSG_STAT_NM",
+      "device": "CIB1131365800",
+      "source_signal_group": "20",
+      "observations_with_bounds": 107,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796166061380,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 188,
+          "state": "Green",
+          "first_observed_utc_ms": 1796166071380,
+          "last_previous_sample_utc_ms": 1796166070390
+        },
+        {
+          "at_tick": 1968,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796166160388,
+          "last_previous_sample_utc_ms": 1796166159396
+        },
+        {
+          "at_tick": 2028,
+          "state": "Red",
+          "first_observed_utc_ms": 1796166163380,
+          "last_previous_sample_utc_ms": 1796166162380
+        }
+      ]
+    },
+    {
+      "junction_id": "917",
+      "road_id": 66693,
+      "lane_id": -1,
+      "public_id": "3657",
+      "source_field": "ET_STSG_STAT_NM",
+      "device": "CIB1131365700",
+      "source_signal_group": "20",
+      "observations_with_bounds": 107,
+      "changes": [
+        {
+          "at_tick": 0,
+          "state": "Red",
+          "first_observed_utc_ms": 1796166061764,
+          "last_previous_sample_utc_ms": null
+        },
+        {
+          "at_tick": 976,
+          "state": "Green",
+          "first_observed_utc_ms": 1796166110778,
+          "last_previous_sample_utc_ms": 1796166109769
+        },
+        {
+          "at_tick": 1836,
+          "state": "Yellow",
+          "first_observed_utc_ms": 1796166153759,
+          "last_previous_sample_utc_ms": 1796166152772
+        },
+        {
+          "at_tick": 1916,
+          "state": "Red",
+          "first_observed_utc_ms": 1796166157760,
+          "last_previous_sample_utc_ms": 1796166156770
+        }
+      ]
+    }
+  ]
+}
