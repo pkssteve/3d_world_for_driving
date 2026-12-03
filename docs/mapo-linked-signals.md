@@ -248,3 +248,14 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 같은 OpenDRIVE의 반대 방향에서 상암MBC, 상암SBS, 성암삼거리, 중소기업DMC타워, 수색역 서측, 중동교를 지나는 차로 25개를 확인했습니다. 24개 CARLA 연결의 최대 이음매 틈은 2.04mm입니다. 여섯 교차로의 시험 차로는 서울시 그룹 80의 북서쪽 직진에 대응합니다. 상암 일대 3개 신호에 이어 북서 방향의 물리 주행 검증 범위를 6개로 늘렸습니다. [반대편 연결과 방향](../data/mapo-signal-tests/sangam-joongdong-northwest-topology.json) · [경로 설정](../data/mapo-signal-tests/sangam-joongdong-northwest-route.json) · [서울시 방향 코드](https://t-data.seoul.go.kr/dataprovide/download.do?id=10000)
 
 목표 속도 14km/h의 기준 차량이 통제 신호에서 1,259.67m를 340.25초에 완주했습니다. 여섯 정지선에서 정차를 확인한 뒤 녹색으로 바꿨습니다. 앞 범퍼 여유는 3.62–4.48m였고 접촉 0회, 적색 통과 0회, 차체 이탈 0/6,799틱입니다. 차로 중심 최대 편차는 0.038m였습니다. [북서 방향 통제 주행](../data/mapo-signal-tests/sangam-joongdong-northwest-controlled-runtime.json)
+
+## 411개 경로의 원본 차로 연속성
+
+기존 696도로 신호 시험 지도와 구 원본에서 경로 카탈로그가 사용하는 도로를 모두 추출한 지도를 같은 CARLA 0.9.15 Waypoint API로 비교했습니다. 구 원본의 1,029개 도로, 249개 교차로와 해당 차로 연결을 유지한 두 번째 쪽 지도는 압축 150,618바이트입니다. 검사는 각 차로 끝의 진행 방향을 따라 다음 차로가 조회되는지 확인하고, 두 중심선 끝점 사이 수평 거리가 0.20m 이하인지 측정했습니다. [검증 수치와 지도 해시](../data/mapo-signal-tests/mapo-district-native-route-continuity.json) · [추출 도구](../scripts/seoul/extract-mapo-route-envelope.py) · [검증 도구](../scripts/seoul/audit-mapo-native-lane-routes.py)
+
+| 범위 | 원본 도로 | 확인된 차로 전환 | 전 구간 통과 경로 |
+|---|---:|---:|---:|
+| 35개 교차로 신호 시험 지도 | 696 | 315 / 1,204 | 43 / 411 |
+| 경로 카탈로그의 도로를 모두 담은 지도 | 1,029 | 1,191 / 1,204 | 359 / 411 |
+
+신호 시험 지도에서 888개 연결은 필요한 도로가 포함되지 않아 평가할 수 없었습니다. 경로 자료에서는 이 888곳의 도로를 모두 찾았습니다. 남은 13개 연결에서 CARLA는 다음 차로를 정상 조회했지만 중심선 끝점 사이 거리는 0.203–4.042m였습니다. 이 13곳은 52개 경로에 걸려 있으며 해당 경로는 현재 연속성 합격 목록에서 제외됩니다. 검사 범위는 경로 그래프와 수평 연결입니다. [영향받는 차로와 경로 ID](../data/mapo-signal-tests/mapo-district-native-route-continuity.json)

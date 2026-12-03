@@ -1,0 +1,1445 @@
+{
+  "scope": "CARLA native in-memory route connectivity and horizontal lane continuity.",
+  "expanded_source_envelope": {
+    "scope": "Original road and lane geometry from the district source used to test the catalog network.",
+    "roads": 1029,
+    "junctions": 249,
+    "retained_source_connections": 562,
+    "road_geometry_elements_sha256": "6bbe4ebfc18e0093ec743c8f72eaf8a9f841d19c01f2ea3a5ebfc7ba899f516b",
+    "fixture_sha256": "ba07aa90865ca45022db6e3167a82bade053372ed3844149b2e1c6cf39075086",
+    "uncompressed_bytes": 2164021,
+    "output_bytes": 150618,
+    "output_sha256": "caf3bb705445228385d4ff5fc57d1d5bf3b6b0436a06ffeef33dab8222ab9bb6",
+    "source_archive_sha256": "c4e6dbaa86bc6d29e5e41bc086429a74691456c8a49ae9b390730e9400de1c07",
+    "catalog_sha256": "b0f43f9f79bcc60096964f22445f8c70fcd74d915e9ffc31d2af781693c8e2bf"
+  },
+  "thin_signal_fixture": {
+    "scope": "Native in-memory waypoint links. The audit checks route topology and horizontal geometry joins.",
+    "fixture_sha256": "a5fb88667266ff7220e01a33e9c9ce6d034532ce4683d0e8b5e2ec0708c81285",
+    "xml_route_source_fixture_sha256": "a5fb88667266ff7220e01a33e9c9ce6d034532ce4683d0e8b5e2ec0708c81285",
+    "fixture_roads": 696,
+    "route_catalog_limit_m": 1500.0,
+    "route_candidates": 411,
+    "native_routes_passed": 43,
+    "native_route_count_by_public_signals": {
+      "2": 31,
+      "3": 10,
+      "4": 2
+    },
+    "native_lane_pieces": 1119,
+    "unique_lane_transitions": 1204,
+    "passed_lane_transitions": 315,
+    "transition_results": {
+      "passed": 315,
+      "missing_road": 888,
+      "join_distance": 1
+    },
+    "max_allowed_join_gap_m": 0.2,
+    "max_observed_join_gap_m": 0.8863957547831152,
+    "worst_measured_join": {
+      "source": [
+        108618,
+        -1
+      ],
+      "target": [
+        73494,
+        -2
+      ],
+      "forward_choices": [
+        [
+          73494,
+          -2
+        ]
+      ],
+      "join_gap_m": 0.8863957547831152,
+      "result": "join_distance"
+    },
+    "route_catalog_sha256": "b0f43f9f79bcc60096964f22445f8c70fcd74d915e9ffc31d2af781693c8e2bf"
+  },
+  "full_catalog_route_envelope": {
+    "scope": "Native in-memory waypoint links. The audit checks route topology and horizontal geometry joins.",
+    "fixture_sha256": "ba07aa90865ca45022db6e3167a82bade053372ed3844149b2e1c6cf39075086",
+    "xml_route_source_fixture_sha256": "a5fb88667266ff7220e01a33e9c9ce6d034532ce4683d0e8b5e2ec0708c81285",
+    "fixture_roads": 1029,
+    "route_catalog_limit_m": 1500.0,
+    "route_candidates": 411,
+    "native_routes_passed": 359,
+    "native_route_count_by_public_signals": {
+      "2": 165,
+      "4": 53,
+      "3": 107,
+      "5": 28,
+      "6": 6
+    },
+    "native_lane_pieces": 1119,
+    "unique_lane_transitions": 1204,
+    "passed_lane_transitions": 1191,
+    "transition_results": {
+      "passed": 1191,
+      "join_distance": 13
+    },
+    "max_allowed_join_gap_m": 0.2,
+    "max_observed_join_gap_m": 4.04170608521768,
+    "worst_measured_join": {
+      "source": [
+        80177,
+        -3
+      ],
+      "target": [
+        83344,
+        -1
+      ],
+      "forward_choices": [
+        [
+          83344,
+          -1
+        ]
+      ],
+      "join_gap_m": 4.04170608521768,
+      "result": "join_distance"
+    },
+    "rejected_transitions": [
+      {
+        "source": [
+          108618,
+          -1
+        ],
+        "target": [
+          73494,
+          -2
+        ],
+        "forward_choices": [
+          [
+            73494,
+            -2
+          ]
+        ],
+        "join_gap_m": 0.8863957547831152,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          109912,
+          -1
+        ],
+        "target": [
+          71632,
+          -1
+        ],
+        "forward_choices": [
+          [
+            71632,
+            -1
+          ]
+        ],
+        "join_gap_m": 3.258685738273298,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          109943,
+          -1
+        ],
+        "target": [
+          80292,
+          -1
+        ],
+        "forward_choices": [
+          [
+            80292,
+            -1
+          ]
+        ],
+        "join_gap_m": 3.201223515698586,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          80177,
+          -3
+        ],
+        "target": [
+          83344,
+          -1
+        ],
+        "forward_choices": [
+          [
+            83344,
+            -1
+          ]
+        ],
+        "join_gap_m": 4.04170608521768,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          73714,
+          -3
+        ],
+        "target": [
+          99323,
+          -1
+        ],
+        "forward_choices": [
+          [
+            99323,
+            -1
+          ]
+        ],
+        "join_gap_m": 1.3987472926276412,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          71628,
+          -1
+        ],
+        "target": [
+          109930,
+          -1
+        ],
+        "forward_choices": [
+          [
+            109931,
+            -1
+          ],
+          [
+            109930,
+            -1
+          ]
+        ],
+        "join_gap_m": 3.199952188923713,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          80296,
+          -1
+        ],
+        "target": [
+          109906,
+          -1
+        ],
+        "forward_choices": [
+          [
+            109906,
+            -1
+          ],
+          [
+            109905,
+            -1
+          ]
+        ],
+        "join_gap_m": 3.200011816459311,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          109946,
+          -1
+        ],
+        "target": [
+          71627,
+          -1
+        ],
+        "forward_choices": [
+          [
+            71627,
+            -1
+          ]
+        ],
+        "join_gap_m": 3.1988828160134677,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          80483,
+          -1
+        ],
+        "target": [
+          112200,
+          -1
+        ],
+        "forward_choices": [
+          [
+            112200,
+            -1
+          ]
+        ],
+        "join_gap_m": 0.3718800295962478,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          112200,
+          -1
+        ],
+        "target": [
+          74452,
+          -1
+        ],
+        "forward_choices": [
+          [
+            74452,
+            -1
+          ]
+        ],
+        "join_gap_m": 2.113138937961992,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          72966,
+          -1
+        ],
+        "target": [
+          112201,
+          -1
+        ],
+        "forward_choices": [
+          [
+            112201,
+            -1
+          ]
+        ],
+        "join_gap_m": 3.19955231135175,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          99325,
+          -1
+        ],
+        "target": [
+          78615,
+          -2
+        ],
+        "forward_choices": [
+          [
+            78615,
+            -2
+          ]
+        ],
+        "join_gap_m": 0.2033014631374452,
+        "result": "join_distance"
+      },
+      {
+        "source": [
+          80291,
+          -1
+        ],
+        "target": [
+          109939,
+          -1
+        ],
+        "forward_choices": [
+          [
+            109939,
+            -1
+          ],
+          [
+            109938,
+            -1
+          ]
+        ],
+        "join_gap_m": 3.199929395400597,
+        "result": "join_distance"
+      }
+    ],
+    "rejected_routes": [
+      {
+        "origin": "1491",
+        "destination": "2597",
+        "public_ids": [
+          "3598",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1492",
+        "destination": "2597",
+        "public_ids": [
+          "3599",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1492",
+        "destination": "4136",
+        "public_ids": [
+          "3599",
+          "3600",
+          "3610",
+          "3189"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1492",
+        "destination": "4723",
+        "public_ids": [
+          "3599",
+          "3600",
+          "3610",
+          "3189",
+          "3613"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1494",
+        "destination": "4136",
+        "public_ids": [
+          "3602",
+          "3189"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1494",
+        "destination": "4723",
+        "public_ids": [
+          "3602",
+          "3189",
+          "3613"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1495",
+        "destination": "2455",
+        "public_ids": [
+          "3608",
+          "3614"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109943,
+              -1
+            ],
+            [
+              80292,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1495",
+        "destination": "4136",
+        "public_ids": [
+          "3608",
+          "3189"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1495",
+        "destination": "4723",
+        "public_ids": [
+          "3608",
+          "3189",
+          "3613"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "150",
+        "destination": "2597",
+        "public_ids": [
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1567",
+        "destination": "1181",
+        "public_ids": [
+          "3863",
+          "3867",
+          "3850",
+          "3851"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80177,
+              -3
+            ],
+            [
+              83344,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1567",
+        "destination": "1482",
+        "public_ids": [
+          "3863",
+          "3867",
+          "3850"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80177,
+              -3
+            ],
+            [
+              83344,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1567",
+        "destination": "3599",
+        "public_ids": [
+          "3863",
+          "3619"
+        ],
+        "failed_transitions": [
+          [
+            [
+              73714,
+              -3
+            ],
+            [
+              99323,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1567",
+        "destination": "4799",
+        "public_ids": [
+          "3863",
+          "3619",
+          "3603"
+        ],
+        "failed_transitions": [
+          [
+            [
+              73714,
+              -3
+            ],
+            [
+              99323,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1567",
+        "destination": "519",
+        "public_ids": [
+          "3863",
+          "3867"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80177,
+              -3
+            ],
+            [
+              83344,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1651",
+        "destination": "2455",
+        "public_ids": [
+          "23611",
+          "3614"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109943,
+              -1
+            ],
+            [
+              80292,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1651",
+        "destination": "4136",
+        "public_ids": [
+          "23611",
+          "3189"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1651",
+        "destination": "4723",
+        "public_ids": [
+          "23611",
+          "3613"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109943,
+              -1
+            ],
+            [
+              80292,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1656",
+        "destination": "2597",
+        "public_ids": [
+          "3589",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1663",
+        "destination": "2597",
+        "public_ids": [
+          "3593",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "1671",
+        "destination": "2597",
+        "public_ids": [
+          "3085",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2403",
+        "destination": "4136",
+        "public_ids": [
+          "3585",
+          "3608",
+          "3189"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2455",
+        "destination": "1495",
+        "public_ids": [
+          "3614",
+          "3608"
+        ],
+        "failed_transitions": [
+          [
+            [
+              71628,
+              -1
+            ],
+            [
+              109930,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2455",
+        "destination": "1651",
+        "public_ids": [
+          "3614",
+          "23611"
+        ],
+        "failed_transitions": [
+          [
+            [
+              71628,
+              -1
+            ],
+            [
+              109930,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2455",
+        "destination": "2466",
+        "public_ids": [
+          "3614",
+          "3613",
+          "3189",
+          "3610"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80296,
+              -1
+            ],
+            [
+              109906,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2465",
+        "destination": "2455",
+        "public_ids": [
+          "3600",
+          "3610",
+          "23611",
+          "3614"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109943,
+              -1
+            ],
+            [
+              80292,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2465",
+        "destination": "2597",
+        "public_ids": [
+          "3600",
+          "3599",
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2465",
+        "destination": "4136",
+        "public_ids": [
+          "3600",
+          "3610",
+          "3189"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2465",
+        "destination": "4723",
+        "public_ids": [
+          "3600",
+          "3610",
+          "3189",
+          "3613"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2466",
+        "destination": "2455",
+        "public_ids": [
+          "3610",
+          "23611",
+          "3614"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109943,
+              -1
+            ],
+            [
+              80292,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2466",
+        "destination": "4136",
+        "public_ids": [
+          "3610",
+          "3189"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "2466",
+        "destination": "4723",
+        "public_ids": [
+          "3610",
+          "3189",
+          "3613"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109912,
+              -1
+            ],
+            [
+              71632,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "3204",
+        "destination": "3600",
+        "public_ids": [
+          "3187",
+          "3617"
+        ],
+        "failed_transitions": [
+          [
+            [
+              109946,
+              -1
+            ],
+            [
+              71627,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "3208",
+        "destination": "3227",
+        "public_ids": [
+          "2259",
+          "23672"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80483,
+              -1
+            ],
+            [
+              112200,
+              -1
+            ]
+          ],
+          [
+            [
+              112200,
+              -1
+            ],
+            [
+              74452,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "3227",
+        "destination": "3208",
+        "public_ids": [
+          "23672",
+          "2259"
+        ],
+        "failed_transitions": [
+          [
+            [
+              72966,
+              -1
+            ],
+            [
+              112201,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "3599",
+        "destination": "1567",
+        "public_ids": [
+          "3619",
+          "3863"
+        ],
+        "failed_transitions": [
+          [
+            [
+              99325,
+              -1
+            ],
+            [
+              78615,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "3600",
+        "destination": "3204",
+        "public_ids": [
+          "3617",
+          "3187"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80291,
+              -1
+            ],
+            [
+              109939,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4124",
+        "destination": "2597",
+        "public_ids": [
+          "3122",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4136",
+        "destination": "1492",
+        "public_ids": [
+          "3189",
+          "3610",
+          "3600",
+          "3599"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80296,
+              -1
+            ],
+            [
+              109906,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4136",
+        "destination": "1494",
+        "public_ids": [
+          "3189",
+          "3602"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80296,
+              -1
+            ],
+            [
+              109906,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4136",
+        "destination": "1495",
+        "public_ids": [
+          "3189",
+          "3608"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80296,
+              -1
+            ],
+            [
+              109906,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4136",
+        "destination": "1651",
+        "public_ids": [
+          "3189",
+          "23611"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80296,
+              -1
+            ],
+            [
+              109906,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4136",
+        "destination": "2466",
+        "public_ids": [
+          "3189",
+          "3610"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80296,
+              -1
+            ],
+            [
+              109906,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4723",
+        "destination": "1492",
+        "public_ids": [
+          "3613",
+          "3189",
+          "3610",
+          "3600",
+          "3599"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80296,
+              -1
+            ],
+            [
+              109906,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4723",
+        "destination": "1495",
+        "public_ids": [
+          "3613",
+          "3608"
+        ],
+        "failed_transitions": [
+          [
+            [
+              71628,
+              -1
+            ],
+            [
+              109930,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4723",
+        "destination": "1651",
+        "public_ids": [
+          "3613",
+          "23611"
+        ],
+        "failed_transitions": [
+          [
+            [
+              71628,
+              -1
+            ],
+            [
+              109930,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4723",
+        "destination": "2466",
+        "public_ids": [
+          "3613",
+          "3189",
+          "3610"
+        ],
+        "failed_transitions": [
+          [
+            [
+              80296,
+              -1
+            ],
+            [
+              109906,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4725",
+        "destination": "2597",
+        "public_ids": [
+          "3185",
+          "3593",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4726",
+        "destination": "2597",
+        "public_ids": [
+          "3592",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "4799",
+        "destination": "1567",
+        "public_ids": [
+          "3603",
+          "3619",
+          "3863"
+        ],
+        "failed_transitions": [
+          [
+            [
+              99325,
+              -1
+            ],
+            [
+              78615,
+              -2
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "519",
+        "destination": "3599",
+        "public_ids": [
+          "3867",
+          "3863",
+          "3619"
+        ],
+        "failed_transitions": [
+          [
+            [
+              73714,
+              -3
+            ],
+            [
+              99323,
+              -1
+            ]
+          ]
+        ]
+      },
+      {
+        "origin": "522",
+        "destination": "2597",
+        "public_ids": [
+          "3595",
+          "3590",
+          "3083"
+        ],
+        "failed_transitions": [
+          [
+            [
+              108618,
+              -1
+            ],
+            [
+              73494,
+              -2
+            ]
+          ]
+        ]
+      }
+    ],
+    "route_catalog_sha256": "b0f43f9f79bcc60096964f22445f8c70fcd74d915e9ffc31d2af781693c8e2bf"
+  }
+}
