@@ -172,7 +172,8 @@ RGB 기본 후처리에서 포화된 녹색의 대표 픽셀은 `(239, 255, 220)
 | [`stage-mapo-cits-straight-anchors.py`](../scripts/seoul/stage-mapo-cits-straight-anchors.py) | 후보 43곳의 원본 도로에서 직진 차로 연결을 추출 |
 | [`repair-mapo-signal-station-rounding.py`](../scripts/seoul/repair-mapo-signal-station-rounding.py) | 네이티브 차로 연결이 빠진 도로 끝 신호를 검증하고 수정 |
 | [`export-mapo-cits-district-layer.py`](../scripts/seoul/export-mapo-cits-district-layer.py) 및 [`smoke-mapo-junction.py`](../scripts/seoul/smoke-mapo-junction.py) | 구 전체 파생본의 원본 요소 보존과 격리 지도의 신호 상태·차로 연결을 각각 검증 |
-| [`extract-seoul-spat-samples.py`](../scripts/seoul/extract-seoul-spat-samples.py) 및 [`analyze-mapo-spat-phases.py`](../scripts/seoul/analyze-mapo-spat-phases.py) | 공개 ZIP 전체 길이와 CRC 검증, 소량 CSV 추출 및 지속 시간 계산 |
+| [`extract-seoul-spat-samples.py`](../scripts/seoul/extract-seoul-spat-samples.py) 및 [`analyze-mapo-spat-phases.py`](../scripts/seoul/analyze-mapo-spat-phases.py) | 공식 ZIP 전체 길이와 CRC를 스트리밍으로 검증. `--column`으로 필요한 열을 선택하고 `.csv.gz`로 압축해 추출한 뒤 상태 지속 시간을 계산 |
+| [`audit-mapo-spat-shared-windows.py`](../scripts/seoul/audit-mapo-spat-shared-windows.py) | 각 직진 방향의 연속 관측 창을 교차해 전체 경로의 관측 범위와 가능한 출발 시각을 오프라인으로 계산 |
 | [`smoke-mapo-signal-vision.py`](../scripts/seoul/smoke-mapo-signal-vision.py) 및 [`audit-mapo-signal-exposures.py`](../scripts/seoul/audit-mapo-signal-exposures.py) | 네이티브 발광부의 동기 카메라와 램프별 광점 비교 |
 | [`audit-mapo-signal-resampling.py`](../scripts/seoul/audit-mapo-signal-resampling.py) | 같은 수동 노출 영상에서 해상도별 색상과 발광 위치 분리 검증 |
 | [`compile-mapo-spat-replay.py`](../scripts/seoul/compile-mapo-spat-replay.py) 및 [`smoke-mapo-spat-replay.py`](../scripts/seoul/smoke-mapo-spat-replay.py) | 관측 간격을 검사하고 실제 시간 순서대로 두 접근로의 네이티브 신호를 검증 |

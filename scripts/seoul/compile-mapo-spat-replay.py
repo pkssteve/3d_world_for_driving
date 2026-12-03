@@ -3,18 +3,15 @@
 import argparse
 from collections import defaultdict
 import csv
-from datetime import datetime, timedelta, timezone
-from hashlib import sha256
+from datetime import datetime
 import json
 from pathlib import Path
 
+from _mapo_spat import KST, STATES, open_sample, sample_digest
 from _output import write_json
 
 
-KST = timezone(timedelta(hours=9))
 STEP_MS = 50
-STATES = {"stop-and-remain": "Red", "protected-clearance": "Yellow",
-          "protected-movement-allowed": "Green"}
 
 
 def timeline(rows, start, finish, gap_limit):
@@ -43,9 +40,8 @@ def timeline(rows, start, finish, gap_limit):
 
 
 def compile_schedule(sample_path, timing, route, start, duration):
-    payload = sample_path.read_bytes()
     archive = timing["source_archive_sha256"]
-    if not archive or len(archive) != 64 or timing["sample_sha256"] != sha256(payload).hexdigest():
+    if not archive or len(archive) != 64 or timing["sample_sha256"] != sample_digest(sample_path):
         raise ValueError("Use the verified Seoul archive sample referenced by the timing report.")
     by_id = defaultdict(dict)
     for row in timing["approaches"]:
@@ -64,7 +60,7 @@ def compile_schedule(sample_path, timing, route, start, duration):
         headers[stop["public_id"]].add(definition["field"])
     observations = defaultdict(dict)
     equipment = defaultdict(set)
-    with sample_path.open(encoding="utf-8-sig", newline="") as stream:
+    with open_sample(sample_path) as stream:
         for row in csv.DictReader(stream):
             identity = row["ITST_ID"]
             if identity not in headers:

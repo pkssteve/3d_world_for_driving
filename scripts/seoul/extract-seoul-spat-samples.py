@@ -2,7 +2,10 @@
 
 import argparse
 from collections import Counter
+from contextlib import nullcontext
 import csv
+import gzip
+import io
 import os
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -42,7 +45,7 @@ def directory_entry(directory):
     return checksum, uncompressed
 
 
-def extract(stream, compressed_size, wanted, windows, output, max_bytes):
+def extract(stream, compressed_size, wanted, windows, output, max_bytes, columns=()):
     archive_hash = sha256()
     downloaded = 0
 
@@ -68,9 +71,18 @@ def extract(stream, compressed_size, wanted, windows, output, max_bytes):
     checksum = uncompressed = total = 0
     source_counts, selected_counts = Counter(), Counter()
     first = True
-    fields = None
+    indices = ()
     pending = b""
     tail = b""
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer, lineterminator="\n")
+
+    def write_columns(values):
+        buffer.seek(0)
+        buffer.truncate(0)
+        writer.writerow(values[index] for index in indices)
+        output.write(buffer.getvalue().encode("utf-8"))
+
     while not decoder.eof:
         data = read(CHUNK)
         if not data:
@@ -88,9 +100,13 @@ def extract(stream, compressed_size, wanted, windows, output, max_bytes):
                 row = row.rstrip(b"\r")
                 if first:
                     fields = next(csv.reader([row.decode("utf-8-sig")]))
-                    if fields[1] != "TRSM_UTC_TIME" or fields[8] != "ITST_ID":
+                    if len(fields) <= 8 or fields[1] != "TRSM_UTC_TIME" or fields[8] != "ITST_ID":
                         raise ValueError("SPaT timestamp and junction columns changed.")
-                    output.write(row + b"\n")
+                    indices = tuple(fields.index(name) for name in columns)
+                    if indices:
+                        write_columns(fields)
+                    else:
+                        output.write(row + b"\n")
                     first = False
                     continue
                 total += 1
@@ -103,7 +119,10 @@ def extract(stream, compressed_size, wanted, windows, output, max_bytes):
                 source_counts[junction.decode()] += 1
                 timestamp = int(prefix[1])
                 if any(start <= timestamp < end for start, end in windows):
-                    output.write(row + b"\n")
+                    if indices:
+                        write_columns(next(csv.reader([row.decode("utf-8")])))
+                    else:
+                        output.write(row + b"\n")
                     selected_counts[junction.decode()] += 1
             if decoder.eof:
                 tail = decoder.unused_data
@@ -139,7 +158,8 @@ def main():
     parser.add_argument("--download-id", required=True)
     parser.add_argument("--junction", action="append", required=True)
     parser.add_argument("--kst-window", nargs=2, metavar=("START", "END"), action="append", required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--column", action="append", default=[], help="Retain only the named columns in the sample, in the given order.")
+    parser.add_argument("--output", type=Path, required=True, help="Sample CSV. A .gz suffix compresses the sample.")
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--max-bytes", type=int, default=2 * 1024 ** 3)
     args = parser.parse_args()
@@ -147,6 +167,8 @@ def main():
         parser.error("Specify a numeric public Seoul T-DATA download ID.")
     if not all(identity.isascii() and identity.isdecimal() for identity in args.junction):
         parser.error("Specify numeric Seoul C-ITS intersection IDs.")
+    if len(set(args.column)) != len(args.column):
+        parser.error("Choose distinct sample columns.")
     windows = [(local_timestamp(start), local_timestamp(end)) for start, end in args.kst_window]
     if any(not start < end for start, end in windows):
         parser.error("Each KST window needs an increasing start and end time.")
@@ -158,13 +180,20 @@ def main():
         length = int(response.headers["Content-Length"])
         if length > args.max_bytes:
             raise ValueError(f"The {length}-byte archive exceeds the compressed-byte limit.")
-        report = extract(response, length, selected, windows, sample, args.max_bytes)
+        compressed = args.output.suffix == ".gz"
+        sample_writer = gzip.GzipFile(filename="", fileobj=sample, mode="wb", mtime=0) if compressed else nullcontext(sample)
+        with sample_writer as output:
+            report = extract(response, length, selected, windows, output, args.max_bytes, args.column)
         sample.flush()
         # Preserve an existing sample if another process created the target while reading.
         os.link(sample.name, args.output)
     report.update(source_url=url, selected_window_labels_kst=args.kst_window,
                   source_filename=response.headers.get("Content-Disposition"),
                   licence="Seoul T-DATA, attribution required (BY)")
+    if args.column:
+        report["selected_columns"] = args.column
+    if compressed:
+        report["sample_compression"] = "gzip"
     write_json(args.report, report)
 
 

@@ -3,19 +3,14 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
-from datetime import datetime, timedelta, timezone
-from hashlib import sha256
+from datetime import datetime
 from itertools import groupby
 import json
 from pathlib import Path
 from statistics import median
 
+from _mapo_spat import KST, STATES as STATE, open_sample, sample_digest
 from _output import write_json
-
-
-KST = timezone(timedelta(hours=9))
-STATE = {"stop-and-remain": "Red", "protected-clearance": "Yellow",
-         "protected-movement-allowed": "Green"}
 
 
 def expected_windows(report):
@@ -65,7 +60,7 @@ def analyze(sample_path, source, joins, max_gap_ms):
 def analyze_fields(sample_path, source, fields, max_gap_ms):
     windows = expected_windows(source)
     readings, identity_counts, states, time_mismatches = defaultdict(list), defaultdict(Counter), defaultdict(Counter), Counter()
-    with sample_path.open(encoding="utf-8-sig", newline="") as stream:
+    with open_sample(sample_path) as stream:
         for row in csv.DictReader(stream):
             identity, equipment = row["ITST_ID"], row["EQMN_ID"]
             if identity not in fields:
@@ -124,7 +119,7 @@ def analyze_fields(sample_path, source, fields, max_gap_ms):
             "duplicate_timestamp_samples": duplicates, "conflicting_timestamp_samples": raw_conflicts,
             "sample_windows": sample_windows, "duration_statistics": summary, "intervals": phases})
     return {"scope": "Prior-day observed SPaT straight-through phases for the matched approaches; censored gaps excluded.",
-            "source_archive_sha256": source["archive_sha256"], "sample_sha256": sha256(sample_path.read_bytes()).hexdigest(),
+            "source_archive_sha256": source["archive_sha256"], "sample_sha256": sample_digest(sample_path),
             "window_labels_kst": source["selected_window_labels_kst"], "max_transition_gap_ms": max_gap_ms,
             "attribution": source["licence"], "approaches": approaches}
 
