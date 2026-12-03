@@ -1,0 +1,631 @@
+{
+  "sources": {
+    "network": {
+      "catalog_url": "https://data.seoul.go.kr/dataList/OA-21208/S/1/datasetView.do",
+      "bytes": 4608939,
+      "archive_sha256": "2892c2cf1d01d273aef0a1152fcbf177dd8dcf932eb062372767a36beb7fe5fe",
+      "rows_sorted_sha256": "044fc91207c718c5d437ea7d9e7072fa14fd6abda93f76c07aaceb5d8b2d7e8d",
+      "nodes": 8662,
+      "links": 11657
+    },
+    "major_crosswalks": {
+      "catalog_url": "https://data.seoul.go.kr/dataList/OA-21209/S/1/datasetView.do",
+      "bytes": 253781,
+      "archive_sha256": "d7a1330c2b32f1a929069dcb28e1eb1a16ecb53580449b41f10411e015c184a9",
+      "rows_sorted_sha256": "16e39c8dc72a89f6a48cf5e40e11def81dbb88658f8de0db20ba99f9cecb0ea6",
+      "nodes": 1059,
+      "links": 611
+    },
+    "survey_sha256": "97817a2b5662c43e1e31c20a331983ae7d12b23c3812f36bd4ce2d65f1c6df23"
+  },
+  "survey_crossings": 865,
+  "network_crosswalk_flags": 973,
+  "major_links_sharing_a_flagged_network_id": 0,
+  "pairs_with_2m_or_more_in_survey": 410,
+  "verified_crossing_line_node_pairs": 241,
+  "pairs_near_separated_published_approaches_at_both_ends": 0,
+  "verified_pairs_near_existing_mesh_sidewalk_at_both_ends": 20,
+  "verified_crosswalk_ids_near_existing_mesh_sidewalk_at_both_ends": 20,
+  "mesh_approach_candidates": [
+    {
+      "crosswalk_id": "06-0000001183",
+      "major_crosswalk_link": "194605",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "181677",
+        "181502"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 39.55390315851038,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 28.76737261291616,
+      "fraction_in_survey": 0.727295420065936,
+      "existing_sidewalk_distances_m": [
+        0.492026483876698,
+        0.9120196181289091
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001228",
+      "major_crosswalk_link": "245362",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "27073",
+        "27095"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 27.59795280602943,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 19.84272124859629,
+      "fraction_in_survey": 0.7189925060043286,
+      "existing_sidewalk_distances_m": [
+        0.0,
+        0.17067085033920562
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001298",
+      "major_crosswalk_link": "249051",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "74545",
+        "75231"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 28.960454031378784,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 20.852848102732576,
+      "fraction_in_survey": 0.7200456208365524,
+      "existing_sidewalk_distances_m": [
+        0.20952658669541616,
+        1.380408532399823
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001301",
+      "major_crosswalk_link": "107604",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "180861",
+        "180862"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 17.960503977237728,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 12.3300278992454,
+      "fraction_in_survey": 0.6865079017199004,
+      "existing_sidewalk_distances_m": [
+        1.465596805481279,
+        0.3234728243073525
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001322",
+      "major_crosswalk_link": "2282",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "40993",
+        "41179"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 27.633642856681774,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 20.095618197532996,
+      "fraction_in_survey": 0.7272156733643934,
+      "existing_sidewalk_distances_m": [
+        1.5408132449829908,
+        0.0
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001325",
+      "major_crosswalk_link": "243738",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "27332",
+        "41207"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 25.399995880809346,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 18.948820616644205,
+      "fraction_in_survey": 0.7460166806940608,
+      "existing_sidewalk_distances_m": [
+        0.7624455020501467,
+        0.19422933502220918
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001326",
+      "major_crosswalk_link": "137164",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "27243",
+        "27244"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 28.518840577321846,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 23.61441789068364,
+      "fraction_in_survey": 0.8280286790291819,
+      "existing_sidewalk_distances_m": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001329",
+      "major_crosswalk_link": "247361",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "27547",
+        "41005"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 40.23670292732959,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 32.97188294872805,
+      "fraction_in_survey": 0.8194479306189095,
+      "existing_sidewalk_distances_m": [
+        0.0,
+        1.8722080669035652
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001334",
+      "major_crosswalk_link": "164876",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "74884",
+        "74893"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 21.39404507792436,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 19.7426380801108,
+      "fraction_in_survey": 0.922809969232159,
+      "existing_sidewalk_distances_m": [
+        1.2078760644777282,
+        1.0224486879716848
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001337",
+      "major_crosswalk_link": "53696",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "74924",
+        "74923"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 24.103990023550388,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 19.353902668103647,
+      "fraction_in_survey": 0.8029335661520872,
+      "existing_sidewalk_distances_m": [
+        0.640052919941996,
+        0.0
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001339",
+      "major_crosswalk_link": "211433",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "27275",
+        "136721"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 29.332446172615757,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 20.643951264346345,
+      "fraction_in_survey": 0.7037923514070629,
+      "existing_sidewalk_distances_m": [
+        1.53271331581888,
+        0.5178743859940694
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001341",
+      "major_crosswalk_link": "33205",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "74925",
+        "75170"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 20.271433472281668,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 17.826454428900803,
+      "fraction_in_survey": 0.8793879551377544,
+      "existing_sidewalk_distances_m": [
+        0.5924840372668396,
+        0.46742117143762024
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001346",
+      "major_crosswalk_link": "254212",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "75173",
+        "75442"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 18.879906238612392,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 12.951903983836974,
+      "fraction_in_survey": 0.6860152704227038,
+      "existing_sidewalk_distances_m": [
+        0.09574581276120085,
+        1.0560136620752982
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001363",
+      "major_crosswalk_link": "39747",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "27274",
+        "136772"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 23.37551215555953,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 17.01315636769756,
+      "fraction_in_survey": 0.7278196197147803,
+      "existing_sidewalk_distances_m": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001367",
+      "major_crosswalk_link": "42437",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "27943",
+        "27550"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 18.277015825846128,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 14.985844020587935,
+      "fraction_in_survey": 0.8199283823673207,
+      "existing_sidewalk_distances_m": [
+        0.0,
+        1.6213368263028278
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000024422",
+      "major_crosswalk_link": "137477",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "182460",
+        "182463"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 18.379677842588116,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 12.099000024361095,
+      "fraction_in_survey": 0.6582813979647745,
+      "existing_sidewalk_distances_m": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000025548",
+      "major_crosswalk_link": "69863",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "27137",
+        "27138"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 27.310738204399257,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 19.709398887756524,
+      "fraction_in_survey": 0.7216721401028151,
+      "existing_sidewalk_distances_m": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000027784",
+      "major_crosswalk_link": "207243",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "27074",
+        "27375"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 25.237197158279987,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 19.97157498160069,
+      "fraction_in_survey": 0.7913547156740535,
+      "existing_sidewalk_distances_m": [
+        1.3571414474608596,
+        1.0805653360125238
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000029505",
+      "major_crosswalk_link": "180593",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "182420",
+        "182421"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 18.321080877984137,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 14.278411297501954,
+      "fraction_in_survey": 0.7793432817962105,
+      "existing_sidewalk_distances_m": [
+        0.0,
+        0.6832900546737275
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000031773",
+      "major_crosswalk_link": "4754",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "181638",
+        "181639"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 41.31349610333254,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 28.9674571781631,
+      "fraction_in_survey": 0.7011620877039852,
+      "existing_sidewalk_distances_m": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "focused_crossings": [
+    {
+      "crosswalk_id": "06-0000018729",
+      "major_crosswalk_link": "202122",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "173307",
+        "173306"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 31.338079997288922,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 5.065607054095833,
+      "fraction_in_survey": 0.1616438229315281,
+      "separate_walkable_approaches": [
+        {
+          "id": "261186",
+          "distance_m": 222.4461727155723,
+          "type": "1000"
+        },
+        {
+          "id": "261186",
+          "distance_m": 231.3411993015875,
+          "type": "1000"
+        }
+      ],
+      "all_walkable_approaches": [
+        {
+          "id": "38857",
+          "distance_m": 0.0,
+          "type": "1111"
+        },
+        {
+          "id": "108605",
+          "distance_m": 0.0,
+          "type": "1111"
+        }
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000018727",
+      "major_crosswalk_link": "28158",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "173322",
+        "173323"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 12.500873075892303,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 4.679063487766467,
+      "fraction_in_survey": 0.3742989357111347,
+      "separate_walkable_approaches": [
+        {
+          "id": "261186",
+          "distance_m": 205.47723413784735,
+          "type": "1000"
+        },
+        {
+          "id": "261186",
+          "distance_m": 217.73169762518066,
+          "type": "1000"
+        }
+      ],
+      "all_walkable_approaches": [
+        {
+          "id": "37634",
+          "distance_m": 0.0,
+          "type": "1111"
+        },
+        {
+          "id": "35735",
+          "distance_m": 0.0,
+          "type": "1111"
+        }
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000018730",
+      "major_crosswalk_link": "202122",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "173307",
+        "173306"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 31.338079997288922,
+      "distance_to_survey_m": 5.495104804170036,
+      "length_in_survey_m": 0.0,
+      "fraction_in_survey": 0.0,
+      "separate_walkable_approaches": [
+        {
+          "id": "261186",
+          "distance_m": 222.4461727155723,
+          "type": "1000"
+        },
+        {
+          "id": "261186",
+          "distance_m": 231.3411993015875,
+          "type": "1000"
+        }
+      ],
+      "all_walkable_approaches": [
+        {
+          "id": "38857",
+          "distance_m": 0.0,
+          "type": "1111"
+        },
+        {
+          "id": "108605",
+          "distance_m": 0.0,
+          "type": "1111"
+        }
+      ]
+    },
+    {
+      "crosswalk_id": "06-0000001322",
+      "major_crosswalk_link": "2282",
+      "published_link_type": "1000",
+      "source_endpoint_nodes": [
+        "40993",
+        "41179"
+      ],
+      "source_endpoint_node_errors_m": [
+        0.0,
+        0.0
+      ],
+      "source_link_length_m": 27.633642856681774,
+      "distance_to_survey_m": 0.0,
+      "length_in_survey_m": 20.095618197532996,
+      "fraction_in_survey": 0.7272156733643934,
+      "separate_walkable_approaches": [
+        {
+          "id": "221126",
+          "distance_m": 377.8482502253656,
+          "type": "1011"
+        },
+        {
+          "id": "221126",
+          "distance_m": 350.53125427006023,
+          "type": "1011"
+        }
+      ],
+      "all_walkable_approaches": [
+        {
+          "id": "93704",
+          "distance_m": 0.0,
+          "type": "1111"
+        },
+        {
+          "id": "188993",
+          "distance_m": 0.0,
+          "type": "1111"
+        }
+      ]
+    }
+  ],
+  "repeated_network_archive_sha256": "777c9e84e399724adb90d5fd58765219e1a1448cc6e1c98809a8279665118d2d",
+  "crosswalk_match_settings": {
+    "minimum_overlap_m": 2.0,
+    "minimum_relative_overlap": 0.65,
+    "max_source_endpoint_node_error_m": 0.25,
+    "max_existing_sidewalk_distance_m": 2.0
+  },
+  "district_filter": {
+    "name": "SGG_NM",
+    "value": "마포구",
+    "district_code": "1144000000"
+  },
+  "download_route": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+  "scope": "Source geometry and static approaches. A pedestrian-only sidewalk cannot be inferred from a link shared with vehicles."
+}

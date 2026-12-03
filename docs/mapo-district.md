@@ -709,3 +709,23 @@ MAP 허용 방향을 기존 차로에 대응한 회전 34개의 기준 차량 �
 마포 경계에서 `extract-mapo-official-crosswalk-polygons.py --locations FILE.xlsx --survey-archive FILE.zip --boundary data/mapo-boundary.geojson --output crossings.geojson.gz`를 실행합니다.
 별도 표시는 원래 타일과 그 결과를 `stage-mapo-official-crosswalk-supplement.py --source-tile tile_2_-4.glb --collection crossings.geojson.gz --crosswalk 06-0000018729 --crosswalk 06-0000018727 --crosswalk 06-0000018730 --output mangwon-crosswalks.glb --report mangwon-crosswalks.json`에 지정하면 됩니다.
 Python의 openpyxl, pyproj, pyshp, NumPy와 Shapely가 필요합니다.
+
+## 공개 보행망과 횡단보도 양안 보도 비교
+
+서울시 마포구 도보망에는 노드 8,662개, 링크 11,657개와 횡단보도 플래그 973개가 있습니다.
+별도 대로변 횡단보도 자료는 노드 1,059개와 링크 611개를 제공합니다. 두 자료에서 횡단보도
+링크 번호 일치가 0개라 번호를 동일 키로 사용하지 않고 미터 단위의 형상을 비교했습니다.
+대로변 자료와 앞서 살핀 조사 면형 865곳 중 2m 이상 겹치는 쌍은 410개였고, 선 길이의
+65% 이상이 조사 면형에 있으며 출입 노드가 0.25m 이내인 조합은 241개였습니다.
+[서울시 마포구 도보망 OA-21208](https://data.seoul.go.kr/dataList/OA-21208/S/1/datasetView.do) · [서울시 대로변 횡단보도 OA-21209](https://data.seoul.go.kr/dataList/OA-21209/S/1/datasetView.do)
+
+이 중 기존 마포 타일의 양안 보도가 공식 선의 두 끝에서 각각 2m 이내인 후보는 20곳입니다.
+독립 공개 도보망의 양안에서 보행 전용이나 보행·자전거 겸용 구조를 모두 확인한 곳은 0곳으로,
+이는 두 자료의 공간 정합성과 범위를 확인한 수치입니다. 망원2주민센터입구의 조사 면형 두 곳과
+공식 대로변 횡단선을 일부 대조했으며, 가까운 접근선은 차량과 보행자를 모두 포함하는 공유 링크였습니다.
+[관측 수치, 후보와 원본 다이제스트](../data/mapo-signal-tests/mapo-pedestrian-crosswalk-network-audit.json)
+
+두 서울시 시트의 시군구명 필터를 마포구로 선택해 CSV를 받으면 `audit-mapo-crosswalk-network.py
+--pedestrian-network network.csv --major-crosswalks crosswalks.csv --survey crossings.geojson.gz
+--district out/mapo-final --report audit.json`으로 다시 검증할 수 있습니다. 원본 도보망은 두 번
+다운로드할 때 행 순서가 달랐습니다. 노드와 링크 번호 순으로 정렬한 뒤 모든 열을 검증하면 내용의 SHA-256과 20개 후보가 일치했습니다.
