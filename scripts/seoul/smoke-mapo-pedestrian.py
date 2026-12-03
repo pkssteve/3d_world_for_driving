@@ -4,7 +4,7 @@ import argparse
 from contextlib import contextmanager
 from hashlib import sha256
 import json
-from math import hypot, isclose
+from math import hypot, isclose, isfinite
 import os
 from pathlib import Path
 
@@ -24,15 +24,16 @@ def horizontal_distance(first, second):
     return hypot(first[0] - second[0], first[1] - second[1])
 
 
-def generate_world(client, opendrive):
+def generate_world(client, opendrive, *, vertex_distance=2., extra_width=.6, smooth_junctions=False):
     world = client.get_world()
     settings = world.get_settings()
     settings.synchronous_mode = True
     settings.no_rendering_mode = True
     settings.fixed_delta_seconds = .05
     world.apply_settings(settings)
-    parameters = carla.OpendriveGenerationParameters(vertex_distance=2., max_road_length=70., wall_height=0.,
-                                                      smooth_junctions=False, enable_mesh_visibility=False)
+    parameters = carla.OpendriveGenerationParameters(vertex_distance=vertex_distance, max_road_length=70.,
+                                                      wall_height=0., additional_width=extra_width,
+                                                      smooth_junctions=smooth_junctions, enable_mesh_visibility=False)
     client.generate_opendrive_world(opendrive.decode("utf-8"), parameters, reset_settings=False)
 
 
@@ -140,6 +141,9 @@ def main():
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--opendrive", type=Path, required=True)
     parser.add_argument("--generate-only", action="store_true")
+    parser.add_argument("--vertex-distance-m", type=float, default=2.)
+    parser.add_argument("--junction-extra-width-m", type=float, default=.6)
+    parser.add_argument("--smooth-junctions", action="store_true")
     parser.add_argument("--nav", type=Path)
     parser.add_argument("--nav-bounds", type=Path)
     parser.add_argument("--detour-report", type=Path)
@@ -149,6 +153,9 @@ def main():
     args = parser.parse_args()
     if args.max_walk_ticks <= 0:
         parser.error("Choose a positive walking time limit in simulation ticks.")
+    if (not isfinite(args.vertex_distance_m) or args.vertex_distance_m <= 0.
+            or not isfinite(args.junction_extra_width_m) or args.junction_extra_width_m < 0.):
+        parser.error("Choose a positive vertex distance and a nonnegative junction width extension.")
     if not args.generate_only and None in (args.nav, args.nav_bounds, args.detour_report, args.report):
         parser.error("Probing requires --nav, --nav-bounds, --detour-report, and --report.")
     args.cache.mkdir(parents=True, exist_ok=True)
@@ -158,7 +165,8 @@ def main():
         raise ValueError(f"CARLA rejected the cache directory {args.cache}.")
     source = args.opendrive.read_bytes()
     if args.generate_only:
-        generate_world(client, source)
+        generate_world(client, source, vertex_distance=args.vertex_distance_m,
+                       extra_width=args.junction_extra_width_m, smooth_junctions=args.smooth_junctions)
     else:
         probe(client, args, source)
 

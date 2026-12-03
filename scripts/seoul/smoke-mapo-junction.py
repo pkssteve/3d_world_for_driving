@@ -1,9 +1,7 @@
 """Measure two CARLA reference vehicles crossing the isolated Hongik junction."""
 
 import argparse
-from collections import Counter
 import json
-from itertools import groupby
 from math import hypot
 from pathlib import Path
 from time import sleep
@@ -12,37 +10,11 @@ import carla
 from agents.navigation.basic_agent import BasicAgent
 from agents.navigation.global_route_planner import GlobalRoutePlanner
 
+from _mapo_runtime import read_vehicle, same_lane, signal_inventory, trace_plan
 from _output import write_json
 
 
 STEP = .05
-
-
-def waypoint(network, anchor):
-    wp = network.get_waypoint_xodr(anchor["road_id"], anchor["lane_id"], anchor["s_m"])
-    if wp is None:
-        raise ValueError(f"Fixture does not contain the requested waypoint {anchor}.")
-    return wp
-
-
-def read_vehicle(vehicle, network, control):
-    pose = vehicle.get_transform()
-    forward = pose.get_forward_vector()
-    offset = vehicle.bounding_box.location.x + vehicle.bounding_box.extent.x
-    front = pose.location + carla.Location(x=offset * forward.x, y=offset * forward.y, z=offset * forward.z)
-    position = network.get_waypoint(pose.location, lane_type=carla.LaneType.Driving)
-    front_position = network.get_waypoint(front, lane_type=carla.LaneType.Driving)
-    signal = vehicle.get_traffic_light()
-    return {"xyz_m": [pose.location.x, pose.location.y, pose.location.z],
-            "road_lane_s": [position.road_id, position.lane_id, position.s],
-            "front_road_lane_s": [front_position.road_id, front_position.lane_id, front_position.s],
-            "speed_mps": vehicle.get_velocity().length(), "signal": signal.get_opendrive_id() if signal else None,
-            "signal_state": str(vehicle.get_traffic_light_state()), "steering": control.steer,
-            "throttle": control.throttle, "brake": control.brake}
-
-
-def same_lane(position, anchor):
-    return position[:2] == [anchor["road_id"], anchor["lane_id"]]
 
 
 def configure_lights(world, lights, inventory, green_road):
@@ -57,50 +29,6 @@ def configure_lights(world, lights, inventory, green_road):
             raise RuntimeError(f"Unexpected signal state {state} for {identity} on road {road}.")
         observations.setdefault(str(road), {})[identity] = state
     return {"frame": frame, "green_road": green_road, "observed_signal_states_by_road": observations}
-
-
-def trace_plan(planner, network, route):
-    start, goal = (waypoint(network, route[name]) for name in ("start", "goal"))
-    path = planner.trace_route(start.transform.location, goal.transform.location)
-    observed = [[road, lane] for (road, lane), _ in groupby((wp.road_id, wp.lane_id) for wp, _ in path)]
-    if observed != route["planner_road_lanes"]:
-        raise ValueError(f"Native route for {route['role']} changed to {observed}.")
-    return start.transform, path
-
-
-def signal_inventory(world, network, source, inventory):
-    samples = []
-    previous = 0
-    for ticks in (0, 1, 2, 5, 10, 25):
-        for _ in range(ticks - previous):
-            world.tick()
-        previous = ticks
-        actors = list(world.get_actors().filter("traffic.traffic_light*"))
-        counts = Counter(light.get_opendrive_id() for light in actors)
-        samples.append({"ticks_since_connection": ticks, "frame": world.get_snapshot().frame,
-                        "actor_count": len(actors), "unique_id_count": len(counts),
-                        "observed_id_counts": dict(sorted(counts.items()))})
-    landmarks = {mark.id for mark in network.get_all_landmarks() if mark.id in inventory}
-    good = set(counts) == set(inventory) and all(value == 1 for value in counts.values())
-    lights = {light.get_opendrive_id(): light for light in actors} if good else {}
-    associations = []
-    junction_actors = world.get_traffic_lights_in_junction(int(source["junction_id"]))
-    group_actor_ids = sorted(actor.id for actor in junction_actors)
-    for identity, actor in sorted(lights.items()):
-        row = inventory[identity]
-        observed = sorted({(wp.road_id, wp.lane_id) for wp in actor.get_affected_lane_waypoints() if wp is not None})
-        expected = sorted({(row["road_id"], number) for pair in row["lane_validity"]
-                           for number in range(min(pair), max(pair) + 1) if number})
-        stops = [wp for wp in actor.get_stop_waypoints() if wp is not None]
-        associations.append({"actor_id": actor.id, "id": identity, "source_id": row.get("source_id", identity),
-                             "expected_road_lanes": expected, "observed_road_lanes": observed,
-                             "stop_waypoints": [[wp.road_id, wp.lane_id, wp.s] for wp in stops],
-                             "matched": expected == observed})
-    checked = good and landmarks == set(inventory) and all(row["matched"] for row in associations)
-    checked = checked and group_actor_ids == sorted(actor.id for actor in actors)
-    report = {"samples": samples, "expected_signal_ids": sorted(inventory), "native_landmark_ids": sorted(landmarks),
-              "junction_actor_ids": group_actor_ids, "associations": associations, "passed": checked}
-    return report, lights
 
 
 def load_source(path, alias_map):

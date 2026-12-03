@@ -1,4 +1,4 @@
-"""Isolate one linked signal controller and its original OpenDRIVE junction approaches."""
+"""Isolate linked signal controllers and their original OpenDRIVE junction approaches."""
 
 import argparse
 from hashlib import sha256
@@ -12,24 +12,43 @@ from _output import write_json
 
 
 def fixture(source, controller_id):
-    controller = junction = header = None
+    payload, report = linked_fixture(source, [controller_id])
+    # Preserve the singular report keys used by existing fixture consumers.
+    report.pop("junctions")
+    report.update(controller_id=controller_id, junction_id=report.pop("junction_ids")[0])
+    return payload, report
+
+
+def linked_fixture(source, controller_ids):
+    requested = set(controller_ids)
+    if not requested or len(requested) != len(controller_ids):
+        raise ValueError("Choose one or more distinct controller IDs.")
+    controllers = {}
+    junctions = {}
+    header = None
     for element in opendrive_elements(source):
-        if element.tag == "controller" and element.get("id") == controller_id:
-            if controller is not None:
+        if element.tag == "controller" and element.get("id") in requested:
+            controller_id = element.get("id")
+            if controller_id in controllers:
                 raise ValueError("The source contains more than one matching controller.")
-            controller = element
-        elif element.tag == "junction" and any(row.get("id") == controller_id for row in element.findall("controller")):
-            if junction is not None:
-                raise ValueError("The controller must belong to exactly one junction in the source.")
-            junction = element
+            controllers[controller_id] = element
+        elif element.tag == "junction":
+            for row in element.findall("controller"):
+                controller_id = row.get("id")
+                if controller_id in requested:
+                    if controller_id in junctions:
+                        raise ValueError("Each controller must belong to exactly one source junction.")
+                    junctions[controller_id] = element
         elif element.tag == "header":
             header = element
-    if controller is None or junction is None or header is None:
-        raise ValueError("The fixture needs a controller, its linked junction, and a georeferenced header.")
+    if set(controllers) != requested or set(junctions) != requested or header is None:
+        raise ValueError("The fixture needs each specified controller, its linked junction, and a header.")
 
-    junction_id = junction.get("id")
-    signals = {node.get("signalId") for node in controller.findall("control")}
-    connections = junction.findall("connection")
+    junctions_by_id = {element.get("id"): element for element in junctions.values()}
+    signal_ids = {identity: {row.get("signalId") for row in controller.findall("control")}
+                  for identity, controller in controllers.items()}
+    signals = set().union(*signal_ids.values())
+    connections = [row for element in junctions_by_id.values() for row in element.findall("connection")]
     incoming = {row.get("incomingRoad") for row in connections}
     connecting = {row.get("connectingRoad") for row in connections}
     if not signals or None in signals or not incoming or not connecting:
@@ -51,11 +70,11 @@ def fixture(source, controller_id):
     for road in opendrive_elements(source):
         if road.tag != "road" or road.get("id") not in road_ids:
             continue
-        if road.get("junction") not in ("-1", junction_id):
-            raise ValueError(f"Road {road.get('id')} belongs to a second junction.")
+        if road.get("junction") != "-1" and road.get("junction") not in junctions_by_id:
+            raise ValueError(f"Road {road.get('id')} belongs to an unselected junction.")
         links = road.find("link")
         for link in list(links) if links is not None else []:
-            targets = road_ids if link.get("elementType") == "road" else {junction_id}
+            targets = road_ids if link.get("elementType") == "road" else junctions_by_id
             if link.get("elementId") in targets:
                 continue
             removed_links.append({"road_id": road.get("id"), "direction": link.tag,
@@ -81,14 +100,23 @@ def fixture(source, controller_id):
 
     if {road.get("id") for road in roads} != road_ids or {signal["id"] for signal in retained_signals} != signals:
         raise ValueError("The source road and signal references must resolve inside the fixture.")
-    for reference in junction.findall("controller"):
-        if reference.get("id") != controller_id:
-            junction.remove(reference)
+    junction_inventory = []
+    for junction_id, junction in junctions_by_id.items():
+        retained = []
+        for reference in junction.findall("controller"):
+            identity = reference.get("id")
+            if identity in requested:
+                retained.append(identity)
+            else:
+                junction.remove(reference)
+        junction_inventory.append({"junction_id": junction_id, "controller_ids": retained,
+                                   "signal_ids": sorted(set().union(*(signal_ids[c] for c in retained)))})
 
     root = ET.Element("OpenDRIVE")
-    root.extend([header, *roads, controller, junction])
+    root.extend([header, *roads, *controllers.values(), *junctions_by_id.values()])
     payload = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-    report = {"controller_id": controller_id, "junction_id": junction_id, "road_ids": sorted(map(int, road_ids)),
+    report = {"junction_ids": list(junctions_by_id), "junctions": junction_inventory,
+              "road_ids": sorted(map(int, road_ids)),
               "connections": len(connections), "removed_external_links": removed_links,
               "source_signals": retained_signals, "fixture_bytes": len(payload),
               "fixture_sha256": sha256(payload).hexdigest()}
@@ -98,15 +126,15 @@ def fixture(source, controller_id):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--opendrive", type=Path, required=True)
-    parser.add_argument("--controller", default="13238587322")
+    parser.add_argument("--controller", action="append", help="Controller ID, repeat to retain multiple junctions.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
-    if not args.controller:
-        parser.error("Enter the controller's OpenDRIVE ID.")
+    controllers = args.controller or ["13238587322"]
     if args.output.exists() or args.report.exists():
         raise FileExistsError("The fixture and report require new output paths.")
-    payload, report = fixture(args.opendrive, args.controller)
+    payload, report = (fixture(args.opendrive, controllers[0]) if len(controllers) == 1
+                       else linked_fixture(args.opendrive, controllers))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile("wb", dir=args.output.parent) as stream:
         stream.write(payload)
