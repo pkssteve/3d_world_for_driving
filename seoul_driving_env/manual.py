@@ -58,10 +58,15 @@ for(const button of document.querySelectorAll("[data-signal]"))button.onclick=()
 el("hazard").onclick=()=>{hazard=!hazard;el("hazard").ariaPressed=String(hazard)};
 el("record").onclick=()=>{record=!record;el("record").ariaPressed=String(record)};
 el("restart").onclick=()=>restart++;
-async function update(){
+async function updateControl(){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),400);
  try{
-  await fetch("/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+  await fetch("/control",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({
    steer:.65*(Number(held.has("d"))-Number(held.has("a"))),throttle:Number(held.has("w")),brake:Number(held.has("s")),signal,hazard,record,restart})});
+ }catch{} finally{clearTimeout(timeout);setTimeout(updateControl,100)}
+}
+async function updateDisplay(){
+ try{
   const r=await(await fetch("/state",{cache:"no-store"})).json();
   if(r.frame!==undefined&&r.frame!==lastFrame){lastFrame=r.frame;el("road").src="/frame.jpg?t="+r.frame}
   if(r.speed_mps!==undefined){
@@ -74,9 +79,10 @@ async function update(){
   if(r.finished)el("status").textContent="주행 종료 · 다시 시작 버튼을 눌러 주세요.";
   else el("status").textContent=(r.recording?"모방학습 녹화 중":"주행 가능")+(r.brake_light?" · 정지등":"")+(r.left_light?" · 좌측등":"")+(r.right_light?" · 우측등":"");
  } catch {el("status").textContent="시뮬레이터 연결을 확인하는 중";}
- setTimeout(update,130);
+ setTimeout(updateDisplay,130);
 }
-update();
+updateControl();
+updateDisplay();
 </script></main></html>"""
 
 
@@ -96,6 +102,11 @@ class PilotState:
         self.last_input = -1e9
         self.picture = None
         self.telemetry = {}
+
+    def submit(self, command):
+        with self.lock:
+            self.input = command
+            self.last_input = monotonic()
 
     def control(self):
         with self.lock:
@@ -197,9 +208,7 @@ def handler_for(state):
             except (KeyError, TypeError, ValueError):
                 self.respond(400, b"", "text/plain")
                 return
-            with state.lock:
-                state.input = command
-                state.last_input = monotonic()
+            state.submit(command)
             self.respond(204, b"", "text/plain")
 
         def log_message(self, fmt, *args):
