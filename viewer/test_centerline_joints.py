@@ -45,7 +45,7 @@ class CenterlineJointTest(unittest.TestCase):
         geometry = {label: [] for label in ("surveyed_crosswalks", "white", "raised",
                                              "Buildings", "Water", "Rail", "Sidewalk")}
         geometry.update(ground=[box(-1., -5., 31., 5.)], crosswalks=[crossing])
-        tiles = SimpleNamespace(nearby=lambda _: geometry)
+        tiles = SimpleNamespace(surveyed_turn_openings=STRtree([]), nearby=lambda _: geometry)
         cut, strokes = V["crossing_approaches"](joint, path, window, tiles, STRtree([]))
         joint.keeps_opening = True
         self.assertFalse(strokes.intersects(crossing))

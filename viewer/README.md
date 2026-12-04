@@ -75,6 +75,10 @@ gzip 압축 해제 기능을 사용합니다.
 
 `gap-repair/centerlines.zip`에 기존 도색과 검증된 연결을 담습니다.
 `gap-repair/gap-repair-report.json`에는 각 구간의 좌표와 렌더용 메시 검사 결과가 기록됩니다.
+서울시 방향표시와 같은 진행 방향의 차도에서 확인한 유턴 개구부 6곳은
+`data/seoul-official-turn-openings.json`에 기록돼 있습니다. 중앙선 연결과
+재정렬 과정에서 이 구간을 채우는 도색은 제외합니다.
+[서울시 방향표시 자료](https://data.seoul.go.kr/dataList/OA-15536/S/1/datasetView.do)
 읽어 들인 GLB에서 연결 검사에 실패한 후보가 있으면
 `--resume-report gap-repair/gap-repair-report.json`과 별도 출력 폴더를 지정해
 검사를 통과한 후보만 다시 생성합니다.

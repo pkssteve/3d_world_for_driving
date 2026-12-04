@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 PAINT = runpy.run_path(str(HERE / "build-road-paint.py"))
 YELLOW, WHITE = PAINT["YELLOW"], PAINT["WHITE"]
 MESH_INDEX = PAINT["SURVEY"]["mesh_index"]
+SURVEYED_TURN_OPENINGS = HERE.parent / "data" / "seoul-official-turn-openings.json"
 MAX_SURVEY_JOIN = 8.
 MAX_RENDER_GAP = 25.
 MIN_GAP = .32
@@ -168,6 +169,16 @@ def network_junctions(path, traffic_sites):
     return STRtree(points(junctions)), STRtree(points(virtual))
 
 
+def surveyed_turn_opening_index(projection):
+    """Protect reviewed unpainted spans with a published U-turn arrow."""
+    source = json.loads(SURVEYED_TURN_OPENINGS.read_text())
+    if projection != source["projection"]:
+        return STRtree([])
+    intervals = (LineString([(x, -z) for x, z in opening["viewer_xz"]])
+                 for opening in source["openings"])
+    return STRtree([interval.buffer(.85, cap_style="flat") for interval in intervals])
+
+
 def follows_road_axis(path, axes):
     stations = np.linspace(0., path.length, ceil(path.length / .8) + 1)
     samples, segments = axes.tree.query(points(positions_along(path, stations)),
@@ -182,6 +193,7 @@ def follows_road_axis(path, axes):
 class TileGeometry:
     def __init__(self, args, stack, scratch):
         manifest = json.loads((args.world / "manifest.json").read_text())
+        self.surveyed_turn_openings = surveyed_turn_opening_index(manifest["projection"])
         self.size = manifest["tile_size_m"]
         self.scratch = scratch
         self.crosswalk = stack.enter_context(ZipFile(args.crosswalks))
@@ -229,6 +241,8 @@ class TileGeometry:
 
 def supported_patch(candidate, tiles, *, asphalt_seam_m2=0., preserve_crossing=False):
     stroke = PAINT["REFERENCE"]["stripe_geometry"](candidate.path, candidate.style)
+    if len(tiles.surveyed_turn_openings.query(stroke, predicate="intersects")):
+        return None, "surveyed_turn_opening"
     nearby = tiles.nearby(stroke)
     ground = PAINT["polygonal"](nearby["ground"])
     if not ground.buffer(-.004).covers(stroke):
