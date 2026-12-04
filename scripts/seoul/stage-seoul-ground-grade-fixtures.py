@@ -89,6 +89,26 @@ def fit_grade(samples, terrain):
     }
 
 
+def blocked_reference_errors(samples, terrain):
+    indices = np.flatnonzero(np.isfinite(terrain))
+    if len(indices) < 6:
+        return None
+    flat_errors, grade_errors = [], []
+    for held_out in np.array_split(indices, len(indices) // 2):
+        training = terrain.copy()
+        training[held_out] = np.nan
+        result = fit_grade(samples, training)
+        if result is None:
+            return None
+        axis, origin, stats = result
+        estimated = (stats["reference_height_at_origin_m"]
+                     + ((samples[held_out] - origin) @ axis) * stats["projected_grade_percent"] / 100.)
+        flat_errors.extend(np.abs(terrain[held_out] - np.nanmedian(training)))
+        grade_errors.extend(np.abs(terrain[held_out] - estimated))
+    return {"evaluated_cells": len(indices), "flat_mae_m": float(np.mean(flat_errors)),
+            "grade_mae_m": float(np.mean(grade_errors))}
+
+
 def reference_xy(road, stations):
     geometries = road.findall("./planView/geometry")
     starts = np.array([float(row.get("s")) for row in geometries])
@@ -153,12 +173,14 @@ def stage(args):
                 row["status"] = "retained_bridge_or_tunnel_profile"
                 continue
             samples = sample_centers(source, 30.)
-            fit = fit_grade(samples, bilinear_at(raster, samples))
+            terrain = bilinear_at(raster, samples)
+            fit = fit_grade(samples, terrain)
             if fit is None:
                 row["status"] = "insufficient_ground_reference"
                 continue
             axis, origin, stats = fit
             row["fit"] = stats
+            row["held_out_reference_blocks"] = blocked_reference_errors(samples, terrain)
             if stats["grade_fit_mae_m"] >= stats["flat_fit_mae_m"]:
                 row["status"] = "constant_height_fit_is_closer"
                 continue
