@@ -120,8 +120,9 @@ def main():
     parser.add_argument("--three-license", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--hosted", action="store_true", help="Write compressed assets into a sibling tiles directory.")
-    for kind in ("centerlines", "white", "signals", "crosswalks", "trees", "traffic"):
+    for kind in ("centerlines", "white", "signals", "crosswalks", "trees", "traffic", "city-traffic"):
         parser.add_argument(f"--{kind}", type=Path)
+    parser.add_argument("--city-traffic-worker", type=Path)
     args = parser.parse_args()
     manifest = json.loads((args.scene / "manifest.json").read_text(encoding="utf-8"))
     forward, districts = projected_districts(args.scene / "seoul-boundaries.geojson", manifest["projection"])
@@ -144,6 +145,11 @@ def main():
                  "tile_size": manifest["tile_size_m"]}
         if args.traffic:
             index["traffic"] = json.loads(args.traffic.read_text(encoding="utf-8"))
+        if args.city_traffic:
+            # Keep the large network in a separately compressed asset for startup and static hosting.
+            index["cityTraffic"] = "city-traffic"
+            if args.hosted and args.city_traffic_worker:
+                index["trafficWorker"] = True
         metadata = json.dumps(index, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         template = template.replace("{{VIEWER_CSS}}", css).replace("{{SCENE_INDEX}}", metadata)
         template = template.replace("{{TILE_SOURCE}}", "hosted" if args.hosted else "inline")
@@ -166,9 +172,19 @@ def main():
                     stream.write(f'<script type="application/octet-stream" id="{name}">'.encode())
                     stream.write(b64encode(payload))
                     stream.write(b"</script>\n")
+            if args.city_traffic:
+                payload = gzip.compress(args.city_traffic.read_bytes(), compresslevel=5, mtime=0)
+                if args.hosted:
+                    (tile_output / "city-traffic.bin").write_bytes(payload)
+                else:
+                    stream.write(b'<script type="application/octet-stream" id="city-traffic">')
+                    stream.write(b64encode(payload))
+                    stream.write(b"</script>\n")
             stream.write(f"<!-- Three.js license\n{license_text}\n-->\n".encode())
             stream.write(after.replace("{{VIEWER_JS}}", bundle_js).encode())
         pending.replace(output)
+        if index.get("trafficWorker"):
+            (output.parent / "city-traffic-worker.js").write_bytes(args.city_traffic_worker.read_bytes())
     print(f"Packed {len(tiles)} base tiles, {len(payloads)} compressed assets, {output.stat().st_size:,} bytes")
 
 

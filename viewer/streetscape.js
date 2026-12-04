@@ -49,6 +49,7 @@ function uturnMarks(group, route, path) {
       arm.position.x -= Math.sin(arm.rotation.y) * .23;
       arm.position.z -= Math.cos(arm.rotation.y) * .23;
     }
+    mark.userData.demoMark = true;
     group.add(mark);
   }
 }
@@ -128,14 +129,16 @@ function decorateIntersection(site, index) {
     uturnMarks(root, site.vehicleRoutes[i], motion.cars[i].path);
     return car;
   });
+  const sidewalks = new THREE.Group();
+  root.add(sidewalks);
   const people = motion.walkers.map((_, i) => {
     const actor = person(clothes[(index + i) % clothes.length]);
     root.add(actor.group);
     return actor;
   });
   for (const route of site.walkRoutes ?? []) {
-    sidewalk(root, route[0], route[1]);
-    sidewalk(root, route[2], route[3]);
+    sidewalk(sidewalks, route[0], route[1]);
+    sidewalk(sidewalks, route[2], route[3]);
   }
   const crossing = roadPose(motion.path, site.crossStation);
   const posts = [1, -1].map(direction => {
@@ -147,7 +150,7 @@ function decorateIntersection(site, index) {
     root.add(post.root);
     return post;
   });
-  return { root, site, motion, cars, people, posts };
+  return { root, site, motion, cars, people, posts, sidewalks };
 }
 
 function poseIntersection(entry) {
@@ -186,21 +189,33 @@ export function trafficLayer(scene, sites) {
     root.add(entry.root);
     return entry;
   });
-  let elapsed = 0, refresh = Infinity, closest;
+  let elapsed = 0, refresh = Infinity, closest, detailed = true;
+  let connected = new Set();
+  const crossingMotions = entries.map(entry => entry.motion);
   return {
     set visible(enabled) { root.visible = enabled; },
+    set details(enabled) { detailed = enabled; refresh = Infinity; },
+    set connectedCrossings(indices) { connected = new Set(indices); refresh = Infinity; },
+    get crossingMotions() { return crossingMotions; },
     get closest() { return closest; },
     update(dt, position) {
-      if (!root.visible || !sites.length) return false;
+      if (!sites.length) return false;
       elapsed += dt;
       refresh += dt;
       if (refresh > .25) {
         refresh = 0;
         let distance = 540;
         closest = undefined;
-        for (const entry of entries) {
+        for (const [index, entry] of entries.entries()) {
           const [x, z] = entry.site.center;
-          const range = Math.hypot(x - position.x, z - position.z);
+          const range = Math.hypot(x - position.x, position.y, z - position.z);
+          entry.root.visible = range < (detailed ? 360 : 180)
+            && (detailed || connected.has(index));
+          for (const car of entry.cars) car.visible = detailed;
+          for (const post of entry.posts) post.root.visible = detailed;
+          for (const child of entry.root.children) {
+            if (child.userData.demoMark) child.visible = detailed;
+          }
           if (range >= distance) continue;
           closest = entry;
           distance = range;
@@ -209,10 +224,10 @@ export function trafficLayer(scene, sites) {
       if (elapsed < 1 / 26) return false;
       for (const entry of entries) {
         advanceMotion(entry.motion, Math.min(elapsed, .1));
-        poseIntersection(entry);
+        if (root.visible && entry.root.visible) poseIntersection(entry);
       }
       elapsed = 0;
-      return entries.length > 0;
+      return root.visible && entries.some(entry => entry.root.visible);
     },
   };
 }

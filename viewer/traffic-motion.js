@@ -15,8 +15,12 @@ export function roadPath(points) {
 
 export function roadPose(path, distance, direction = 1, side = 0) {
   const station = Math.max(0, Math.min(path.length, direction === 1 ? distance : path.length - distance));
-  let end = 1;
-  while (end < path.stations.length - 1 && path.stations[end] < station) end++;
+  let end = path.stations.length - 1, first = 1;
+  while (first < end) {
+    const mid = (first + end) >> 1;
+    if (path.stations[mid] < station) first = mid + 1;
+    else end = mid;
+  }
   const start = end - 1;
   const a = path.points[start], b = path.points[end];
   const length = path.stations[end] - path.stations[start];

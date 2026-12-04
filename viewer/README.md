@@ -108,3 +108,46 @@ gzip 압축 해제 기능을 사용합니다.
 
 [OpenStreetMap 저작권](https://www.openstreetmap.org/copyright) ·
 [서울 열린데이터광장](https://data.seoul.go.kr/)
+
+### Citywide traffic and approach signals
+
+The viewer's city network is generated separately from the 3D tile assets. Start with
+the same Seoul scene directories and signal scenarios as the base viewer. Aggregate
+all twelve 2025 monthly Seoul TOPIS detector workbooks using
+`python viewer/topis-traffic.py SCENE WORKBOOKS topis.json`. This excludes missing
+hours and detectors without at least 30 valid days for every hour. It keeps the
+reported traffic volumes in vehicles per hour per detector direction.
+
+Run `python viewer/build-city-traffic.py --help` for the inputs. Use the Seoul
+signal-arm CSV, the Seoul C-ITS intersection CSV, and a JSON dictionary of the 25
+districts' apartment-building counts from the Korea Real Estate Board inventory.
+An optional NGII C1_TRAFFICLIGHT shapefile with its original projection takes
+priority when a head location can be associated with an approach. Seoul's survey
+is the next position source. The generator estimates a head for any eligible
+unmatched inbound direction and omits unobserved junctions with two narrow street
+axes. The generated signal cycle and inferred positions are simulation data.
+
+The worker samples regional traffic demand at 18% of estimated one-lane
+occupancy. It follows directed road geometry, queues at signals and prevents two
+turns from occupying the same junction simultaneously. Seoul time selects the
+initial traffic period. Within the normal map view a period change adjusts the
+fleet outside the visible radius. The previous turn demonstration remains
+available under the maneuver menu.
+
+Build the browser worker from `city-traffic-worker.js` with the same esbuild
+settings as the viewer entry point and pass the network and worker bundle as
+`--city-traffic` and `--city-traffic-worker` to `viewer/build.py`. Hosted builds
+keep the large compressed file out of the initial HTML. Only vehicles within
+320 m and signal heads within 370 m in the camera's view get rendered instances.
+CPU movement and signal state are independent of what is rendered.
+
+Run `node --test viewer/traffic-motion.test.js` and
+`node viewer/verify-city-traffic.mjs NETWORK SCENARIOS STARTUP REPORT` to check
+all signal groups, directed edges, startup crossing, time bands, and continued
+off-screen movement. Create STARTUP with `node viewer/startup-view.mjs INDEX`.
+
+- [Seoul TOPIS traffic counts](https://topis.seoul.go.kr/refRoom/openRefRoom_2.do)
+- [Seoul traffic signal fixtures](https://data.seoul.go.kr/dataList/OA-15546/S/1/datasetView.do)
+- [Seoul C-ITS intersection positions](https://data.seoul.go.kr/dataList/OA-21674/L/1/datasetView.do)
+- [NGII high-definition road map](https://www.data.go.kr/data/15059912/fileData.do)
+- [Korea Real Estate Board apartment inventory](https://www.data.go.kr/data/15106861/fileData.do)

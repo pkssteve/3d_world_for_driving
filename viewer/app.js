@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { preferredDistrictTraffic, trafficView } from "./traffic-motion.js";
 import { trafficLayer, treeLayer } from "./streetscape.js";
+import { seoulTrafficPeriod } from "./city-traffic.js";
+import { cityTrafficLayer, openCityTrafficWorker } from "./city-traffic-layer.js";
 
 const el = id => document.getElementById(id);
 const sceneData = JSON.parse(el("scene-index").textContent);
@@ -30,6 +32,10 @@ const trafficButton = el("traffic-focus");
 const maneuverSelect = el("maneuver");
 const trafficStatus = el("traffic-status");
 const trafficOption = el("show-traffic");
+const periodSelect = el("traffic-period");
+let cityTraffic = null;
+let demoTraffic = false;
+periodSelect.value = seoulTrafficPeriod();
 const trafficLabels = { red: "차량 정지", yellow: "차량 황색", green: "차량 통행" };
 trafficButton.hidden = el("traffic-option").hidden = !sites.length;
 traffic.visible = trafficOption.checked;
@@ -94,6 +100,33 @@ async function decodedAsset(asset) {
     stream = new Blob([compressed]).stream();
   }
   return new Response(stream.pipeThrough(new DecompressionStream("gzip")));
+}
+
+function syncTraffic() {
+  traffic.visible = trafficOption.checked;
+  traffic.details = demoTraffic || !cityTraffic;
+  if (cityTraffic) cityTraffic.visible = trafficOption.checked && !demoTraffic;
+  dirty = true;
+}
+
+async function loadCityTraffic() {
+  if (!sceneData.cityTraffic) return;
+  try {
+    const remoteResult = sceneData.trafficWorker
+      ? await openCityTrafficWorker(periodSelect.value, { x: position.x, y: position.y, z: position.z }).catch(() => null)
+      : null;
+    const data = remoteResult?.data ?? await (await decodedAsset(sceneData.cityTraffic)).json();
+    cityTraffic = cityTrafficLayer(scene, data, periodSelect.value, remoteResult?.remote);
+    cityTraffic.period = periodSelect.value;
+    viewport.dataset.trafficEngine = remoteResult ? "worker" : "main";
+    traffic.connectedCrossings = data.signals.map(signal => signal[6]).filter(index => index >= 0);
+    el("period-option").hidden = false;
+    viewport.dataset.network = "ready";
+    syncTraffic();
+  } catch (error) {
+    viewport.dataset.network = "unavailable";
+    console.error("Seoul traffic data could not be loaded", error);
+  }
 }
 
 async function glb(asset) {
@@ -262,6 +295,22 @@ function updateMap() {
 }
 
 function updateTrafficStatus() {
+  if (cityTraffic && !demoTraffic && trafficOption.checked) {
+    const nearest = cityTraffic.closest;
+    trafficStatus.hidden = !nearest;
+    viewport.dataset.trafficMode = "city";
+    viewport.dataset.cars = String(cityTraffic.visibleCars);
+    viewport.dataset.heads = String(cityTraffic.visibleHeads);
+    if (!nearest) {
+      delete viewport.dataset.signal;
+      return;
+    }
+    trafficStatus.dataset.signal = viewport.dataset.signal = nearest.state;
+    const source = nearest.source ? "공개 위치" : "배치 추정";
+    trafficStatus.textContent = `${trafficLabels[nearest.state]} · ${source}`;
+    return;
+  }
+  viewport.dataset.trafficMode = demoTraffic ? "demo" : "legacy";
   const nearest = traffic.closest;
   trafficStatus.hidden = !nearest || !trafficOption.checked;
   if (trafficStatus.hidden) {
@@ -290,6 +339,10 @@ function centerDistrict(name, scenario) {
   const district = sceneData.districts.find(item => item.name === name);
   if (!district) return;
   districtName = name;
+  if (!scenario) {
+    demoTraffic = false;
+    syncTraffic();
+  }
   select.value = name;
   position.set(...(name === "마포구" ? sceneData.start : district.position));
   yaw = .55;
@@ -448,7 +501,7 @@ el("show-paint").addEventListener("change", event => { layers.paint = event.targ
 el("show-signals").addEventListener("change", event => { layers.signals = event.target.checked; syncLayers(); });
 el("show-trees").addEventListener("change", event => { layers.trees = event.target.checked; syncLayers(); });
 trafficOption.addEventListener("change", () => {
-  traffic.visible = trafficOption.checked;
+  syncTraffic();
   updateTrafficStatus();
   dirty = true;
 });
@@ -457,7 +510,8 @@ trafficButton.addEventListener("click", () => {
   if (!site) return;
   aimAtTraffic(site);
   trafficOption.checked = true;
-  traffic.visible = true;
+  demoTraffic = false;
+  syncTraffic();
   toggleMap(false);
   updateTiles();
   updateMap();
@@ -472,8 +526,17 @@ maneuverSelect.addEventListener("change", () => {
   const site = sites.filter(site => showsManeuver(site, mode)).sort((a, b) => distance(a) - distance(b))[0];
   if (!site) return;
   trafficOption.checked = true;
-  traffic.visible = true;
+  demoTraffic = true;
+  syncTraffic();
   centerDistrict(site.district, site);
+});
+
+periodSelect.addEventListener("change", () => {
+  if (!cityTraffic) return;
+  cityTraffic.period = periodSelect.value;
+  demoTraffic = false;
+  trafficOption.checked = true;
+  syncTraffic();
 });
 
 mapCanvas.addEventListener("click", event => {
@@ -539,12 +602,18 @@ function main() {
   new ResizeObserver(resize).observe(viewport);
   resize();
   centerDistrict(districtName);
+  loadCityTraffic();
   let lastFrame = performance.now();
   renderer.setAnimationLoop(now => {
     const elapsed = Math.min((now - lastFrame) / 1000, .05);
     lastFrame = now;
     tickMovement(elapsed);
+    camera.position.copy(position);
+    const horizontal = Math.cos(pitch);
+    camera.lookAt(position.x + Math.sin(yaw) * horizontal, position.y + Math.sin(pitch),
+                  position.z - Math.cos(yaw) * horizontal);
     dirty = traffic.update(elapsed, position) || dirty;
+    if (cityTraffic) dirty = cityTraffic.update(elapsed, camera, traffic.crossingMotions) || dirty;
     if (now - lastTilesUpdate > 135) {
       lastTilesUpdate = now;
       updateTiles();
@@ -554,10 +623,6 @@ function main() {
       updateMap();
     }
     if (!dirty) return;
-    camera.position.copy(position);
-    const horizontal = Math.cos(pitch);
-    camera.lookAt(position.x + Math.sin(yaw) * horizontal, position.y + Math.sin(pitch),
-                  position.z - Math.cos(yaw) * horizontal);
     renderer.render(scene, camera);
     dirty = false;
   });

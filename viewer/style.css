@@ -205,3 +205,21 @@ input[type=checkbox] { accent-color: #9cdbac; margin: 0 2px 0 0; }
   .touch-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+.traffic-period { pointer-events: auto; }
+.traffic-period select {
+  min-height: 44px;
+  font-size: .875rem;
+  padding: 0 .75rem;
+  border: 1px solid #b6cfce;
+  border-radius: .5rem;
+  background: #f2fbfa;
+  color: #1c3032;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

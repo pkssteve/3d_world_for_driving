@@ -18,6 +18,8 @@ from shapely import STRtree, union_all
 from shapely.geometry import LineString, Point
 from shapely.ops import substring
 
+from road_width import road_width as width
+
 spec = spec_from_file_location("streetscape", Path(__file__).with_name("build-streetscape.py"))
 streetscape = module_from_spec(spec)
 spec.loader.exec_module(streetscape)
@@ -25,19 +27,6 @@ SURVEY = streetscape.SURVEY
 VEHICLE_HALF_WIDTH = 1.05
 ROAD_CLASSES = {"primary", "secondary", "tertiary", "residential", "unclassified",
                 "living_street", "secondary_link", "tertiary_link"}
-
-
-def width(tags):
-    raw = tags.get("width", "")
-    if re.fullmatch(r"\d+(\.\d+)?( m)?", raw):
-        value = float(raw.split()[0])
-        if 1 <= value <= 50:
-            return value
-    lanes = tags.get("lanes", "")
-    if lanes.isdigit() and 1 <= int(lanes) <= 14:
-        return max(3.1, 3.15 * int(lanes))
-    return {"primary": 8., "secondary": 7., "tertiary": 6., "residential": 4.8,
-            "living_street": 4.}.get(tags["highway"], 4.5)
 
 
 def load_graph(path):

@@ -26,6 +26,15 @@
   <div class="traffic-panel">
     <button id="traffic-focus" class="traffic-focus" type="button" hidden>신호 보기</button>
     <span id="traffic-status" class="traffic-status" hidden></span>
+    <label id="period-option" class="traffic-period" hidden>
+      <span class="sr-only">교통량 시간대</span>
+      <select id="traffic-period" aria-label="교통량 시간대">
+        <option value="morning">아침 · 06–10시</option>
+        <option value="day">낮 · 10–18시</option>
+        <option value="night">밤 · 18–24시</option>
+        <option value="dawn">새벽 · 00–06시</option>
+      </select>
+    </label>
   </div>
   <div id="map-options" class="map-options">
     <aside class="map-panel" aria-label="서울 지도">
