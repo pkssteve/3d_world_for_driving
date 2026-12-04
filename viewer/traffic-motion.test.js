@@ -44,7 +44,12 @@ test("Vehicles stop for red and pedestrians stay on route through repeated cross
       if (car.distance < before.distance) wrapped++;
       const gate = car.gates[0];
       if (before.distance <= gate.stop && car.distance > gate.stop && car.distance < gate.clear) {
-        assert.equal(motion.signal, "green");
+        if (gate.mode === "right") {
+          assert.notEqual(motion.signal, "yellow");
+          assert(car.rightStopTime >= .40);
+        } else {
+          assert.equal(motion.signal, "green");
+        }
         assert(!motion.walkSignal);
       }
       if (motion.signal === "red" && car.distance === gate.stop) waited++;

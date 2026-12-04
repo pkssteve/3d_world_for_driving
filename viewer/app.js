@@ -442,11 +442,14 @@ function updateTrafficStatus() {
     viewport.dataset.heads = String(cityTraffic.visibleHeads);
     if (!nearest) {
       delete viewport.dataset.signal;
+      delete viewport.dataset.leftSignal;
       return;
     }
-    trafficStatus.dataset.signal = viewport.dataset.signal = nearest.state;
+    viewport.dataset.signal = nearest.state;
+    viewport.dataset.leftSignal = String(nearest.left);
+    trafficStatus.dataset.signal = nearest.left ? "green" : nearest.state;
     const source = nearest.source ? "공개 위치" : "배치 추정";
-    trafficStatus.textContent = `${trafficLabels[nearest.state]} · ${source}`;
+    trafficStatus.textContent = `${nearest.left ? "좌회전 화살표" : trafficLabels[nearest.state]} · ${source}`;
     return;
   }
   viewport.dataset.trafficMode = demoTraffic ? "demo" : "legacy";

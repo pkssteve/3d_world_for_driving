@@ -11,23 +11,58 @@ const GAP = 7.3;
 const STEP = .20;
 const STOP_LINE_INSET = 4.6;
 const TURN_THRESHOLD = .70;
+const FULL_STOP_SECONDS = .40;
 
 export function seoulTrafficPeriod(date = new Date()) {
   const hour = Math.floor(date.getTime() / 3600000 + 9) % 24;
   return hour < 6 ? "dawn" : hour < 10 ? "morning" : hour < 18 ? "day" : "night";
 }
 
-export function approachSignal(signal, phase, clock, crossings) {
-  if (!signal || phase < 0) return "green";
-  const crossing = crossings?.[signal[6]];
-  if (crossing) return crossing.signal;
+function signalTime(signal, slot, clock) {
   const phases = signal[2];
-  const slot = phases > 2 ? 20 : 25;
   const offset = Math.abs(Math.round(signal[0] * .21 + signal[1] * .17)) % (slot * phases + 12);
-  const time = (clock + offset) % (slot * phases + 12);
+  return (clock + offset) % (slot * phases + 12);
+}
+
+function signalStage(signal, phase, clock) {
+  if (!signal || phase < 0) return "green";
+  const slot = signal[2] > 2 ? 20 : 25;
+  const time = signalTime(signal,slot,clock);
   if (Math.floor(time / slot) !== phase) return "red";
+  const elapsed = time % slot;
+  if (signal[7]?.includes(phase) && elapsed < 7) return elapsed < 5 ? "left" : "yellow";
   if (time % slot >= slot - 3) return "red";
   return time % slot >= slot - 6 ? "yellow" : "green";
+}
+
+export function approachSignal(signal, phase, clock, crossings, protectedLeft = false) {
+  const crossing = signal && crossings?.[signal[6]];
+  if (crossing) return protectedLeft ? (crossing.leftSignal ? "green" : "red") : crossing.signal;
+  const stage = signalStage(signal,phase,clock);
+  if (stage === "left") return protectedLeft ? "green" : "red";
+  if (protectedLeft && signal?.[7]?.includes(phase) && stage === "green") return "red";
+  return stage;
+}
+
+export function approachLeftArrow(signal, phase, clock, crossings) {
+  const crossing = signal && crossings?.[signal[6]];
+  return crossing ? Boolean(crossing.leftSignal) : signalStage(signal,phase,clock)==="left";
+}
+
+export function pedestrianCrosswalkState(signal, crosswalk, clock, crossings) {
+  if (!signal || !crosswalk) return { green:false, occupied:false };
+  const [,phase,x,z] = crosswalk;
+  const surveyed = crossings?.[signal[6]];
+  const ends = surveyed?.crosswalkEnds;
+  if (ends && ends.length === 2 && Math.hypot(
+    x-(ends[0][0]+ends[1][0])/2,z-(ends[0][1]+ends[1][1])/2) <= 11) {
+    return { green:Boolean(surveyed.walkSignal), occupied:Boolean(surveyed.occupied ||
+      surveyed.walkers?.some(walker => walker.stage === "crossing")) };
+  }
+  const slot = signal[2] > 2 ? 20 : 25;
+  const active = Math.floor(signalTime(signal,slot,clock)/slot);
+  const green = active < signal[2] && active !== phase && signalStage(signal,active,clock)==="green";
+  return { green, occupied:false };
 }
 
 function random(seed) {
@@ -61,10 +96,10 @@ function describeLane(path) {
 }
 
 function makeEdges(data) {
-  return data.edges.map(([from, to, phase, speed, district, weight, points, way, next, count = 1, spacing = 3.15]) => {
+  return data.edges.map(([from, to, phase, speed, district, weight, points, way, next, count = 1, spacing = 3.15, crosswalk]) => {
     const base = describeLane(roadPath(points));
     return { from, to, phase, speed, district, weight, way, ...base, next,
-      laneCount: count, laneSpacing: spacing, lanes: [base] };
+      laneCount: count, laneSpacing: spacing, lanes: [base], crosswalk };
   });
 }
 
@@ -101,6 +136,23 @@ export function cityStopLines(motion) {
   return paint;
 }
 
+export function cityRightCrossings(motion) {
+  const heads = [];
+  const seen = new Set();
+  for (const edge of motion.edges) {
+    const signalId = motion.data.nodes[edge.from][2];
+    if (!edge.crosswalk || signalId < 0) continue;
+    const [,phase,x,z] = edge.crosswalk;
+    const key = `${Math.round(x/2)}:${Math.round(z/2)}:${phase}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const {dx,dz} = edge.startPose;
+    const side = Math.min(2.7,Math.abs(edge.laneSpacing)*.65);
+    heads.push([x-dz*side,z+dx*side,Math.atan2(dz,-dx),signalId,...edge.crosswalk]);
+  }
+  return heads;
+}
+
 function typeFor(rng, edge) {
   if (Math.abs(edge.laneSpacing) < 2.55 || edge.speed < 8.4) return rng < .28 ? 1 : 0;
   return rng < .57 ? 0 : rng < .84 ? 1 : rng < .94 ? 2 : 3;
@@ -131,13 +183,17 @@ function tryPose(motion, car, path, station) {
   return true;
 }
 
+function signedTurn(a,b) {
+  const angle = Math.atan2(a.dx*b.dz-a.dz*b.dx,a.dx*b.dx+a.dz*b.dz);
+  return Math.abs(angle) >= 2.65 ? -Math.abs(angle) : angle;
+}
+
 function loadTurns(edges, edge) {
   const a = edge.endPose;
   edge.options = edge.next.map(id => {
     const other = edges[id], b = other.startPose;
     const dot = a.dx * b.dx + a.dz * b.dz;
-    const cross = a.dx * b.dz - a.dz * b.dx;
-    const turn = Math.atan2(cross, dot);
+    const turn = signedTurn(a,b);
     return { id, weight: (dot > .90 ? 6 : dot > .32 ? 2 : 1) * (other.way === edge.way ? 1.9 : 1)
       * (.45 + other.weight), turn };
   });
@@ -189,6 +245,15 @@ function makeFleet(edges, profiles, period, density, space) {
 
 export function createCityTraffic(data, period = seoulTrafficPeriod(), density = FLEET_SAMPLE) {
   const edges = makeEdges(data);
+  if (data.signals.some(signal => signal[7] === undefined)) {
+    for (const signal of data.signals) signal[7] = [];
+    for (const edge of edges) {
+      const signal = data.signals[data.nodes[edge.to][2]];
+      const phases = signal?.[7];
+      if (!phases || edge.phase < 0 || phases.includes(edge.phase)) continue;
+      if (edge.next.some(id => signedTurn(edge.endPose,edges[id].startPose) < -TURN_THRESHOLD)) phases.push(edge.phase);
+    }
+  }
   const index = PERIODS.indexOf(period), selected = index < 0 ? 1 : index;
   const space = footprintIndex();
   return { data, edges, period: selected, clock: 0, accumulator: 0, space,
@@ -241,16 +306,38 @@ function enterNext(motion, car, lane, station) {
   car.next = -1;
   car.turn = 0;
   car.committed = false;
+  car.approachWait = 0;
   car.station = station;
   enqueue(motion, lane, car);
+}
+
+function blockedCrosswalk(motion, next) {
+  const signal = motion.data.signals[motion.data.nodes[next.from][2]];
+  const crossing = pedestrianCrosswalkState(signal,next.crosswalk,motion.clock,motion.legacySignals);
+  return crossing.green || crossing.occupied;
+}
+
+function remainingAtRightYield(motion,car,station,dt) {
+  const gate = car.rightYield;
+  if (!gate) return Infinity;
+  const distance = Math.max(0,gate.stop-station);
+  if (distance > .035) return distance;
+  if (car.speed <= .035) gate.wait += dt;
+  if (gate.wait < FULL_STOP_SECONDS || blockedCrosswalk(motion,motion.edges[gate.edge])) return 0;
+  car.rightYield = null;
+  return Infinity;
 }
 
 function moveThroughJunction(car, motion, dt) {
   const next = motion.edges[car.next], lane = laneAt(next, car.nextLane);
   const cruise = next.speed * VEHICLE_TYPES[car.type].speed;
-  const limit = Math.abs(car.turn) > TURN_THRESHOLD ? Math.min(cruise, 6.6) : cruise;
+  const permit = remainingAtRightYield(motion,car,car.station-car.connector.length,dt);
+  const turnLimit = Math.abs(car.turn) > TURN_THRESHOLD ? Math.min(cruise, 6.6) : cruise;
+  const limit = Math.min(turnLimit,Math.sqrt(6.4*permit));
   car.speed += Math.max(-4.4 * dt, Math.min(2.8 * dt, limit - car.speed));
-  const distance = car.speed * dt;
+  const distance = Math.min(permit,car.speed*dt);
+  if (distance < car.speed*dt) car.speed = 0;
+  if (distance <= .00001) return;
   const station = car.station + distance;
   const remaining = station - car.connector.length;
   if (remaining < 0) {
@@ -277,20 +364,30 @@ function moveCar(motion, lane, car, front, dt) {
     car.turn = choice.turn;
     car.nextLane = continuationLane(edge, motion.edges[car.next], car.lane, car.turn);
   }
-  const green = distance > 45 || approachSignal(signal, edge.phase, motion.clock, motion.legacySignals) === "green";
+  const protectedLeft = car.turn < -TURN_THRESHOLD;
+  const state = distance > 45 ? "green"
+    : approachSignal(signal,edge.phase,motion.clock,motion.legacySignals,protectedLeft);
+  const right = car.turn > TURN_THRESHOLD && car.turn < 2.65;
   const owners = distance > 45 ? null : motion.nodes[edge.to];
   const reserved = owners && [...owners].some(other => other !== car &&
     !(car.edge === other.edge && car.next === other.next && car.lane !== other.lane &&
       car.nextLane !== other.nextLane && Math.abs(car.turn) < TURN_THRESHOLD && Math.abs(other.turn) < TURN_THRESHOLD));
-  const next = car.next >= 0 ? laneAt(motion.edges[car.next], car.nextLane) : null;
+  const outgoing = car.next >= 0 ? motion.edges[car.next] : null;
+  const next = outgoing ? laneAt(outgoing,car.nextLane) : null;
   const queueBlocks = next?.queue.some(other => other.station < gapBetween(car, other) + 1.2);
-  const wait = (!green && !car.committed) || reserved || queueBlocks;
   const frontGap = front && !front.connector && front.edge === car.edge && front.lane === car.lane
     ? Math.max(0, front.station - car.station - gapBetween(car, front)) : Infinity;
   const bodyInset = VEHICLE_TYPES[car.type].length / 2 + .28;
   const stop = signal && edge.phase >= 0 && !car.committed ? lineStation(lane) - bodyInset
     : lane.path.length - Math.min(1.35,bodyInset*.41);
-  const available = Math.min(frontGap, wait ? Math.max(0, stop - car.station) : Infinity);
+  if (right && state === "red" && car.station >= stop-.06 && car.speed <= .035) {
+    car.approachWait = (car.approachWait ?? 0)+dt;
+  }
+  const redRight = right && state === "red" && outgoing?.crosswalk &&
+    car.approachWait >= FULL_STOP_SECONDS && !blockedCrosswalk(motion,outgoing);
+  const wait = (state !== "green" && !redRight && !car.committed) || reserved || queueBlocks;
+  const crossingLimit = car.rightYield?.edge === car.edge ? remainingAtRightYield(motion,car,car.station,dt) : Infinity;
+  const available = Math.min(frontGap,crossingLimit,wait ? Math.max(0, stop - car.station) : Infinity);
   const cruise = edge.speed * VEHICLE_TYPES[car.type].speed;
   const turnLimit = Math.abs(car.turn) > TURN_THRESHOLD
     ? Math.sqrt(6.6 ** 2 + Math.max(0, distance - 3) * 6.2) : Infinity;
@@ -310,7 +407,16 @@ function moveCar(motion, lane, car, front, dt) {
   }
   if (!lane.connections.has(next)) lane.connections.set(next, connector(lane, next));
   const connection = lane.connections.get(next);
-  const beyond = station - lane.path.length;
+  let beyond = station - lane.path.length;
+  if (right && outgoing.crosswalk) {
+    const connectionLength=connection?.length ?? 0;
+    const crossStop = Math.max(-connectionLength,outgoing.crosswalk[0]-bodyInset);
+    if (beyond > connectionLength+crossStop) {
+      beyond=connectionLength+crossStop;
+      car.speed=0;
+    }
+    car.rightYield={edge:car.next,stop:crossStop,wait:0};
+  }
   if (!tryPose(motion, car, connection ?? next.path, beyond)) {
     car.speed = 0;
     return;
@@ -363,6 +469,9 @@ function step(motion, dt, camera) {
     car.lane = car.homeLane;
     car.station = car.origin;
     car.next = -1;
+    car.rightYield = null;
+    car.approachWait = 0;
+    car.committed = false;
     car.speed = home.speed * .65;
     enqueue(motion, lane, car);
     savePose(motion.space, car, pose);

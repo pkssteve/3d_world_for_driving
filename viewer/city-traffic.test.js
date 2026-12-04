@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { advanceCityTraffic, continuationLane, createCityTraffic } from "./city-traffic.js";
+import { advanceCityTraffic, approachLeftArrow, approachSignal, continuationLane, createCityTraffic } from "./city-traffic.js";
 import { roadPath } from "./traffic-motion.js";
 import { trafficFootprint, VEHICLE_TYPES } from "./traffic-footprints.js";
 
@@ -78,6 +78,53 @@ test("Turns land in the correct directional lane for each road convention", () =
   assert.equal(continuationLane(twoWay, oneWay, 2, -Math.PI/2),2);
   assert.equal(continuationLane(twoWay, oneWay, 0, Math.PI/2),0);
   assert.equal(continuationLane(oneWay, twoWay, 0, .02),2);
+});
+
+test("Korean signal sequence separates through green from the protected arrow", () => {
+  const signal = [0,0,2,[],0,0,-1,[0]];
+  assert.equal(approachLeftArrow(signal,0,2),true);
+  assert.equal(approachSignal(signal,0,2,undefined,true),"green");
+  assert.equal(approachSignal(signal,0,2),"red");
+  assert.equal(approachLeftArrow(signal,0,10),false);
+  assert.equal(approachSignal(signal,0,10),"green");
+  assert.equal(approachSignal(signal,0,10,undefined,true),"red");
+});
+
+test("Right turns stop before the outgoing crosswalk and yield until it clears", () => {
+  const {motion,car} = stoppedConnector();
+  motion.edges[1].crosswalk = [12,1,0,41];
+  motion.data.nodes[1][2] = 0;
+  motion.data.signals.push([0,0,2,[],0,0,0,[0]]);
+  motion.legacySignals = [{signal:"green",walkSignal:true,crosswalkEnds:[[-3,41],[3,41]]}];
+  car.turn = Math.PI/2;
+  car.rightYield = {edge:1,stop:12-VEHICLE_TYPES[0].length/2-.28,wait:0};
+  advanceCityTraffic(motion,10.01);
+  assert.equal(car.speed,0);
+  assert.ok(Math.abs(car.z-38.58)<.015);
+  assert.ok(car.rightYield.wait>=.40);
+  motion.legacySignals[0].walkSignal = false;
+  motion.legacySignals[0].occupied = true;
+  advanceCityTraffic(motion,1.01);
+  assert.equal(car.speed,0);
+  motion.legacySignals[0].occupied = false;
+  advanceCityTraffic(motion,1.01);
+  assert.equal(car.rightYield,null);
+  assert.ok(car.z>39.6);
+});
+
+test("A right turn on red waits at the incoming stop line until the crosswalk clears", () => {
+  const {motion,car} = approachingSignal("red");
+  car.turn = Math.PI/2;
+  motion.edges[1].crosswalk = [12,1,0,41];
+  motion.legacySignals = [{signal:"red",walkSignal:true,crosswalkEnds:[[-3,41],[3,41]]}];
+  advanceCityTraffic(motion,5.01);
+  assert.equal(car.speed,0);
+  assert.ok(Math.abs(car.z+7.02)<.04);
+  assert.ok(car.approachWait>=.40);
+  motion.legacySignals[0].walkSignal = false;
+  advanceCityTraffic(motion,11.01);
+  assert.equal(car.edge,1);
+  assert.ok(car.z>41);
 });
 for (const signal of ["yellow","red"]) {
   test(`A vehicle that entered on green clears the junction on ${signal}`, () => {

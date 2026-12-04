@@ -129,11 +129,16 @@ axes. The generated signal cycle and inferred positions are simulation data.
 
 The worker samples regional traffic demand at 27% of estimated road occupancy.
 The lane enrichment step reads directional lane tags and supplies individual
-lane paths. Vehicles stop behind marked lines on yellow and red. Vehicles
-already committed on green clear the junction whenever space permits. The worker
-compares vehicle footprints before advancing and updates distant vehicles at a
-lower rate. Seoul time selects the initial traffic period and lighting. A period
-change updates the lighting and adjusts traffic counts outside the visible radius.
+lane paths. The city displays separately controlled through lights and protected
+left arrows. Vehicles stop behind marked lines on yellow and red. Vehicles
+already committed on green clear the junction whenever space permits. Right
+turns stop before the matched outgoing crosswalk and yield to pedestrians.
+On red, a right turn also requires a stop at the incoming line. Run
+`enrich-right-turn-crossings.py --help` to associate the traffic graph with
+the survey overlay. The worker compares vehicle footprints before advancing and
+updates distant vehicles at a lower rate. Seoul time selects the initial
+traffic period and lighting. A period change updates the lighting and adjusts
+traffic counts outside the visible radius.
 
 Build the browser worker from `city-traffic-worker.js` with the same esbuild
 settings as the viewer entry point and pass the network and worker bundle as

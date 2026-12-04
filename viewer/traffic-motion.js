@@ -147,6 +147,7 @@ function permitted(motion, car, gate) {
   if (motion.walkSignal || motion.walkers.some(walker => walker.stage === "crossing")) return false;
   if (motion.cars.some(other => other !== car && entered(other))) return false;
   if (gate.mode === "left" || gate.mode === "uturn") return motion.leftSignal;
+  if (gate.mode === "right") return motion.signal !== "yellow" && car.rightStopTime >= .40;
   if (motion.signal !== "green") return false;
   if (gate.mode !== "permissive") return true;
   return motion.cars.every(other => {
@@ -211,6 +212,13 @@ function overlap(a, b) {
 
 function moveCar(motion, car, dt) {
   const gate = nextGate(car);
+  if (car.rightStopGate !== gate) {
+    car.rightStopGate = gate;
+    car.rightStopTime = 0;
+  }
+  if (gate.mode === "right" && forwardDistance(car,gate.stop)<.04 && car.speed<.035) {
+    car.rightStopTime += dt;
+  }
   const remaining = entered(car, gate) || permitted(motion, car, gate)
     ? Infinity : forwardDistance(car, gate.stop);
   const here = carPose(car).heading;

@@ -3,8 +3,8 @@ import { pedestrianSignalFacing } from "./traffic-motion.js";
 import { VEHICLE_TYPES } from "./traffic-footprints.js";
 import { pedestrianProfile } from "./pedestrian-profile.js";
 import { advanceWalkingNetwork, createWalkingNetwork, WALKING_RANGE } from "./walking-network.js";
-import { advanceCityTraffic, approachSignal, cityStopLines, createCityTraffic, renderableTraffic, setCityTrafficPeriod,
-  SIGNAL_RANGE, VEHICLE_RANGE } from "./city-traffic.js";
+import { advanceCityTraffic, approachLeftArrow, approachSignal, cityRightCrossings, cityStopLines,
+  createCityTraffic, pedestrianCrosswalkState, renderableTraffic, setCityTrafficPeriod, SIGNAL_RANGE, VEHICLE_RANGE } from "./city-traffic.js";
 
 const palette = ["#dbdfdf", "#36748e", "#b8503d", "#4f5861", "#d5a750", "#949cac"].map(c => new THREE.Color(c));
 const signalColors = ["#ff332f", "#ffc229", "#53f781"].map(c => new THREE.Color(c));
@@ -17,6 +17,10 @@ const skinColors = ["#dfb58d", "#c68f68", "#c29c81", "#f0c9a6", "#9f6f52"].map(c
 const box = new THREE.BoxGeometry(1, 1, 1);
 const post = new THREE.CylinderGeometry(1, 1, 1, 7);
 const lamp = new THREE.CylinderGeometry(1, 1, 1, 10);
+const arrowShape = new THREE.Shape()
+  .moveTo(-.16,0).lineTo(-.015,.105).lineTo(-.015,.040).lineTo(.145,.040)
+  .lineTo(.145,-.040).lineTo(-.015,-.040).lineTo(-.015,-.105).closePath();
+const leftLamp = new THREE.ShapeGeometry(arrowShape);
 const solid = (color, roughness = .75) => new THREE.MeshStandardMaterial({ color, roughness });
 
 function instances(root, geometry, material, capacity) {
@@ -79,15 +83,18 @@ export function cityTrafficLayer(scene, data, period, remote = null, heightAt = 
   const poles = instances(root, post, solid("#758480"), signalCap);
   const booms = instances(root, box, solid("#758480"), signalCap);
   const housings = instances(root, box, solid("#263030"), signalCap);
-  const walkHousings = instances(root, box, solid("#263030"), signalCap);
-  const walkBulbs = instances(root, box, new THREE.MeshBasicMaterial({ color: "#ffffff" }), signalCap);
+  const walkHousings = instances(root, box, solid("#263030"), signalCap*2);
+  const walkBulbs = instances(root, box, new THREE.MeshBasicMaterial({ color: "#ffffff" }), signalCap*2);
+  const walkPoles = instances(root, post, solid("#758480"), signalCap);
   const bulbs = instances(root, lamp, new THREE.MeshBasicMaterial({ color: "#ffffff" }), signalCap * 3);
+  const leftLamps = instances(root, leftLamp, new THREE.MeshBasicMaterial({color:"#ffffff",side:THREE.DoubleSide}),signalCap);
   const stopPaint = instances(root, box, solid("#d5d7c7"), 1700);
   const item = new THREE.Object3D();
   const cameraMatrix = new THREE.Matrix4(), frustum = new THREE.Frustum();
   const point = new THREE.Vector3();
   const grid = new Map();
   const markings = new Map();
+  const crosswalkHeads = new Map();
   const cell = 250;
   data.signals.forEach(signal => {
     const key = `${Math.floor(signal[0] / cell)}:${Math.floor(signal[1] / cell)}`;
@@ -98,6 +105,11 @@ export function cityTrafficLayer(scene, data, period, remote = null, heightAt = 
     const key = `${Math.floor(line[0] / cell)}:${Math.floor(line[1] / cell)}`;
     if (!markings.has(key)) markings.set(key, []);
     markings.get(key).push(line);
+  }
+  for (const crossing of data.rightCrossings ?? (motion ? cityRightCrossings(motion) : [])) {
+    const key = `${Math.floor(crossing[0]/cell)}:${Math.floor(crossing[1]/cell)}`;
+    if (!crosswalkHeads.has(key)) crosswalkHeads.set(key,[]);
+    crosswalkHeads.get(key).push(crossing);
   }
 
   function add(mesh, x, y, z, heading, sides, tilt = 0, roll = 0) {
@@ -194,7 +206,8 @@ export function cityTrafficLayer(scene, data, period, remote = null, heightAt = 
       if (remote) {
         workerRefresh += dt;
         if (workerRefresh >= .10) {
-          const crossings = legacySignals.map(({ signal }) => ({ signal }));
+          const crossings = legacySignals.map(({signal,leftSignal,walkSignal,walkers,crosswalkEnds}) =>
+            ({signal,leftSignal,walkSignal,crosswalkEnds,occupied:walkers.some(actor=>actor.stage==="crossing")}));
           remote.worker.postMessage({ type: "view", position: { x: position.x, y: position.y, z: position.z }, crossings });
           workerRefresh = 0;
         }
@@ -265,6 +278,14 @@ export function cityTrafficLayer(scene, data, period, remote = null, heightAt = 
         const minX = Math.floor((position.x - SIGNAL_RANGE) / cell), maxX = Math.floor((position.x + SIGNAL_RANGE) / cell);
         const minZ = Math.floor((position.z - SIGNAL_RANGE) / cell), maxZ = Math.floor((position.z + SIGNAL_RANGE) / cell);
         for (let ix = minX; ix <= maxX; ix++) for (let iz = minZ; iz <= maxZ; iz++) {
+          for (const [x,z,heading,signalId,...crosswalk] of crosswalkHeads.get(`${ix}:${iz}`) ?? []) {
+            if (walkPoles.count >= signalCap || !inView(x,z,2.6,position,SIGNAL_RANGE,4)) continue;
+            const state = pedestrianCrosswalkState(data.signals[signalId],crosswalk,clock,legacySignals);
+            add(walkPoles,x,1.32,z,heading,[.075,2.64,.075]);
+            add(walkHousings,x,2.58,z,heading,[.45,.55,.27]);
+            walkBulbs.setColorAt(walkBulbs.count,signalColors[state.green ? 2 : 0]);
+            add(walkBulbs,x+Math.sin(heading)*.16,2.58,z+Math.cos(heading)*.16,heading,[.29,.33,.06]);
+          }
           for (const [x,z,heading,width] of markings.get(`${ix}:${iz}`) ?? []) {
             if (stopPaint.count >= 1700 || !inView(x,z,0,position,SIGNAL_RANGE,4)) continue;
             const dx = Math.cos(heading)*width*.5, dz = -Math.sin(heading)*width*.5;
@@ -276,9 +297,10 @@ export function cityTrafficLayer(scene, data, period, remote = null, heightAt = 
             for (const [x, z, heading, source, phase] of signal[3]) {
               if (poles.count >= signalCap || !inView(x, z, 4, position, SIGNAL_RANGE, 12)) continue;
               const state = approachSignal(signal, phase, clock, legacySignals);
+              const left = approachLeftArrow(signal,phase,clock,legacySignals);
               const distance = Math.hypot(x - position.x, z - position.z);
               if (distance < best) {
-                nearest = { state, source, verifiedJunction: signal[4] === 1 };
+                nearest = { state, left, source, verifiedJunction: signal[4] === 1 };
                 best = distance;
               }
               const dx = Math.cos(heading), dz = -Math.sin(heading);
@@ -294,12 +316,15 @@ export function cityTrafficLayer(scene, data, period, remote = null, heightAt = 
               const arm = 3.35, headX = x - dx * arm, headZ = z - dz * arm;
               add(poles, x, 2.43, z, heading, [.09, 4.86, .09]);
               add(booms, x - dx * arm / 2, 4.89, z - dz * arm / 2, heading, [arm, .105, .105]);
-              add(housings, headX, 4.89, headZ, heading, [.63, 1.40, .28]);
+              add(housings, headX, 4.89, headZ, heading, [1.68, .54, .28]);
               ["red", "yellow", "green"].forEach((name, index) => {
+                const offset = [-.58,-.19,.59][index];
                 bulbs.setColorAt(bulbs.count, state === name ? signalColors[index] : darkLamp);
-                add(bulbs, headX - dz * .16, 5.33 - index * .44, headZ + dx * .16, heading,
-                  [.19, .055, .19], Math.PI / 2);
+                add(bulbs, headX + dx*offset - dz*.16, 4.89, headZ + dz*offset + dx*.16, heading,
+                  [.16, .055, .16], Math.PI / 2);
               });
+              leftLamps.setColorAt(leftLamps.count,left ? signalColors[2] : darkLamp);
+              add(leftLamps,headX+dx*.20-dz*.172,4.89,headZ+dz*.20+dx*.172,heading,[1,1,1]);
             }
           }
         }
