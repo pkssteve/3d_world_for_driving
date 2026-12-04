@@ -79,6 +79,15 @@ gzip 압축 해제 기능을 사용합니다.
 `--resume-report gap-repair/gap-repair-report.json`과 별도 출력 폴더를 지정해
 검사를 통과한 후보만 다시 생성합니다.
 
+연결부 양측의 위치가 서로 어긋나는 경우,
+기존 GLB의 도색 단면을 읽어 가까운 도로 축에서 놓인 위치를 비교합니다.
+양쪽 실선의 종류와 방향이 일치하면 해당 연결부의 도색을 한 선형으로 다시 생성합니다.
+
+    PYTHONPATH=scripts/seoul python viewer/realign-centerline-joints.py --world path/to/seoul --survey path/to/seoul-lanes.zip --crosswalks path/to/surveyed-crosswalk-overlay.zip --yellow gap-repair/centerlines.zip --white road-paint/white-lanes.zip --traffic traffic-verified.json --output aligned-joints
+
+`aligned-joints/joint-verification.json`에서 보정 전후 도색 단면 간 거리와
+중앙선을 다시 그린 구간을 확인할 수 있습니다.
+
 [서울시 가로수 위치](https://data.seoul.go.kr/dataList/OA-22904/S/1/datasetView.do) ·
 [서울시 횡단보도 면 자료](https://data.seoul.go.kr/dataList/OA-15554/F/1/datasetView.do) ·
 [서울시 신호등 부착대](https://data.seoul.go.kr/dataList/OA-15546/A/1/datasetView.do)
