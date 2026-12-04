@@ -17,6 +17,7 @@ from shapely.ops import transform
 
 HERE = Path(__file__).resolve().parent
 TILE_NAME = re.compile(r"^tile_(-?\d+)_(-?\d+)\.glb$")
+TREE_TILE_NAME = re.compile(r"^tile_(-?\d+)_(-?\d+)\.json$")
 
 
 def projected_districts(boundaries, projection):
@@ -98,8 +99,9 @@ def collect_assets(scene, manifest, extras, stack):
         if path is None:
             continue
         archive = stack.enter_context(ZipFile(path))
+        pattern = TREE_TILE_NAME if layer == "trees" else TILE_NAME
         for info in archive.infolist():
-            match = TILE_NAME.fullmatch(Path(info.filename).name)
+            match = pattern.fullmatch(Path(info.filename).name)
             if not match:
                 continue
             key = "_".join(match.groups())
@@ -118,7 +120,7 @@ def main():
     parser.add_argument("--three-license", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--hosted", action="store_true", help="Write compressed assets into a sibling tiles directory.")
-    for kind in ("centerlines", "white", "signals"):
+    for kind in ("centerlines", "white", "signals", "crosswalks", "trees", "traffic"):
         parser.add_argument(f"--{kind}", type=Path)
     args = parser.parse_args()
     manifest = json.loads((args.scene / "manifest.json").read_text(encoding="utf-8"))
@@ -135,10 +137,13 @@ def main():
         raise ValueError("Bundle contains a script end tag.")
     with ExitStack() as stack:
         tiles, payloads = collect_assets(
-            args.scene, manifest, {"yellow": args.centerlines, "white": args.white, "signals": args.signals}, stack,
+            args.scene, manifest, {"yellow": args.centerlines, "white": args.white, "signals": args.signals,
+                                   "crosswalks": args.crosswalks, "trees": args.trees}, stack,
         )
         index = {"tiles": tiles, "districts": districts, "start": start, "bounds": bounds,
                  "tile_size": manifest["tile_size_m"]}
+        if args.traffic:
+            index["traffic"] = json.loads(args.traffic.read_text(encoding="utf-8"))
         metadata = json.dumps(index, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         template = template.replace("{{VIEWER_CSS}}", css).replace("{{SCENE_INDEX}}", metadata)
         template = template.replace("{{TILE_SOURCE}}", "hosted" if args.hosted else "inline")
@@ -164,7 +169,7 @@ def main():
             stream.write(f"<!-- Three.js license\n{license_text}\n-->\n".encode())
             stream.write(after.replace("{{VIEWER_JS}}", bundle_js).encode())
         pending.replace(output)
-    print(f"Packed {len(tiles)} base tiles, {len(payloads)} total GLBs, {output.stat().st_size:,} bytes")
+    print(f"Packed {len(tiles)} base tiles, {len(payloads)} compressed assets, {output.stat().st_size:,} bytes")
 
 
 if __name__ == "__main__":

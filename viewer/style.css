@@ -17,6 +17,7 @@ button, select {
   color: #edf5f2; min-height: 36px; padding: 0 11px;
 }
 button, summary, select { cursor: pointer; }
+[hidden] { display: none !important; }
 button:hover, button:focus-visible, select:focus-visible {
   outline: 1px solid var(--accent); outline-offset: 2px;
 }
@@ -56,6 +57,8 @@ h1 { font-size: clamp(17px, 3vw, 22px); font-weight: 760; line-height: 1.15; mar
 #minimap { width: 100%; display: block; aspect-ratio: 296 / 216; margin: 5px 0 8px; }
 .map-controls { gap: 7px; }
 .map-controls button { flex: 1; font-size: 11px; padding-inline: 4px; min-height: 29px; }
+.traffic-focus { width: 100%; margin-top: 8px; font-weight: 670; }
+.traffic-status { color: var(--accent); }
 .control-panel { bottom: 54px; left: 14px; width: 198px; font-size: 12px; }
 summary { font-weight: 670; padding: 2px; }
 .controls { display: grid; gap: 6px; margin-top: 10px; }
@@ -142,13 +145,14 @@ input[type=checkbox] { accent-color: #9cdbac; margin: 0 2px 0 0; }
   }
   .map-options .control-panel details { display: none; }
   .map-controls button { font-size: 14px; min-height: 44px; }
+  .traffic-focus { min-height: 44px; }
   .layers { gap: 16px; font-size: 14px; }
   .layers label { min-height: 44px; }
   .touch-controls {
     display: flex; align-items: end; justify-content: space-between;
     position: absolute; z-index: 1;
     left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
-    bottom: calc(66px + env(safe-area-inset-bottom)); pointer-events: none;
+    bottom: calc(76px + env(safe-area-inset-bottom)); pointer-events: none;
   }
   .touch-hint {
     position: absolute; bottom: 100%; left: 0; margin: 0 0 9px; padding: 5px 8px;
@@ -178,7 +182,7 @@ input[type=checkbox] { accent-color: #9cdbac; margin: 0 2px 0 0; }
   .statusbar .tile-status { display: none; }
 }
 @media (max-height: 470px) and (orientation: landscape) {
-  .touch-controls { bottom: calc(51px + env(safe-area-inset-bottom)); }
+  .touch-controls { bottom: calc(60px + env(safe-area-inset-bottom)); }
   .touch-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { roadPose, roadPath } from "./traffic-motion.js";
+import { trafficLayer, treeLayer } from "./streetscape.js";
 
 const el = id => document.getElementById(id);
 const sceneData = JSON.parse(el("scene-index").textContent);
@@ -20,7 +22,15 @@ const touchHeld = new Map();
 const entries = new Map();
 const [west, southZ, east, northZ] = sceneData.bounds;
 const tileSize = sceneData.tile_size;
-const layers = { paint: el("show-paint").checked, signals: el("show-signals").checked };
+const layers = { paint: el("show-paint").checked, signals: el("show-signals").checked, trees: el("show-trees").checked };
+const sites = sceneData.traffic ?? [];
+const traffic = trafficLayer(scene, sites);
+const trafficButton = el("traffic-focus");
+const trafficStatus = el("traffic-status");
+const trafficOption = el("show-traffic");
+const trafficLabels = { red: "차량 정지", yellow: "차량 황색", green: "차량 통행" };
+trafficButton.hidden = el("traffic-option").hidden = !sites.length;
+el("tree-option").hidden = !Object.values(sceneData.tiles).some(tile => tile.trees);
 const controlledKeys = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE",
   "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight", "KeyR"
@@ -58,7 +68,7 @@ function dispose(group) {
   });
 }
 
-async function glb(asset) {
+async function decodedAsset(asset) {
   let stream;
   if (viewport.dataset.tileSource === "hosted") {
     const response = await fetch(`./tiles/${asset}.bin`);
@@ -70,16 +80,31 @@ async function glb(asset) {
     const compressed = Uint8Array.from(atob(payload.textContent.trim()), value => value.charCodeAt(0));
     stream = new Blob([compressed]).stream();
   }
-  const decoded = stream.pipeThrough(new DecompressionStream("gzip"));
-  const data = await new Response(decoded).arrayBuffer();
+  return new Response(stream.pipeThrough(new DecompressionStream("gzip")));
+}
+
+async function glb(asset) {
+  const data = await (await decodedAsset(asset)).arrayBuffer();
   return (await loader.parseAsync(data, "")).scene;
 }
 
 function syncLayers() {
   scene.traverse(object => {
-    if (object.userData.overlay) object.visible = layers[object.userData.overlay];
+    if (object.userData.overlay && object.userData.overlay !== "trees") object.visible = layers[object.userData.overlay];
   });
+  for (const [key, entry] of entries) updateTrees(key, entry);
   dirty = true;
+}
+
+function updateTrees(key, entry) {
+  if (!entry.trees) return;
+  const [col, row] = key.split("_").map(Number);
+  const distance = Math.hypot((col + .5) * tileSize - position.x, -(row + .5) * tileSize - position.z);
+  const visible = layers.trees && distance < 1650;
+  if (entry.trees.visible !== visible) {
+    entry.trees.visible = visible;
+    dirty = true;
+  }
 }
 
 function loadTile(key) {
@@ -103,14 +128,19 @@ function loadTile(key) {
     dirty = true;
     return Promise.allSettled(Object.entries(tile).filter(([name]) => name !== "base")
       .map(async ([name, asset]) => {
-        const overlay = await glb(asset);
+        const overlay = name === "trees" ? treeLayer(await (await decodedAsset(asset)).json()) : await glb(asset);
         if (entries.get(key) !== entry) {
           dispose(overlay);
           return;
         }
-        const category = name === "signals" ? "signals" : "paint";
+        const category = name === "signals" || name === "trees" ? name : "paint";
         overlay.userData.overlay = category;
         overlay.visible = layers[category];
+        if (name === "trees") {
+          entry.trees = overlay;
+          updateTrees(key, entry);
+        }
+        if (name === "crosswalks") overlay.position.y += .012;
         group.add(overlay);
         dirty = true;
       }));
@@ -151,7 +181,10 @@ function updateTiles() {
   wantedKeys.clear();
   orderedTiles.forEach(key => wantedKeys.add(key));
   for (const [key, entry] of entries) {
-    if (wantedKeys.has(key)) continue;
+    if (wantedKeys.has(key)) {
+      updateTrees(key, entry);
+      continue;
+    }
     if (entry.group) dispose(entry.group);
     entries.delete(key);
     dirty = true;
@@ -212,6 +245,16 @@ function updateMap() {
   viewport.dataset.z = position.z.toFixed(2);
   viewport.dataset.height = position.y.toFixed(2);
   viewport.dataset.yaw = yaw.toFixed(3);
+  updateTrafficStatus();
+}
+
+function updateTrafficStatus() {
+  const nearest = traffic.closest;
+  trafficStatus.hidden = !nearest || !trafficOption.checked;
+  if (trafficStatus.hidden) return;
+  const { motion } = nearest;
+  trafficStatus.textContent = `교통 모의 · ${trafficLabels[motion.signal]}${motion.walkSignal ? " · 보행 횡단" : ""}`;
+  viewport.dataset.signal = motion.signal;
 }
 
 function centerDistrict(name) {
@@ -330,6 +373,29 @@ for (const [id, altitude, angle] of [["street", 4.5, -.035], ["air", 170, -.54]]
 }
 el("show-paint").addEventListener("change", event => { layers.paint = event.target.checked; syncLayers(); });
 el("show-signals").addEventListener("change", event => { layers.signals = event.target.checked; syncLayers(); });
+el("show-trees").addEventListener("change", event => { layers.trees = event.target.checked; syncLayers(); });
+trafficOption.addEventListener("change", () => {
+  traffic.visible = trafficOption.checked;
+  updateTrafficStatus();
+  dirty = true;
+});
+trafficButton.addEventListener("click", () => {
+  const nearby = sites.filter(site => site.district === districtName);
+  if (!nearby.length) return;
+  const distance = site => Math.hypot(site.center[0] - position.x, site.center[1] - position.z);
+  const site = nearby.sort((a, b) => distance(a) - distance(b))[0];
+  const pose = roadPose(roadPath(site.path), site.crossStation - 19, 1, 2.5);
+  position.set(pose.x, 6.8, pose.z);
+  yaw = Math.atan2(site.center[0] - pose.x, pose.z - site.center[1]);
+  pitch = -.22;
+  trafficOption.checked = true;
+  traffic.visible = true;
+  toggleMap(false);
+  updateTiles();
+  updateMap();
+  viewport.focus({ preventScroll: true });
+  dirty = true;
+});
 
 mapCanvas.addEventListener("click", event => {
   const rect = mapCanvas.getBoundingClientRect();
@@ -400,6 +466,7 @@ function main() {
     const elapsed = Math.min((now - lastFrame) / 1000, .05);
     lastFrame = now;
     tickMovement(elapsed);
+    dirty = traffic.update(elapsed, position) || dirty;
     if (now - lastTilesUpdate > 135) {
       lastTilesUpdate = now;
       updateTiles();
