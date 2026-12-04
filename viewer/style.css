@@ -47,6 +47,8 @@ h1 { font-size: clamp(17px, 3vw, 22px); font-weight: 760; line-height: 1.15; mar
   position: absolute; padding: 11px; background: var(--surface);
   border: 1px solid var(--hairline); border-radius: 12px; box-shadow: 0 9px 24px #10201e38;
 }
+.map-options { display: contents; }
+#mobile-map, .touch-controls { display: none; }
 .map-panel { top: 81px; right: 14px; width: min(256px, 32vw); }
 .map-heading, .map-controls { display: flex; align-items: center; justify-content: space-between; }
 .map-heading { font-size: 12px; }
@@ -107,5 +109,76 @@ input[type=checkbox] { accent-color: #9cdbac; margin: 0 2px 0 0; }
 @media (max-height: 500px) {
   .controls { display: none; }
   .map-panel { top: 70px; width: 130px; }
+}
+@media (any-pointer: coarse), (max-width: 700px) {
+  .app { min-height: 0; }
+  .topbar {
+    gap: 8px;
+    padding: calc(6px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px
+      max(10px, env(safe-area-inset-left));
+    min-height: calc(57px + env(safe-area-inset-top));
+  }
+  .identity { min-width: 0; }
+  .topbar h1 { font-size: 16px; overflow-wrap: anywhere; }
+  .identity p, .logo, .navigation label { display: none; }
+  .navigation { gap: 5px; }
+  .navigation button, .navigation select { min-width: 44px; min-height: 44px; padding-inline: 7px; }
+  .navigation select { font-size: 16px; width: auto; max-width: clamp(86px, 28vw, 140px); }
+  .navigation button { font-size: 13px; white-space: nowrap; }
+  #mobile-map { display: inline-block; }
+  #mobile-map[aria-expanded="true"] { background: var(--accent); color: #14251e; }
+  .map-options {
+    display: none; position: absolute; z-index: 2;
+    top: calc(62px + env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
+    width: min(260px, calc(100% - 16px));
+    max-height: calc(100% - 119px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow: auto; overscroll-behavior: contain;
+    padding: 10px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px;
+  }
+  .app.map-open .map-options { display: block; }
+  .map-options .map-panel, .map-options .control-panel {
+    position: static; width: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+    background: transparent;
+  }
+  .map-options .control-panel details { display: none; }
+  .map-controls button { font-size: 14px; min-height: 44px; }
+  .layers { gap: 16px; font-size: 14px; }
+  .layers label { min-height: 44px; }
+  .touch-controls {
+    display: flex; align-items: end; justify-content: space-between;
+    position: absolute; z-index: 1;
+    left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+    bottom: calc(66px + env(safe-area-inset-bottom)); pointer-events: none;
+  }
+  .touch-hint {
+    position: absolute; bottom: 100%; left: 0; margin: 0 0 9px; padding: 5px 8px;
+    background: var(--surface); border-radius: 6px; color: #edf5f2; font-size: 13px;
+  }
+  .touch-pad {
+    display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 48px); gap: 5px;
+  }
+  .touch-pad [data-move="KeyW"] { grid-column: 2; }
+  .touch-pad [data-move="KeyA"] { grid-column: 1; grid-row: 2; }
+  .touch-pad [data-move="KeyS"] { grid-column: 2; grid-row: 2; }
+  .touch-pad [data-move="KeyD"] { grid-column: 3; grid-row: 2; }
+  .touch-altitude { display: grid; gap: 5px; }
+  .touch-controls button {
+    pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+    display: grid; place-items: center; min-height: 48px; min-width: 48px; padding: 0 8px;
+    background: #182b28eb; border-color: #b1e8bd80; border-radius: 10px;
+    font-size: 14px; font-weight: 650; box-shadow: 0 3px 10px #10201e70;
+  }
+  .touch-pad button { font-size: 24px; }
+  .touch-controls button.is-pressed { background: var(--accent); color: #14251e; }
+  .statusbar {
+    gap: 3px 12px; padding: 7px max(10px, env(safe-area-inset-right))
+      calc(7px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .statusbar .position { gap: 7px; font-size: 13px; }
+  .statusbar .tile-status { display: none; }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  .touch-controls { bottom: calc(51px + env(safe-area-inset-bottom)); }
+  .touch-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

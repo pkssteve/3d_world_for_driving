@@ -13,8 +13,10 @@ const mapCanvas = el("minimap");
 const map = mapCanvas.getContext("2d");
 const select = el("district");
 const loading = el("loading");
+const mapButton = el("mobile-map");
 const wantedKeys = new Set();
 const held = new Set();
+const touchHeld = new Map();
 const entries = new Map();
 const [west, southZ, east, northZ] = sceneData.bounds;
 const tileSize = sceneData.tile_size;
@@ -57,10 +59,18 @@ function dispose(group) {
 }
 
 async function glb(asset) {
-  const payload = el(asset);
-  if (!payload) throw new Error("Asset missing");
-  const compressed = Uint8Array.from(atob(payload.textContent.trim()), value => value.charCodeAt(0));
-  const decoded = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+  let stream;
+  if (viewport.dataset.tileSource === "hosted") {
+    const response = await fetch(`./tiles/${asset}.bin`);
+    if (!response.ok || !response.body) throw new Error("Asset missing");
+    stream = response.body;
+  } else {
+    const payload = el(asset);
+    if (!payload) throw new Error("Asset missing");
+    const compressed = Uint8Array.from(atob(payload.textContent.trim()), value => value.charCodeAt(0));
+    stream = new Blob([compressed]).stream();
+  }
+  const decoded = stream.pipeThrough(new DecompressionStream("gzip"));
   const data = await new Response(decoded).arrayBuffer();
   return (await loader.parseAsync(data, "")).scene;
 }
@@ -224,6 +234,7 @@ function centerDistrict(name) {
     hasLoaded = true;
   }
   updateMap();
+  toggleMap(false);
   viewport.focus({ preventScroll: true });
   dirty = true;
 }
@@ -243,28 +254,68 @@ window.addEventListener("keydown", event => {
   held.add(event.code);
 });
 window.addEventListener("keyup", event => held.delete(event.code));
-window.addEventListener("blur", () => held.clear());
-document.addEventListener("visibilitychange", () => { if (document.hidden) held.clear(); });
+
+function clearInput() {
+  held.clear();
+  for (const press of touchHeld.values()) press.button.classList.remove("is-pressed");
+  touchHeld.clear();
+  dragging = null;
+  viewport.classList.remove("dragging");
+}
+window.addEventListener("blur", clearInput);
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 
 viewport.addEventListener("pointerdown", event => {
+  if (dragging || event.button !== 0) return;
+  toggleMap(false);
   viewport.focus({ preventScroll: true });
   viewport.setPointerCapture(event.pointerId);
-  dragging = [event.clientX, event.clientY];
+  dragging = { id: event.pointerId, x: event.clientX, y: event.clientY };
   viewport.classList.add("dragging");
 });
 viewport.addEventListener("pointermove", event => {
-  if (!dragging) return;
-  yaw += (event.clientX - dragging[0]) * .004;
-  pitch = THREE.MathUtils.clamp(pitch + (event.clientY - dragging[1]) * .0035, -1.48, 1.48);
-  dragging = [event.clientX, event.clientY];
+  if (dragging?.id !== event.pointerId) return;
+  yaw += (event.clientX - dragging.x) * .004;
+  pitch = THREE.MathUtils.clamp(pitch + (event.clientY - dragging.y) * .0035, -1.48, 1.48);
+  dragging.x = event.clientX;
+  dragging.y = event.clientY;
   dirty = true;
 });
 for (const type of ["pointercancel", "pointerup", "lostpointercapture"]) {
-  viewport.addEventListener(type, () => {
+  viewport.addEventListener(type, event => {
+    if (dragging?.id !== event.pointerId) return;
     dragging = null;
     viewport.classList.remove("dragging");
   });
 }
+
+for (const button of document.querySelectorAll(".touch-controls [data-move]")) {
+  const code = button.dataset.move;
+  button.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    button.setPointerCapture(event.pointerId);
+    touchHeld.set(event.pointerId, { button, code, applied: false });
+    button.classList.add("is-pressed");
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    button.addEventListener(type, event => {
+      const press = touchHeld.get(event.pointerId);
+      if (!press) return;
+      touchHeld.delete(event.pointerId);
+      if (![...touchHeld.values()].some(other => other.button === button)) button.classList.remove("is-pressed");
+      if (type === "pointerup" && !press.applied) tickMovement(1 / 30, code);
+    });
+  }
+  button.addEventListener("click", event => {
+    if (event.detail === 0) tickMovement(1 / 12, code);
+  });
+}
+
+function toggleMap(open) {
+  mapButton.setAttribute("aria-expanded", String(open));
+  viewport.closest(".app").classList.toggle("map-open", open);
+}
+mapButton.addEventListener("click", () => toggleMap(mapButton.getAttribute("aria-expanded") === "false"));
 
 select.addEventListener("change", () => centerDistrict(select.value));
 el("home").addEventListener("click", () => centerDistrict(districtName));
@@ -272,6 +323,7 @@ for (const [id, altitude, angle] of [["street", 4.5, -.035], ["air", 170, -.54]]
   el(id).addEventListener("click", () => {
     position.y = altitude;
     pitch = angle;
+    toggleMap(false);
     viewport.focus({ preventScroll: true });
     dirty = true;
   });
@@ -291,9 +343,15 @@ mapCanvas.addEventListener("click", event => {
   }
 });
 
-function tickMovement(delta) {
-  if (!held.size) return;
-  const has = key => Number(held.has(key));
+function tickMovement(delta, tapped = null) {
+  if (!held.size && !touchHeld.size && !tapped) return;
+  const inputs = new Set(held);
+  for (const press of touchHeld.values()) {
+    inputs.add(press.code);
+    press.applied = true;
+  }
+  if (tapped) inputs.add(tapped);
+  const has = key => Number(inputs.has(key));
   const fast = held.has("ShiftLeft") || held.has("ShiftRight");
   const speed = (13 + Math.min(position.y, 370) * .36) * (fast ? 3.25 : 1);
   yaw += (has("ArrowRight") - has("ArrowLeft")) * delta * 1.55;
@@ -311,7 +369,7 @@ function tickMovement(delta) {
 
 function main() {
   if (!window.DecompressionStream) {
-    errorMessage("압축 타일을 읽으려면 최신 Chrome, Edge 또는 Firefox에서 열어 주세요.");
+    errorMessage("압축 타일을 읽으려면 최신 브라우저에서 열어 주세요.");
     return;
   }
   let renderer;

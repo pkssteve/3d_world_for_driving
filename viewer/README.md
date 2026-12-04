@@ -9,6 +9,8 @@
 - 방향키 또는 마우스 드래그로 바라보는 방향을 조절합니다.
 - Q와 E로 높이를 조절하고 Shift로 빠르게 이동합니다.
 - R을 누르면 선택한 구의 시작 위치로 돌아갑니다.
+- 휴대폰에서는 방향 버튼을 눌러 이동하고 장면을 손가락으로 밀어 시점을 돌립니다.
+- 상승·하강 버튼으로 높이를 바꾸고 지도 버튼에서 거리·상공 시점과 지도 레이어를 선택합니다.
 
 지도 데이터는 [서울 25개 구 빌드](../docs/seoul-25-districts.md)에서 준비합니다.
 빌드에는 Node.js와 Python의 pyproj, shapely가 필요합니다. 뷰어는 WebGL과 브라우저의
@@ -17,6 +19,9 @@ gzip 압축 해제 기능을 사용합니다.
     npm --prefix viewer ci
     npm --prefix viewer run build
     python viewer/build.py --scene path/to/seoul --bundle-js viewer/viewer.bundle.js --three-license viewer/node_modules/three/LICENSE --centerlines path/to/seoul-surveyed-centerline-overlay.zip --white path/to/seoul-surveyed-white-lane-overlay.zip --signals path/to/seoul-municipal-facilities.zip --output Seoul-3D.html
+
+웹에 올릴 때는 같은 명령에서 `--hosted --output dist/index.html`을 사용합니다.
+`dist/tiles/`을 함께 배포하면 현재 위치 주변 타일만 브라우저가 불러옵니다.
 
 지도와 건물 위치는 OSM, 시내 도로 표시와 신호 시설은 서울시 공개 데이터에
 기반합니다. 도로의 지상층 중심 메시를 탐험하는 카메라를 제공하며 지도에서

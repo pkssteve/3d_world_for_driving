@@ -1,4 +1,4 @@
-"""Pack the verified Seoul mesh tiles into a standalone, offline HTML viewer."""
+"""Pack the verified Seoul mesh tiles for offline or hosted exploration."""
 
 import argparse
 from base64 import b64encode
@@ -117,6 +117,7 @@ def main():
     parser.add_argument("--bundle-js", type=Path, required=True)
     parser.add_argument("--three-license", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--hosted", action="store_true", help="Write compressed assets into a sibling tiles directory.")
     for kind in ("centerlines", "white", "signals"):
         parser.add_argument(f"--{kind}", type=Path)
     args = parser.parse_args()
@@ -140,16 +141,26 @@ def main():
                  "tile_size": manifest["tile_size_m"]}
         metadata = json.dumps(index, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         template = template.replace("{{VIEWER_CSS}}", css).replace("{{SCENE_INDEX}}", metadata)
+        template = template.replace("{{TILE_SOURCE}}", "hosted" if args.hosted else "inline")
+        if args.hosted:
+            template = template.replace("<head>", '<head>\n<meta name="robots" content="noindex,nofollow">')
         before, after = template.split("{{VIEWER_PAYLOAD}}")
         output = args.output
         output.parent.mkdir(parents=True, exist_ok=True)
+        tile_output = output.parent / "tiles"
+        if args.hosted:
+            tile_output.mkdir(exist_ok=True)
         pending = output.with_suffix(".html.part")
         with pending.open("wb") as stream:
             stream.write(before.encode())
             for name, (archive, info) in payloads.items():
-                stream.write(f'<script type="application/octet-stream" id="{name}">'.encode())
-                stream.write(b64encode(gzip_zip_entry(archive, info)))
-                stream.write(b"</script>\n")
+                payload = gzip_zip_entry(archive, info)
+                if args.hosted:
+                    (tile_output / f"{name}.bin").write_bytes(payload)
+                else:
+                    stream.write(f'<script type="application/octet-stream" id="{name}">'.encode())
+                    stream.write(b64encode(payload))
+                    stream.write(b"</script>\n")
             stream.write(f"<!-- Three.js license\n{license_text}\n-->\n".encode())
             stream.write(after.replace("{{VIEWER_JS}}", bundle_js).encode())
         pending.replace(output)

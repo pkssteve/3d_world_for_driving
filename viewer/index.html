@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>서울 3D 탐험</title>
 <style>
 {{VIEWER_CSS}}
@@ -10,7 +10,7 @@
 </head>
 <body>
 <main class="app" aria-label="서울 3D 탐험">
-  <div id="viewport" class="viewport" tabindex="0" aria-label="3D 장면. WASD로 이동하고 방향키로 시점을 조절하세요."></div>
+  <div id="viewport" class="viewport" tabindex="0" data-tile-source="{{TILE_SOURCE}}" aria-label="3D 장면. 화면을 드래그하거나 방향키를 눌러 시점을 조절하세요."></div>
   <header class="topbar">
     <div class="identity">
       <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -19,32 +19,48 @@
     <div class="navigation">
       <label for="district">자치구</label>
       <select id="district" aria-label="이동할 자치구"></select>
+      <button type="button" id="mobile-map" aria-expanded="false" aria-controls="map-options">지도</button>
       <button type="button" id="home" title="선택한 구의 시작 지점으로 돌아가기">위치 초기화</button>
     </div>
   </header>
-  <aside class="map-panel" aria-label="서울 지도">
-    <div class="map-heading"><strong>서울</strong><span>▲ 북</span></div>
-    <canvas id="minimap" width="296" height="216" aria-label="현재 위치가 표시된 서울 지도"></canvas>
-    <div class="map-controls">
-      <button id="street" type="button">거리 시점</button>
-      <button id="air" type="button">상공 시점</button>
-    </div>
-  </aside>
-  <aside class="control-panel" aria-label="조작 및 지도 레이어">
-    <details open>
-      <summary>키보드 조작</summary>
-      <div class="controls">
-        <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>이동</span></div>
-        <div><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>시선</span></div>
-        <div><span><kbd>Q</kbd><kbd>E</kbd></span><span>하강 · 상승</span></div>
-        <div><span><kbd>Shift</kbd></span><span>빠르게 이동</span></div>
+  <div id="map-options" class="map-options">
+    <aside class="map-panel" aria-label="서울 지도">
+      <div class="map-heading"><strong>서울</strong><span>▲ 북</span></div>
+      <canvas id="minimap" width="296" height="216" aria-label="현재 위치가 표시된 서울 지도"></canvas>
+      <div class="map-controls">
+        <button id="street" type="button">거리 시점</button>
+        <button id="air" type="button">상공 시점</button>
       </div>
-    </details>
-    <div class="layers">
-      <label><input type="checkbox" id="show-paint" checked> 차선 표시</label>
-      <label><input type="checkbox" id="show-signals"> 신호 시설</label>
+    </aside>
+    <aside class="control-panel" aria-label="조작 및 지도 레이어">
+      <details open>
+        <summary>키보드 조작</summary>
+        <div class="controls">
+          <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>이동</span></div>
+          <div><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>시선</span></div>
+          <div><span><kbd>Q</kbd><kbd>E</kbd></span><span>하강 · 상승</span></div>
+          <div><span><kbd>Shift</kbd></span><span>빠르게 이동</span></div>
+        </div>
+      </details>
+      <div class="layers">
+        <label><input type="checkbox" id="show-paint" checked> 차선 표시</label>
+        <label><input type="checkbox" id="show-signals"> 신호 시설</label>
+      </div>
+    </aside>
+  </div>
+  <div class="touch-controls" aria-label="터치 탐험 조작">
+    <p class="touch-hint">길게 눌러 이동 · 화면을 밀어 시점 전환</p>
+    <div class="touch-pad" role="group" aria-label="수평 이동">
+      <button type="button" data-move="KeyW" aria-label="앞으로"><span aria-hidden="true">↑</span></button>
+      <button type="button" data-move="KeyA" aria-label="왼쪽으로"><span aria-hidden="true">←</span></button>
+      <button type="button" data-move="KeyS" aria-label="뒤로"><span aria-hidden="true">↓</span></button>
+      <button type="button" data-move="KeyD" aria-label="오른쪽으로"><span aria-hidden="true">→</span></button>
     </div>
-  </aside>
+    <div class="touch-altitude" role="group" aria-label="높이 조절">
+      <button type="button" data-move="KeyE">상승</button>
+      <button type="button" data-move="KeyQ">하강</button>
+    </div>
+  </div>
   <div id="loading" class="loading" role="status"><span class="spinner" aria-hidden="true"></span><span id="loading-text">3D 지도를 준비하는 중</span></div>
   <footer class="statusbar">
     <span class="position"><i aria-hidden="true"></i><strong id="location">상암동 · 마포구</strong><span class="height">높이 <b id="height">—</b></span></span>
