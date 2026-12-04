@@ -5,9 +5,12 @@ import { trafficLayer, treeLayer } from "./streetscape.js";
 import { seoulTrafficPeriod } from "./city-traffic.js";
 import { cityTrafficLayer, openCityTrafficWorker } from "./city-traffic-layer.js";
 import { attachCityOverview, cityViewPose, DETAIL_ALTITUDE } from "./city-overview.js";
+import { lotteTowerView, lotteWorldTower } from "./lotte-world-tower.js";
 
 const el = id => document.getElementById(id);
 const sceneData = JSON.parse(el("scene-index").textContent);
+const landmark = sceneData.lotteTower;
+const requestedView = new URLSearchParams(location.search).get("view");
 const viewport = el("viewport");
 const loader = new GLTFLoader();
 const scene = new THREE.Scene();
@@ -74,6 +77,7 @@ scene.add(new THREE.HemisphereLight("#eef9fb", "#7c816a", 2.25));
 const sun = new THREE.DirectionalLight("#fff3d8", 2.0);
 sun.position.set(-2500, 3400, -1900);
 scene.add(sun);
+if (landmark) scene.add(lotteWorldTower(landmark));
 
 function errorMessage(message) {
   el("loading-text").textContent = message;
@@ -380,7 +384,7 @@ function nearbyTraffic() {
   return preferredDistrictTraffic(sites, districtName, position.x, position.z);
 }
 
-function centerDistrict(name, scenario) {
+function centerDistrict(name, scenario, customView) {
   const district = sceneData.districts.find(item => item.name === name);
   if (!district) return;
   districtName = name;
@@ -394,7 +398,13 @@ function centerDistrict(name, scenario) {
   yaw = .55;
   pitch = -.36;
   const site = scenario ?? nearbyTraffic();
-  if (site && trafficOption.checked) aimAtTraffic(site);
+  if (customView) {
+    position.set(...customView.position);
+    yaw = customView.yaw;
+    pitch = customView.pitch;
+  } else if (site && trafficOption.checked) {
+    aimAtTraffic(site);
+  }
   hasLoaded = false;
   loading.classList.remove("error");
   el("loading-text").textContent = `${name} 주변 타일을 불러오는 중`;
@@ -669,7 +679,8 @@ function main() {
   };
   new ResizeObserver(resize).observe(viewport);
   resize();
-  centerDistrict(districtName);
+  if (landmark && requestedView === landmark.id) centerDistrict(landmark.district, undefined, lotteTowerView(landmark));
+  else centerDistrict(districtName);
   loadCityTraffic();
   loadOverview();
   let lastFrame = performance.now();

@@ -159,6 +159,7 @@ def main():
     parser.add_argument("scene", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--base-overrides", type=Path)
     args = parser.parse_args()
     manifest = json.loads((args.scene / "manifest.json").read_text())
     cells = [tuple(map(int, Path(tile["path"]).stem.split("_")[1:])) for tile in manifest["tiles"]]
@@ -175,8 +176,12 @@ def main():
         archives = {name: stack.enter_context(ZipFile(args.scene / name))
                     for name in {tile["bundle"] for tile in manifest["tiles"]}}
         temp = Path(stack.enter_context(TemporaryDirectory(dir=args.output.parent))) / "tile.glb"
+        override = stack.enter_context(ZipFile(args.base_overrides)) if args.base_overrides else None
+        overridden = {Path(member).name: member for member in override.namelist()} if override else {}
         for tile, (col, row) in zip(manifest["tiles"], cells, strict=True):
-            temp.write_bytes(archives[tile["bundle"]].read(tile["path"]))
+            replacement = overridden.get(Path(tile["path"]).name)
+            input_archive = override if replacement else archives[tile["bundle"]]
+            temp.write_bytes(input_archive.read(replacement or tile["path"]))
             layers = read_glb(temp)
             if not {"Ground", "Water"}.intersection(layers):
                 raise ValueError(f"Missing ground surface in {tile['path']}")

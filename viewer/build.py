@@ -79,7 +79,7 @@ def gzip_zip_entry(archive, info):
     )
 
 
-def collect_assets(scene, manifest, extras, stack):
+def collect_assets(scene, manifest, extras, stack, base_overrides=None):
     archives = {name: stack.enter_context(ZipFile(scene / name))
                 for name in {row["bundle"] for row in manifest["tiles"]}}
     tiles, payloads = {}, {}
@@ -95,6 +95,18 @@ def collect_assets(scene, manifest, extras, stack):
             raise ValueError(f"Duplicate base tile {key}.")
         tiles[key] = {"base": asset}
         payloads[asset] = (archive, archive.getinfo(path))
+    if base_overrides:
+        source = stack.enter_context(ZipFile(base_overrides))
+        replaced = set()
+        for info in source.infolist():
+            match = TILE_NAME.fullmatch(Path(info.filename).name)
+            if not match:
+                continue
+            key = "_".join(match.groups())
+            if key not in tiles or key in replaced:
+                raise ValueError(f"Unexpected base replacement tile {key}.")
+            replaced.add(key)
+            payloads[tiles[key]["base"]] = (source, info)
     for layer, path in extras.items():
         if path is None:
             continue
@@ -123,7 +135,11 @@ def main():
     for kind in ("centerlines", "white", "signals", "crosswalks", "trees", "traffic", "city-traffic", "city-overview"):
         parser.add_argument(f"--{kind}", type=Path)
     parser.add_argument("--city-traffic-worker", type=Path)
+    parser.add_argument("--base-overrides", type=Path)
+    parser.add_argument("--lotte-tower", type=Path)
     args = parser.parse_args()
+    if args.lotte_tower and not args.base_overrides:
+        parser.error("--lotte-tower requires the cleaned detailed tile from --base-overrides.")
     manifest = json.loads((args.scene / "manifest.json").read_text(encoding="utf-8"))
     forward, districts = projected_districts(args.scene / "seoul-boundaries.geojson", manifest["projection"])
     start = sangam_start(args.scene / "seoul-motor-ways.zip", forward)
@@ -139,7 +155,7 @@ def main():
     with ExitStack() as stack:
         tiles, payloads = collect_assets(
             args.scene, manifest, {"yellow": args.centerlines, "white": args.white, "signals": args.signals,
-                                   "crosswalks": args.crosswalks, "trees": args.trees}, stack,
+                                   "crosswalks": args.crosswalks, "trees": args.trees}, stack, args.base_overrides,
         )
         index = {"tiles": tiles, "districts": districts, "start": start, "bounds": bounds,
                  "tile_size": manifest["tile_size_m"]}
@@ -152,6 +168,8 @@ def main():
                 index["trafficWorker"] = True
         if args.city_overview:
             index["cityOverview"] = "city-overview"
+        if args.lotte_tower:
+            index["lotteTower"] = json.loads(args.lotte_tower.read_text(encoding="utf-8"))
         metadata = json.dumps(index, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         template = template.replace("{{VIEWER_CSS}}", css).replace("{{SCENE_INDEX}}", metadata)
         template = template.replace("{{TILE_SOURCE}}", "hosted" if args.hosted else "inline")

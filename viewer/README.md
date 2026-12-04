@@ -166,3 +166,12 @@ Create the overview with
 the tiled ground and water, combines the main OSM roads, and aggregates building
 roofs to keep district skylines visible at a distance. Compile the viewer as
 usual and pass the GLB to `viewer/build.py --city-overview`.
+
+### Lotte World Tower
+
+Run `python viewer/prepare-lotte-tower.py SCENE detail-tile.zip landmark.json`
+to remove the old overlapping tower blocks from their detailed tile.
+Pass `--base-overrides detail-tile.zip` to both the overview generator and
+`viewer/build.py`, and pass `--lotte-tower landmark.json` to the viewer build.
+The same procedural tower is visible at both levels of detail. The query
+`?view=lotte-world-tower` selects its Jamsil viewpoint.
