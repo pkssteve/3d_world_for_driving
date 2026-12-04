@@ -102,6 +102,16 @@ gzip 압축 해제 기능을 사용합니다.
 `startup-road/startup-road-verification.json`에는 정면과 뒤쪽의 도색 단면을
 배포용 메시에서 읽은 보정 전후 값이 기록됩니다.
 
+목동중앙로의 검토된 안전지대(서울시 A005_A 시설 ID `14-0000018350`) 안에 들어간
+중앙선 끝을 21차 타일에서 잘라냅니다. 수정 전에 A058_L 중앙선과 거리, 흰색 차선과
+횡단보도 겹침을 검사합니다. 생성된 GLB를 다시 읽어 변경 대상 밖 삼각형과 나머지 타일을 비교합니다.
+
+```bash
+PYTHONPATH=scripts/seoul python viewer/repair-yangcheon-safety-zone.py --world path/to/seoul --survey path/to/seoul-lanes.zip --crosswalks path/to/surveyed-crosswalk-overlay.zip --yellow release-v21/centerlines.zip --white path/to/white-lanes.zip --output mokdong-safety-zone
+```
+
+[서울시 안전지대 원본](https://data.seoul.go.kr/dataList/OA-15533/S/1/datasetView.do)
+
 [서울시 가로수 위치](https://data.seoul.go.kr/dataList/OA-22904/S/1/datasetView.do) ·
 [서울시 횡단보도 면 자료](https://data.seoul.go.kr/dataList/OA-15554/F/1/datasetView.do) ·
 [서울시 신호등 부착대](https://data.seoul.go.kr/dataList/OA-15546/A/1/datasetView.do)
