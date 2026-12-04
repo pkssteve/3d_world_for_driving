@@ -51,7 +51,7 @@ def line_parts(geometry):
             yield from line_parts(member)
 
 
-def read_centerlines(source, area, projection):
+def read_centerlines(source, area, projection, *, category_code=b"001", marking_styles=STYLE):
     curves, styles = [], []
     with ZipFile(source) as archive:
         stem, = [name[:-4] for name in archive.namelist() if name.lower().endswith(".shp")]
@@ -70,14 +70,14 @@ def read_centerlines(source, area, projection):
                 if len(record) != size:
                     raise ValueError("The municipal shape and dBase files have different record counts.")
                 code = record[style].strip().decode("ascii")
-                if record[0] == ord("*") or record[category].strip() != b"001" or code not in STYLE:
+                if record[0] == ord("*") or record[category].strip() != category_code or code not in marking_styles:
                     continue
                 line = transform(to_map.transform, shape(feature.__geo_interface__)).intersection(area)
                 for part in line_parts(line):
                     curves.append(part)
-                    styles.append(STYLE[code])
+                    styles.append(marking_styles[code])
     if not curves:
-        raise ValueError("No supported surveyed centerlines overlap Mapo-gu.")
+        raise ValueError("No supported surveyed markings overlap the selected area.")
     return curves, styles
 
 

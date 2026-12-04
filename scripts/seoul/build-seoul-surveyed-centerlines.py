@@ -1,4 +1,4 @@
-"""Export surveyed yellow centerlines that match the Seoul ground-level road meshes."""
+"""Export surveyed markings that match the Seoul ground-level road meshes."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -40,7 +40,7 @@ def supported_sections(trace, ground, raised):
             yield substring(trace, first * step, last * step)
 
 
-def align_tile(entry, envelope, source, styles, stats, districts):
+def align_tile(entry, envelope, source, styles, stats, districts, length_key):
     triangles, elevations = REFERENCE["triangles"](entry)
     flat = np.max(np.abs(elevations - .007), axis=1) < .003
     ground = STRtree(triangles[flat])
@@ -54,12 +54,18 @@ def align_tile(entry, envelope, source, styles, stats, districts):
                 below = ground.query(stripe, predicate="intersects")
                 if not len(below):
                     continue
-                contained = stripe.intersection(union_all(ground.geometries[below]))
+                # Allow for the millimetre vertex snapping of the shared GLB exporter.
+                support = union_all(ground.geometries[below]).buffer(-.004, join_style="mitre")
+                contained = stripe.intersection(support)
+                above = raised.query(contained, predicate="intersects")
+                if len(above):
+                    overpass = union_all(raised.geometries[above]).buffer(.004, join_style="mitre")
+                    contained = contained.difference(overpass)
                 if contained.area < .05:
                     continue
                 overlay.append(contained)
                 stats[f"{style}_sections"] += 1
-                stats["centerline_trace_length_m"] += trace.length
+                stats[length_key] += trace.length
                 midpoint = trace.interpolate(.5, normalized=True)
                 for owner in districts.query(midpoint, predicate="covered_by"):
                     stats[f"district_{owner}_sections"] += 1
@@ -72,15 +78,31 @@ def main():
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--scratch", type=Path)
+    parser.add_argument("--white-lanes", action="store_true",
+                        help="Use white solid and dashed lane boundaries in survey category 006.")
     args = parser.parse_args()
     manifest = json.loads((args.world / "manifest.json").read_text())
     polygons = MUNICIPAL["districts"](args.world / "seoul-boundaries.geojson")
     districts = STRtree(list(polygons.values()))
-    centerlines, styles = REFERENCE["read_centerlines"](args.reference, union_all(list(polygons.values())),
-                                                        manifest["projection"])
-    source = STRtree(centerlines)
+    if args.white_lanes:
+        layer, height, label = "RoadLine", .037, "white-lane"
+        category = b"006"
+        marking_styles = {"001": "solid", "002": "dashed"}
+        trace_key = "white_lane_trace_length_m"
+        scope = "Ground-level white lane boundaries clipped to the supporting projected mesh. "
+    else:
+        layer, height, label = "CenterLineYellow", .035, "centerline"
+        category = b"001"
+        marking_styles = REFERENCE["STYLE"]
+        trace_key = "centerline_trace_length_m"
+        scope = "Ground-level surveyed yellow centerlines clipped to the supporting projected mesh. "
+    lines, styles = REFERENCE["read_centerlines"](
+        args.reference, union_all(list(polygons.values())), manifest["projection"],
+        category_code=category, marking_styles=marking_styles,
+    )
+    source = STRtree(lines)
     args.output.mkdir(parents=True, exist_ok=False)
-    destination = args.output / "seoul-surveyed-centerline-overlay.zip"
+    destination = args.output / f"seoul-surveyed-{label}-overlay.zip"
     tiles_by_bundle = defaultdict(list)
     for item in manifest["tiles"]:
         tiles_by_bundle[item["bundle"]].append(item)
@@ -96,16 +118,17 @@ def main():
                         continue
                     source_tile.write_bytes(archive.read(row["path"]))
                     meshes = read_glb(source_tile)
-                    shapes = align_tile(meshes["Road"], box(*row["bounds_m"]), source, styles, stats, districts)
+                    shapes = align_tile(meshes["Road"], box(*row["bounds_m"]), source, styles, stats, districts,
+                                        trace_key)
                     if not shapes:
                         continue
                     layers = empty_layers()
-                    layers["CenterLineYellow"].surface(union_all(shapes), .035)
-                    if not layers["CenterLineYellow"].indices:
+                    layers[layer].surface(union_all(shapes), height)
+                    if not layers[layer].indices:
                         continue
                     write_glb(painted_tile, layers, "Seoul Metropolitan Government open data")
-                    if set(read_glb(painted_tile)) != {"CenterLineYellow"}:
-                        raise ValueError(f"Centerline mesh did not survive readback: {row['path']}.")
+                    if set(read_glb(painted_tile)) != {layer}:
+                        raise ValueError(f"Marking mesh did not survive readback: {row['path']}.")
                     output.write(painted_tile, row["path"])
                     painted_tile.unlink()
                     stats["overlay_tiles"] += 1
@@ -114,15 +137,14 @@ def main():
         if archive.testzip() is not None or len(archive.namelist()) != stats["overlay_tiles"]:
             raise ValueError("Survey overlay archive failed readback.")
     district_counts = {name: stats.pop(f"district_{i}_sections", 0) for i, name in enumerate(polygons)}
-    write_json(args.output / "centerline-overlay-report.json", {
+    write_json(args.output / f"{label}-overlay-report.json", {
         "reference": REFERENCE["SOURCE_URL"], "reference_sha256": MUNICIPAL["sha256"](args.reference),
         "district_section_counts": district_counts, "districts_with_paint": sum(v > 0 for v in district_counts.values()),
-        "recognized_survey_line_parts": len(centerlines), "stats": stats, "overlay": destination.name,
+        "recognized_survey_line_parts": len(lines), "stats": stats, "overlay": destination.name,
         "sha256": MUNICIPAL["sha256"](destination),
-        "scope": "Ground-level, surveyed yellow centerlines clipped to the supporting projected mesh. "
-                 "White markings and layered roads require separate alignment.",
+        "scope": scope + "Layered roads require separate alignment.",
     })
-    print(f"Verified surveyed yellow centerlines in {sum(v > 0 for v in district_counts.values())} districts", flush=True)
+    print(f"Verified surveyed {label} markings in {sum(v > 0 for v in district_counts.values())} districts", flush=True)
 
 
 if __name__ == "__main__":
