@@ -1,12 +1,14 @@
 """Drive the training vehicle from a local tablet-style console and capture demonstrations."""
 
 import argparse
+from contextlib import contextmanager
 import io
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from math import isfinite
-from threading import Lock, Thread
+from multiprocessing import get_context
+import signal
 from time import monotonic, sleep
 
 import numpy as np
@@ -96,31 +98,32 @@ def decode_command(payload):
 
 
 class PilotState:
-    def __init__(self):
-        self.lock = Lock()
-        self.input = {"action": [0., 0., 1.], "signal": "off", "hazard": False, "record": False, "restart": 0}
-        self.last_input = -1e9
-        self.picture = None
-        self.telemetry = {}
+    def __init__(self, storage=None):
+        self._state = {} if storage is None else storage
+        self._state.update(command=({"action": [0., 0., 1.], "signal": "off", "hazard": False,
+                                    "record": False, "restart": 0}, -1e9), picture=None, telemetry={})
+
+    @property
+    def telemetry(self):
+        return self._state["telemetry"]
+
+    @property
+    def picture(self):
+        return self._state["picture"]
 
     def submit(self, command):
-        with self.lock:
-            self.input = command
-            self.last_input = monotonic()
+        self._state["command"] = (command, monotonic())
 
     def control(self):
-        with self.lock:
-            command = self.input.copy()
-            if monotonic() - self.last_input > .65:
-                command["action"] = [0., 0., 1.]
-                command["record"] = False
-            return command
+        command, received = self._state["command"]
+        if monotonic() - received > .65:
+            return command | {"action": [0., 0., 1.], "record": False}
+        return command.copy()
 
     def publish(self, telemetry, frame=None):
-        with self.lock:
-            self.telemetry = telemetry
-            if frame is not None:
-                self.picture = frame
+        if frame is not None:
+            self._state["picture"] = frame
+        self._state["telemetry"] = telemetry
 
 
 class Demonstrations:
@@ -189,12 +192,10 @@ def handler_for(state):
             if path == "/":
                 self.respond(200, PAGE.encode(), "text/html; charset=utf-8")
             elif path == "/state":
-                with state.lock:
-                    body = json.dumps(state.telemetry).encode()
+                body = json.dumps(state.telemetry).encode()
                 self.respond(200, body, "application/json")
             elif path == "/frame.jpg":
-                with state.lock:
-                    body = state.picture
+                body = state.picture
                 self.respond(200 if body else 204, body or b"", "image/jpeg")
             else:
                 self.respond(404, b"", "text/plain")
@@ -215,6 +216,53 @@ def handler_for(state):
             pass
 
     return Handler
+
+
+def _serve_console(port, pilot, ready, stop):
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), handler_for(pilot))
+    except OSError as error:
+        ready.send((None, str(error)))
+        ready.close()
+        return
+    with server:
+        ready.send((server.server_port, None))
+        ready.close()
+        server.timeout = .2
+        while not stop.is_set():
+            server.handle_request()
+
+
+@contextmanager
+def running_console(port):
+    # CARLA sensor callbacks and rendering run in the simulator client process.
+    # Serve control requests independently so rendering delays cannot starve the input watchdog.
+    context = get_context("spawn")
+    with context.Manager() as manager:
+        pilot, stop = PilotState(manager.dict()), context.Event()
+        read, write = context.Pipe(duplex=False)
+        server = context.Process(target=_serve_console, args=(port, pilot, write, stop), daemon=True)
+        server.start()
+        write.close()
+        try:
+            if not read.poll(20):
+                raise RuntimeError("Manual driving console failed to start within 20 seconds.")
+            try:
+                server_port, error = read.recv()
+            except EOFError as exc:
+                raise RuntimeError("Manual driving console exited before binding its HTTP port.") from exc
+            if error:
+                raise RuntimeError(f"Manual driving console could not listen on port {port}: {error}")
+            yield pilot, server_port
+        finally:
+            read.close()
+            stop.set()
+            server.join(timeout=1.)
+            if server.is_alive():
+                server.terminate()
+                server.join()
+            server.close()
 
 
 def drive(sim, pilot, record):
@@ -273,17 +321,15 @@ def main():
     if args.camera_every < 1:
         parser.error("--camera-every must be at least 1")
     args.output.mkdir(parents=True, exist_ok=False)
-    env = CarlaEnv(args.town, "lane", port=args.carla_port, camera=True, camera_rig=MODEL_Y_2025,
-                   camera_every=args.camera_every, horizon=2400, longitudinal_control="pedals",
-                   electric_conditions=ElectricConditions(ambient_c=args.ambient_c, road_c=args.road_c))
-    pilot = PilotState()
-    try:
-        with ThreadingHTTPServer(("127.0.0.1", args.console_port), handler_for(pilot)) as server:
-            Thread(target=server.serve_forever, daemon=True).start()
-            print(f"Manual driving console at http://127.0.0.1:{args.console_port}", flush=True)
+    with running_console(args.console_port) as (pilot, port):
+        print(f"Manual driving console at http://127.0.0.1:{port}", flush=True)
+        env = CarlaEnv(args.town, "lane", port=args.carla_port, camera=True, camera_rig=MODEL_Y_2025,
+                       camera_every=args.camera_every, horizon=2400, longitudinal_control="pedals",
+                       electric_conditions=ElectricConditions(ambient_c=args.ambient_c, road_c=args.road_c))
+        try:
             drive(env, pilot, Demonstrations(args.output, env.policy_cameras))
-    finally:
-        env.close()
+        finally:
+            env.close()
 
 
 if __name__ == "__main__":
