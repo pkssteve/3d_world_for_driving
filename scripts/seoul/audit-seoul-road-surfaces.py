@@ -50,20 +50,30 @@ def survey_samples(source, names, districts, stride, resolution, projection):
     return grouped
 
 
-def surface_distances(tiles, groups, world, scratch, distance_limit):
+def surface_distances(tiles, groups, world, scratch, distance_limit, layer="Road", overlay=None):
     with ExitStack() as stack:
         bundles = {name: stack.enter_context(ZipFile(world / name))
                    for name in {item["bundle"] for item in tiles.values()}}
 
+        supplemental = stack.enter_context(ZipFile(overlay)) if overlay else None
+        supplemental_paths = set(supplemental.namelist()) if supplemental else set()
+
+        def triangles(archive, path):
+            scratch.write_bytes(archive.read(path))
+            surface = read_glb(scratch).get(layer)
+            if surface is None:
+                return np.empty(0, dtype=object)
+            vertices, faces = surface
+            return polygons(vertices[faces][:, :, [0, 2]])
+
         @lru_cache(maxsize=24)
         def layer_triangles(key):
             row = tiles[key]
-            scratch.write_bytes(bundles[row["bundle"]].read(row["path"]))
-            road = read_glb(scratch).get("Road")
-            if road is None:
-                return np.empty(0, dtype=object)
-            vertices, faces = road
-            return polygons(vertices[faces][:, :, [0, 2]])
+            path = row["path"]
+            base = triangles(bundles[row["bundle"]], path)
+            if path in supplemental_paths:
+                return np.concatenate((base, triangles(supplemental, path)))
+            return base
 
         for key, observations in groups.items():
             sample_xy = np.array([(x, y) for x, y, _ in observations])
