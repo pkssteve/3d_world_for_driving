@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { advanceMotion, carPose, createMotion, pedestrianPose, pedestrianSignalFacing, roadPose, signalPostPose } from "./traffic-motion.js";
+import { pedestrianProfile } from "./pedestrian-profile.js";
 
 const cube = new THREE.BoxGeometry(1, 1, 1);
 const cylinder = new THREE.CylinderGeometry(1, 1, 1, 10);
@@ -10,6 +11,8 @@ const pole = material("#7c8d89");
 const glass = material("#526e80");
 const shoes = material("#3c4347");
 const skin = material("#a77052");
+const hair = material("#403732");
+const grayHair = material("#a1a2a3");
 const bodies = ["#dce3e3", "#286381", "#b95643", "#4e555d", "#d8a64b"].map(material);
 const clothes = ["#393c60", "#be8752", "#488b7b", "#d2d8d3"].map(material);
 const lamps = { red: "#ff3b39", yellow: "#ffca39", green: "#55eb8f" };
@@ -78,10 +81,15 @@ function sedan(finish) {
   return group;
 }
 
-function person(finish) {
+function person(finish, profile) {
   const group = new THREE.Group();
+  group.scale.set(profile.width / .4, profile.height / 1.75, profile.width / .4);
   piece(group, cube, finish, [.4, .59, .23], [0, 1.08, 0]);
   piece(group, sphere, skin, [.14, .17, .13], [0, 1.57, .02]);
+  piece(group, sphere, profile.senior ? grayHair : hair, [.145, profile.tallHair ? .16 : .093, .134],
+    [0, profile.tallHair ? 1.61 : 1.67, profile.tallHair ? -.023 : .01]);
+  if (profile.backpack) piece(group, cube, dark, [.28, .39, .19], [0, 1.13, -.18]);
+  if (profile.glasses) piece(group, cube, dark, [.22, .029, .034], [0, 1.58, .148]);
   const legs = [-.102, .102].map(x => {
     const joint = new THREE.Group();
     joint.position.set(x, .80, 0);
@@ -92,7 +100,7 @@ function person(finish) {
   for (const x of [-.25, .25]) {
     piece(group, cube, finish, [.12, .52, .15], [x, 1.05, 0]);
   }
-  return { group, legs };
+  return { group, legs, stride: profile.stride };
 }
 
 function trafficPost(x, z, heading, crosswalkEnds) {
@@ -137,7 +145,7 @@ function decorateIntersection(site, index) {
   const sidewalks = new THREE.Group();
   root.add(sidewalks);
   const people = motion.walkers.map((_, i) => {
-    const actor = person(clothes[(index + i) % clothes.length]);
+    const actor = person(clothes[(index + i) % clothes.length], pedestrianProfile(index * 107 + i));
     root.add(actor.group);
     return actor;
   });
@@ -170,7 +178,7 @@ function poseIntersection(entry, heightAt) {
     const actor = people[i];
     actor.group.position.set(pose.x, .063 + heightAt(pose.x, pose.z), pose.z);
     actor.group.rotation.y = Math.atan2(pose.dx, pose.dz);
-    const stride = walker.moving ? Math.sin(motion.clock * 11 + i) * .37 : 0;
+    const stride = walker.moving ? Math.sin(motion.clock * 11 * actor.stride + i) * .37 : 0;
     actor.legs[0].rotation.x = stride;
     actor.legs[1].rotation.x = -stride;
   });

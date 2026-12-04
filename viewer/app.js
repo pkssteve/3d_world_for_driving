@@ -7,12 +7,16 @@ import { cityTrafficLayer, openCityTrafficWorker } from "./city-traffic-layer.js
 import { attachCityOverview, cityViewPose, DETAIL_ALTITUDE } from "./city-overview.js";
 import { lotteTowerView, lotteWorldTower } from "./lotte-world-tower.js";
 import { decodeRelief, placeOnTerrain, terrainLayer } from "./ground-relief.js";
+import { createSeoulLandmark, seoulLandmarkView } from "./seoul-landmarks.js";
 
 const el = id => document.getElementById(id);
 const sceneData = JSON.parse(el("scene-index").textContent);
 const landmark = sceneData.lotteTower;
 const requestedView = new URLSearchParams(location.search).get("view");
 const landscape = sceneData.landscapeViews?.[requestedView];
+const landmarks = sceneData.landmarks ?? [];
+const selectedLandmark = landmarks.find(item => item.id === requestedView);
+const landmarkSelect = el("landmark-select");
 let relief = null;
 const groundAt = (x, z) => relief?.heightAt(x, z) ?? 0;
 const viewport = el("viewport");
@@ -83,6 +87,27 @@ sun.position.set(-2500, 3400, -1900);
 scene.add(sun);
 const tower = landmark ? lotteWorldTower(landmark) : null;
 if (tower) scene.add(tower);
+const landmarkGroups = new Map();
+
+function updateLandmarks() {
+  for (const item of landmarks) {
+    const [x, , z] = item.position;
+    const range = item.range ?? 2850;
+    const visible = (x-position.x)**2 + (z-position.z)**2 + position.y**2 <= range**2;
+    let group = landmarkGroups.get(item);
+    if (visible && !group) {
+      group = createSeoulLandmark(item, groundAt);
+      group.position.y += groundAt(x, z);
+      scene.add(group);
+      landmarkGroups.set(item, group);
+    }
+    if (group) {
+      group.visible = visible;
+      const detail = group.getObjectByName("Detail");
+      if (detail) detail.visible = visible && Math.hypot(x-position.x,z-position.z,position.y)<720;
+    }
+  }
+}
 
 function errorMessage(message) {
   el("loading-text").textContent = message;
@@ -126,10 +151,13 @@ async function loadCityTraffic() {
   if (!sceneData.cityTraffic) return;
   try {
     const remoteResult = sceneData.trafficWorker
-      ? await openCityTrafficWorker(periodSelect.value, { x: position.x, y: position.y, z: position.z }).catch(() => null)
+      ? await openCityTrafficWorker(periodSelect.value, { x: position.x, y: position.y, z: position.z },
+        sceneData.walkingNetwork).catch(() => null)
       : null;
     const data = remoteResult?.data ?? await (await decodedAsset(sceneData.cityTraffic)).json();
-    cityTraffic = cityTrafficLayer(scene, data, periodSelect.value, remoteResult?.remote, groundAt);
+    const walkingData = !remoteResult && sceneData.walkingNetwork
+      ? await (await decodedAsset(sceneData.walkingNetwork)).json() : null;
+    cityTraffic = cityTrafficLayer(scene, data, periodSelect.value, remoteResult?.remote, groundAt, walkingData);
     cityTraffic.period = periodSelect.value;
     viewport.dataset.trafficEngine = remoteResult ? "worker" : "main";
     traffic.connectedCrossings = data.signals.map(signal => signal[6]).filter(index => index >= 0);
@@ -290,6 +318,7 @@ function pumpTiles() {
 }
 
 function updateTiles() {
+  updateLandmarks();
   const col = Math.floor(position.x / tileSize);
   const row = Math.floor(-position.z / tileSize);
   const nearby = [];
@@ -381,6 +410,7 @@ function updateTrafficStatus() {
     trafficStatus.hidden = !nearest;
     viewport.dataset.trafficMode = "city";
     viewport.dataset.cars = String(cityTraffic.visibleCars);
+    viewport.dataset.walkers = String(cityTraffic.visibleWalkers);
     viewport.dataset.heads = String(cityTraffic.visibleHeads);
     if (!nearest) {
       delete viewport.dataset.signal;
@@ -454,6 +484,18 @@ function centerDistrict(name, scenario, customView) {
   dirty = true;
 }
 
+for (const item of landmarks) {
+  if (!["banpo-chavit", "banpo-solvit"].includes(item.id)) landmarkSelect.add(new Option(item.name, item.id));
+}
+if (landmark) landmarkSelect.add(new Option("롯데월드타워", landmark.id));
+landmarkSelect.hidden = landmarkSelect.options.length < 2;
+if (requestedView) landmarkSelect.value = requestedView;
+landmarkSelect.addEventListener("change", () => {
+  const item = landmarks.find(entry => entry.id === landmarkSelect.value);
+  if (item) centerDistrict(item.district, undefined, seoulLandmarkView(item));
+  else if (landmark?.id === landmarkSelect.value) centerDistrict(landmark.district, undefined, lotteTowerView(landmark));
+});
+
 function isField(element) {
   return element instanceof HTMLElement &&
     (element.matches("input, select, button, textarea, summary, a") || element.isContentEditable);
@@ -520,8 +562,7 @@ viewport.addEventListener("pointermove", event => {
     }
   }
   if (dragging?.id !== event.pointerId) return;
-  const horizontalDirection = event.pointerType === "touch" ? -1 : 1;
-  yaw += (event.clientX - dragging.x) * .004 * horizontalDirection;
+  yaw -= (event.clientX - dragging.x) * .004;
   pitch = THREE.MathUtils.clamp(pitch + (event.clientY - dragging.y) * .0035, -1.48, 1.48);
   dragging.x = event.clientX;
   dragging.y = event.clientY;
@@ -713,6 +754,7 @@ async function main() {
   resize();
   await loadGround();
   if (landmark && requestedView === landmark.id) centerDistrict(landmark.district, undefined, lotteTowerView(landmark));
+  else if (selectedLandmark) centerDistrict(selectedLandmark.district, undefined, seoulLandmarkView(selectedLandmark));
   else if (landscape) centerDistrict(landscape.district, undefined, landscapeView(landscape));
   else centerDistrict(districtName);
   loadCityTraffic();

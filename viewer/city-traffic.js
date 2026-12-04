@@ -1,4 +1,5 @@
 import { roadPath, roadPose } from "./traffic-motion.js";
+import { VEHICLE_TYPES, trafficFootprint, footprintIndex } from "./traffic-footprints.js";
 
 export const PERIODS = ["morning", "day", "night", "dawn"];
 export const VEHICLE_RANGE = 320;
@@ -52,12 +53,59 @@ function connector(edge, next) {
   return roadPath(points);
 }
 
+function describeLane(path) {
+  return { path, startPose: roadPose(path, 0), endPose: roadPose(path, path.length), queue: [] };
+}
+
 function makeEdges(data) {
-  return data.edges.map(([from, to, phase, speed, district, weight, points, way, next]) => {
-    const path = roadPath(points);
-    return { from, to, phase, speed, district, weight, way, path, startPose: roadPose(path, 0),
-      endPose: roadPose(path, path.length), next, queue: [] };
+  return data.edges.map(([from, to, phase, speed, district, weight, points, way, next, count = 1, spacing = 3.15]) => {
+    const base = describeLane(roadPath(points));
+    return { from, to, phase, speed, district, weight, way, ...base, next,
+      laneCount: count, laneSpacing: spacing, lanes: [base] };
   });
+}
+
+function laneAt(edge, index) {
+  if (edge.lanes[index]) return edge.lanes[index];
+  const points = edge.path.points, offset = index * edge.laneSpacing;
+  const shifted = points.map(([x, z], i) => {
+    const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)];
+    const dx = b[0] - a[0], dz = b[1] - a[1], span = Math.hypot(dx, dz);
+    return span > .01 ? [x - dz / span * offset, z + dx / span * offset] : [x, z];
+  });
+  const lane = describeLane(roadPath(shifted));
+  edge.lanes[index] = lane;
+  return lane;
+}
+
+function typeFor(rng, edge) {
+  if (Math.abs(edge.laneSpacing) < 2.55 || edge.speed < 8.4) return rng < .28 ? 1 : 0;
+  return rng < .57 ? 0 : rng < .84 ? 1 : rng < .94 ? 2 : 3;
+}
+
+function carGeometry(car, path, station) {
+  const p = roadPose(path, station);
+  return trafficFootprint(p.x, p.z, p.dx, p.dz, VEHICLE_TYPES[car.type]);
+}
+
+function savePose(index, car, footprint) {
+  car.x = footprint.x;
+  car.z = footprint.z;
+  car.heading = Math.atan2(footprint.dx, footprint.dz);
+  index.place(car, footprint);
+}
+
+function tryPose(motion, car, path, station) {
+  const next = carGeometry(car, path, station);
+  if (motion.space.occupied(next, car)) return false;
+  const dx = next.x - car.x, dz = next.z - car.z;
+  if (dx * dx + dz * dz > 3.24) {
+    const middle = trafficFootprint(car.x + dx / 2, car.z + dz / 2, next.dx, next.dz,
+      VEHICLE_TYPES[car.type]);
+    if (motion.space.occupied(middle, car)) return false;
+  }
+  savePose(motion.space, car, next);
+  return true;
 }
 
 function loadTurns(edges, edge) {
@@ -72,24 +120,35 @@ function loadTurns(edges, edge) {
   if (!edge.options.length) throw new Error("A traffic route has no supported onward edge.");
 }
 
-function makeFleet(edges, profiles, period, density) {
+function makeFleet(edges, profiles, period, density, space) {
   const fleet = [];
   edges.forEach((edge, index) => {
-    const { path, speed, district, weight } = edge;
+    const { path, speed, district, weight, laneCount } = edge;
     if (path.length < 13) return;
     const profile = profiles[district].vehicles_per_hour;
     const maxFlow = Math.max(...profile);
-    // Flow in vehicles/hour becomes occupancy using travel time. Densities cover one modelled lane.
     const expected = density * maxFlow * weight * path.length / (3600 * speed);
-    const capacity = Math.floor((path.length - 4) / GAP);
+    const capacity = Math.floor((path.length - 4) / GAP) * laneCount;
     const count = Math.min(capacity, Math.floor(expected + random(index + 443)));
+    const firstLane = Math.floor(random(index + 7613) * laneCount);
     for (let n = 0; n < count; n++) {
-      const station = 2 + (path.length - 4) * (n + .5) / count;
+      const lane = (n + firstLane) % laneCount;
+      const lanePath = laneAt(edge, lane).path;
+      const station = 2 + (lanePath.length - 4) * (n + .5) / count;
       const threshold = ((n / count + random(index + 9031)) % 1) * maxFlow;
-      const pose = roadPose(path, station);
-      fleet.push({ seed: fleet.length + 1, edge: index, home: index, station, origin: station,
-        speed: speed * .86, x: pose.x, z: pose.z, heading: Math.atan2(pose.dx, pose.dz),
-        active: threshold < profile[period], threshold, turns: 0, connector: null, next: -1 });
+      const type = typeFor(random(index + 3571 * (n + 1)), edge);
+      const car = { seed: fleet.length + 1, type, edge: index, home: index, lane, homeLane: lane,
+        station, origin: station, speed: speed * .86, active: threshold < profile[period],
+        threshold, turns: 0, connector: null, next: -1 };
+      const pose = carGeometry(car, lanePath, station);
+      car.x = pose.x;
+      car.z = pose.z;
+      car.heading = Math.atan2(pose.dx, pose.dz);
+      if (car.active) {
+        car.active = !space.occupied(pose, car);
+        if (car.active) space.place(car, pose);
+      }
+      fleet.push(car);
     }
   });
   return fleet;
@@ -97,9 +156,11 @@ function makeFleet(edges, profiles, period, density) {
 
 export function createCityTraffic(data, period = seoulTrafficPeriod(), density = FLEET_SAMPLE) {
   const edges = makeEdges(data);
-  const selected = PERIODS.indexOf(period);
-  return { data, edges, period: selected < 0 ? 1 : selected, clock: 0, accumulator: 0,
-    nodes: data.nodes.map(() => null), occupied: new Set(), fleet: makeFleet(edges, data.profiles, selected < 0 ? 1 : selected, density) };
+  const index = PERIODS.indexOf(period), selected = index < 0 ? 1 : index;
+  const space = footprintIndex();
+  return { data, edges, period: selected, clock: 0, accumulator: 0, space,
+    nodes: data.nodes.map(() => null), occupied: new Set(),
+    fleet: makeFleet(edges, data.profiles, selected, density, space) };
 }
 
 export function setCityTrafficPeriod(motion, period) {
@@ -116,82 +177,99 @@ function chooseTurn(car, edge) {
   return edge.options.at(-1);
 }
 
-function setPose(car, path, station, observer) {
-  const pose = roadPose(path, station);
-  car.x = pose.x;
-  car.z = pose.z;
-  if (!observer || renderableTraffic(car.x, car.z, observer, RETIRE_RANGE + 85)) {
-    car.heading = Math.atan2(pose.dx, pose.dz);
-  }
+function enqueue(motion, lane, car) {
+  lane.queue.push(car);
+  motion.occupied.add(lane);
 }
 
-function moveThroughJunction(car, motion, node, dt) {
-  const next = motion.edges[car.next];
-  car.station += car.speed * dt;
-  if (car.station < car.connector.length) {
-    setPose(car, car.connector, car.station, motion.observer);
-    return;
-  }
-  const distance = car.station - car.connector.length;
-  if (next.queue.some(other => other.station < GAP + distance)) {
-    car.station = car.connector.length;
-    setPose(car, car.connector, car.station, motion.observer);
-    return;
-  }
-  motion.nodes[node] = null;
+function nextLaneIndex(edge, next, lane) {
+  // A negative interval means the first path is the outside lane.
+  const fromInner = edge.laneSpacing < 0 ? edge.laneCount - 1 - lane : lane;
+  const laneFromInner = Math.min(next.laneCount - 1, fromInner);
+  return next.laneSpacing < 0 ? next.laneCount - 1 - laneFromInner : laneFromInner;
+}
+
+function gapBetween(car, other) {
+  return (VEHICLE_TYPES[car.type].length + VEHICLE_TYPES[other.type].length) / 2 + 2.4;
+}
+
+function enterNext(motion, car, lane, station) {
+  motion.nodes[motion.edges[car.edge].to] = null;
   car.connector = null;
   car.edge = car.next;
+  car.lane = car.nextLane;
   car.next = -1;
-  car.station = distance;
-  next.queue.push(car);
-  motion.occupied.add(next);
-  setPose(car, next.path, distance, motion.observer);
+  car.station = station;
+  enqueue(motion, lane, car);
 }
 
-function moveCar(motion, edge, car, front, dt) {
-  const node = motion.data.nodes[edge.to];
-  const distance = edge.path.length - car.station;
+function moveThroughJunction(car, motion, dt) {
+  const lane = laneAt(motion.edges[car.next], car.nextLane);
+  const distance = Math.max(2.1, car.speed) * dt;
+  const station = car.station + distance;
+  const remaining = station - car.connector.length;
+  if (remaining < 0) {
+    if (tryPose(motion, car, car.connector, station)) car.station = station;
+    else car.speed = 0;
+    return;
+  }
+  if (lane.queue.some(other => other.station < gapBetween(car, other) + remaining)
+      || !tryPose(motion, car, lane.path, remaining)) {
+    car.speed = 0;
+    return;
+  }
+  enterNext(motion, car, lane, remaining);
+}
+
+function moveCar(motion, lane, car, front, dt) {
+  const edge = motion.edges[car.edge], node = motion.data.nodes[edge.to];
+  const distance = lane.path.length - car.station;
   if (car.next < 0 && distance <= 45) {
     if (!edge.options) loadTurns(motion.edges, edge);
     const choice = chooseTurn(car, edge);
     car.next = choice.id;
     car.turn = choice.turn;
+    car.nextLane = nextLaneIndex(edge, motion.edges[car.next], car.lane);
   }
   const green = approachSignal(motion.data.signals[node[2]], edge.phase, motion.clock, motion.legacySignals) === "green";
   const reserved = motion.nodes[edge.to] !== null && motion.nodes[edge.to] !== car;
-  const next = motion.edges[car.next];
-  const queueBlocks = next?.queue.some(other => other.station < GAP * 1.4);
+  const next = car.next >= 0 ? laneAt(motion.edges[car.next], car.nextLane) : null;
+  const queueBlocks = next?.queue.some(other => other.station < gapBetween(car, other) + 1.2);
   const wait = !green || reserved || queueBlocks;
-  const frontGap = front ? Math.max(0, front.station - car.station - GAP) : Infinity;
-  const available = Math.min(frontGap, wait ? distance : Infinity);
-  const turnSpeed = car.turn > .45 && distance < 21 ? Math.min(edge.speed, 5.8) : edge.speed;
+  const frontGap = front && !front.connector && front.edge === car.edge && front.lane === car.lane
+    ? Math.max(0, front.station - car.station - gapBetween(car, front)) : Infinity;
+  const stopOffset = !green ? Math.max(0, VEHICLE_TYPES[car.type].length / 2 - 2.05) : 0;
+  const available = Math.min(frontGap, wait ? Math.max(0, distance - stopOffset) : Infinity);
+  const cruise = edge.speed * VEHICLE_TYPES[car.type].speed;
+  const turnSpeed = car.turn > .45 && distance < 21 ? Math.min(cruise, 5.8) : cruise;
   const target = Math.min(turnSpeed, Math.sqrt(Math.max(0, available) * 6.4));
   car.speed += Math.max(-4.4 * dt, Math.min(2.3 * dt, target - car.speed));
   const increment = Math.min(car.speed * dt, available);
   if (increment < car.speed * dt) car.speed = 0;
-  car.station += increment;
-  if (car.station <= edge.path.length || wait || !next) {
-    setPose(car, edge.path, car.station, motion.observer);
+  if (increment <= .00001) return;
+  const station = car.station + increment;
+  if (station <= lane.path.length || wait || !next) {
+    if (tryPose(motion, car, lane.path, station)) car.station = station;
+    else car.speed = 0;
     return;
   }
-  const path = connector(edge, next);
-  car.station -= edge.path.length;
-  if (path) {
+  const connection = connector(lane, next);
+  const beyond = station - lane.path.length;
+  if (!tryPose(motion, car, connection ?? next.path, beyond)) {
+    car.speed = 0;
+    return;
+  }
+  if (connection) {
     motion.nodes[edge.to] = car;
-    car.connector = path;
-    setPose(car, path, car.station, motion.observer);
+    car.connector = connection;
+    car.station = beyond;
   } else {
-    car.edge = car.next;
-    car.next = -1;
-    next.queue.push(car);
-    motion.occupied.add(next);
-    setPose(car, next.path, car.station, motion.observer);
+    enterNext(motion, car, next, beyond);
   }
 }
 
 function step(motion, dt, camera) {
   motion.clock += dt;
-  motion.observer = camera;
   const connectors = [], changed = [];
   const { edges } = motion;
   const profiles = motion.data.profiles;
@@ -199,48 +277,47 @@ function step(motion, dt, camera) {
     const home = edges[car.home];
     const desired = profiles[home.district].vehicles_per_hour[motion.period] > car.threshold;
     if (camera && !car.connector && car.active !== desired) {
-      if (car.active && Math.hypot(car.x - camera.x, car.z - camera.z) > RETIRE_RANGE) car.active = false;
+      if (car.active && Math.hypot(car.x - camera.x, car.z - camera.z) > RETIRE_RANGE) {
+        car.active = false;
+        motion.space.remove(car);
+      }
       if (!car.active && desired) changed.push(car);
     }
     if (car.active) {
       car.oldX = car.x;
       car.oldZ = car.z;
       car.oldHeading = car.heading;
-    }
-    if (car.active && car.connector) connectors.push(car);
-    else if (car.active) {
-      const edge = edges[car.edge];
-      edge.queue.push(car);
-      motion.occupied.add(edge);
+      if (car.connector) connectors.push(car);
+      else enqueue(motion, laneAt(edges[car.edge], car.lane), car);
     }
   }
   for (const car of changed) {
-    const home = edges[car.home], pose = roadPose(home.path, car.origin);
+    const home = edges[car.home], lane = laneAt(home, car.homeLane);
+    const pose = carGeometry(car, lane.path, car.origin);
     if (Math.hypot(pose.x - camera.x, pose.z - camera.z) < RETIRE_RANGE
-        || home.queue.some(other => Math.abs(other.station - car.origin) < GAP * 1.5)) continue;
+        || lane.queue.some(other => Math.abs(other.station - car.origin) < gapBetween(car, other))
+        || motion.space.occupied(pose, car)) continue;
     car.active = true;
     car.edge = car.home;
+    car.lane = car.homeLane;
     car.station = car.origin;
     car.next = -1;
     car.speed = home.speed * .65;
-    home.queue.push(car);
-    motion.occupied.add(home);
-    setPose(car, home.path, car.station, motion.observer);
+    enqueue(motion, lane, car);
+    savePose(motion.space, car, pose);
     car.oldX = car.x;
     car.oldZ = car.z;
     car.oldHeading = car.heading;
   }
-  // Snapshot queues before traversing them, so no actor gets advanced twice after entering another edge.
+  // Snapshot the lane queues before edge transitions add new members.
   const queues = [];
-  for (const edge of motion.occupied) {
-    if (edge.queue.length > 1) edge.queue.sort((a, b) => b.station - a.station);
-    queues.push([edge, edge.queue.slice()]);
+  for (const lane of motion.occupied) {
+    if (lane.queue.length > 1) lane.queue.sort((a, b) => b.station - a.station);
+    queues.push([lane, lane.queue.slice()]);
   }
-  for (const car of connectors) moveThroughJunction(car, motion, edges[car.edge].to, dt);
-  for (const [edge, cars] of queues) {
-    cars.forEach((car, i) => moveCar(motion, edge, car, cars[i - 1], dt));
-  }
-  for (const edge of motion.occupied) edge.queue.length = 0;
+  for (const car of connectors) moveThroughJunction(car, motion, dt);
+  for (const [lane, cars] of queues) cars.forEach((car, i) => moveCar(motion, lane, car, cars[i - 1], dt));
+  for (const lane of motion.occupied) lane.queue.length = 0;
   motion.occupied.clear();
 }
 
