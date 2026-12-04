@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { advanceMotion, createMotion, roadPose, signalPostPose } from "./traffic-motion.js";
+import { advanceMotion, carPose, createMotion, pedestrianPose, roadPose, signalPostPose } from "./traffic-motion.js";
 
 const cube = new THREE.BoxGeometry(1, 1, 1);
 const cylinder = new THREE.CylinderGeometry(1, 1, 1, 10);
@@ -18,6 +18,40 @@ const bright = Object.fromEntries(Object.entries(lamps).map(([name, color]) =>
 const unlit = material("#2f3e3d");
 const tail = material("#a52226");
 const lampWhite = material("#ffeecc");
+const pavement = material("#99978b");
+const trainingPaint = material("#7aa9e0");
+
+function sidewalk(group, a, b) {
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const patch = piece(group, cube, pavement, [.52, .028, Math.hypot(dx, dz) + .12],
+    [(a[0] + b[0]) / 2, .041, (a[1] + b[1]) / 2]);
+  patch.rotation.y = Math.atan2(dx, dz);
+}
+
+function uturnMarks(group, route, path) {
+  for (const marker of route.uturnMarkers ?? []) {
+    const gate = route.gates.filter(gate => gate.mode === "uturn")
+      .map(gate => ({ gate, pose: roadPose(path, gate.stop + 3) }))
+      .sort((a, b) => Math.hypot(a.pose.x - marker[0], a.pose.z - marker[1]) -
+        Math.hypot(b.pose.x - marker[0], b.pose.z - marker[1]))[0].gate;
+    const mark = new THREE.Group();
+    const points = [];
+    for (let station = gate.stop + 3; station < gate.clear - .6; station += .45) {
+      const { x, z } = roadPose(path, station);
+      points.push(new THREE.Vector3(x, .049, z));
+    }
+    const curve = new THREE.CatmullRomCurve3(points);
+    mark.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 30, .065, 5, false), trainingPaint));
+    const end = points.at(-1), before = points.at(-2);
+    for (const side of [-1, 1]) {
+      const arm = piece(mark, cube, trainingPaint, [.12, .018, .58], [end.x, .05, end.z]);
+      arm.rotation.y = Math.atan2(end.x - before.x, end.z - before.z) + side * .55;
+      arm.position.x -= Math.sin(arm.rotation.y) * .23;
+      arm.position.z -= Math.cos(arm.rotation.y) * .23;
+    }
+    group.add(mark);
+  }
+}
 
 function piece(parent, geometry, finish, scale, position) {
   const mesh = new THREE.Mesh(geometry, finish);
@@ -73,7 +107,16 @@ function trafficPost(x, z, heading) {
   for (const head of heads) head.rotation.x = Math.PI / 2;
   piece(root, cube, dark, [.44, .50, .25], [0, 2.64, .02]);
   const walk = piece(root, cube, bright.red, [.27, .32, .06], [0, 2.64, .18]);
-  return { root, heads, walk };
+  const arrowBox = piece(root, cube, dark, [.7, .38, .30], [-arm, 3.94, 0]);
+  const arrow = new THREE.Group();
+  arrow.position.set(-arm, 3.94, .17);
+  piece(arrow, cube, bright.green, [.28, .050, .026], [.05, 0, 0]);
+  for (const side of [-1, 1]) {
+    const wing = piece(arrow, cube, bright.green, [.14, .043, .026], [-.082, side * .04, 0]);
+    wing.rotation.z = side * .7;
+  }
+  root.add(arrow);
+  return { root, heads, walk, arrowBox, arrow };
 }
 
 function decorateIntersection(site, index) {
@@ -82,6 +125,7 @@ function decorateIntersection(site, index) {
   const cars = motion.cars.map((_, i) => {
     const car = sedan(bodies[(index + i * 2) % bodies.length]);
     root.add(car);
+    uturnMarks(root, site.vehicleRoutes[i], motion.cars[i].path);
     return car;
   });
   const people = motion.walkers.map((_, i) => {
@@ -89,10 +133,17 @@ function decorateIntersection(site, index) {
     root.add(actor.group);
     return actor;
   });
+  for (const route of site.walkRoutes ?? []) {
+    sidewalk(root, route[0], route[1]);
+    sidewalk(root, route[2], route[3]);
+  }
   const crossing = roadPose(motion.path, site.crossStation);
   const posts = [1, -1].map(direction => {
     const { x, z, heading } = signalPostPose(site, crossing, direction);
     const post = trafficPost(x, z, heading);
+    post.protectedTurn = motion.cars.some(car => car.direction === direction &&
+      car.gates.some(gate => gate.mode === "left" || gate.mode === "uturn"));
+    post.arrowBox.visible = post.protectedTurn;
     root.add(post.root);
     return post;
   });
@@ -100,21 +151,18 @@ function decorateIntersection(site, index) {
 }
 
 function poseIntersection(entry) {
-  const { site, motion, cars, people, posts } = entry;
+  const { motion, cars, people, posts } = entry;
   motion.cars.forEach((car, i) => {
-    const pose = roadPose(motion.path, car.distance, car.direction, site.laneOffset);
+    const pose = carPose(car);
     cars[i].position.set(pose.x, .07, pose.z);
-    cars[i].rotation.y = Math.atan2(pose.dx, pose.dz);
+    cars[i].rotation.y = pose.heading;
   });
-  const [a, b] = site.walk;
-  const dx = b[0] - a[0], dz = b[1] - a[1];
   motion.walkers.forEach((walker, i) => {
-    const distance = walker.direction > 0 ? walker.progress : 1 - walker.progress;
-    const side = (i ? -.52 : .52) / motion.walkLength;
+    const pose = pedestrianPose(walker);
     const actor = people[i];
-    actor.group.position.set(a[0] + dx * distance - dz * side, .05, a[1] + dz * distance + dx * side);
-    actor.group.rotation.y = Math.atan2(dx * walker.direction, dz * walker.direction);
-    const stride = walker.active ? Math.sin(motion.clock * 11) * .37 : 0;
+    actor.group.position.set(pose.x, .063, pose.z);
+    actor.group.rotation.y = Math.atan2(pose.dx, pose.dz);
+    const stride = walker.stage !== "wait" ? Math.sin(motion.clock * 11) * .37 : 0;
     actor.legs[0].rotation.x = stride;
     actor.legs[1].rotation.x = -stride;
   });
@@ -124,13 +172,20 @@ function poseIntersection(entry) {
       head.material = motion.signal === color ? bright[color] : unlit;
     });
     post.walk.material = motion.walkSignal ? bright.green : bright.red;
+    post.arrow.visible = post.protectedTurn && motion.leftSignal;
   }
 }
 
 export function trafficLayer(scene, sites) {
-  const active = new Map();
   const root = new THREE.Group();
   scene.add(root);
+  // Keep actors resident so moving the camera cannot reset them.
+  const entries = sites.map((site, i) => {
+    const entry = decorateIntersection(site, i);
+    poseIntersection(entry);
+    root.add(entry.root);
+    return entry;
+  });
   let elapsed = 0, refresh = Infinity, closest;
   return {
     set visible(enabled) { root.visible = enabled; },
@@ -141,28 +196,23 @@ export function trafficLayer(scene, sites) {
       refresh += dt;
       if (refresh > .25) {
         refresh = 0;
-        const nearby = sites.map((site, i) => ({ site, i, distance: Math.hypot(site.center[0] - position.x, site.center[1] - position.z) }))
-          .filter(item => item.distance < 540).sort((a, b) => a.distance - b.distance).slice(0, 4);
-        const wanted = new Set(nearby.map(item => item.site.id));
-        for (const [id, entry] of active) {
-          if (!wanted.has(id)) { root.remove(entry.root); active.delete(id); }
+        let distance = 540;
+        closest = undefined;
+        for (const entry of entries) {
+          const [x, z] = entry.site.center;
+          const range = Math.hypot(x - position.x, z - position.z);
+          if (range >= distance) continue;
+          closest = entry;
+          distance = range;
         }
-        for (const { site, i } of nearby) {
-          if (!active.has(site.id)) {
-            const entry = decorateIntersection(site, i);
-            active.set(site.id, entry);
-            root.add(entry.root);
-          }
-        }
-        closest = nearby.length ? active.get(nearby[0].site.id) : undefined;
       }
       if (elapsed < 1 / 26) return false;
-      for (const entry of active.values()) {
+      for (const entry of entries) {
         advanceMotion(entry.motion, Math.min(elapsed, .1));
         poseIntersection(entry);
       }
       elapsed = 0;
-      return active.size > 0;
+      return entries.length > 0;
     },
   };
 }

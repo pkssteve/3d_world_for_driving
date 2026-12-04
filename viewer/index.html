@@ -10,7 +10,7 @@
 </head>
 <body>
 <main class="app" aria-label="서울 3D 탐험">
-  <div id="viewport" class="viewport" tabindex="0" data-tile-source="{{TILE_SOURCE}}" aria-label="3D 장면. 화면을 드래그하거나 방향키를 눌러 시점을 조절하세요."></div>
+  <div id="viewport" class="viewport" tabindex="0" data-tile-source="{{TILE_SOURCE}}" aria-label="3D 장면. 드래그 또는 방향키로 시점을 조절하고 두 손가락으로 확대·축소하세요."></div>
   <header class="topbar">
     <div class="identity">
       <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -35,6 +35,9 @@
         <button id="street" type="button">거리 시점</button>
         <button id="air" type="button">상공 시점</button>
       </div>
+      <select id="maneuver" class="maneuver" aria-label="교통 동작 보기" hidden>
+        <option value="">교통 동작 보기</option>
+      </select>
     </aside>
     <aside class="control-panel" aria-label="조작 및 지도 레이어">
       <details open>
@@ -55,7 +58,7 @@
     </aside>
   </div>
   <div class="touch-controls" aria-label="터치 탐험 조작">
-    <p class="touch-hint">길게 눌러 이동 · 화면을 밀어 시점 전환</p>
+    <p class="touch-hint">길게 눌러 이동 · 드래그로 시점 전환 · 두 손가락으로 확대·축소</p>
     <div class="touch-pad" role="group" aria-label="수평 이동">
       <button type="button" data-move="KeyW" aria-label="앞으로"><span aria-hidden="true">↑</span></button>
       <button type="button" data-move="KeyA" aria-label="왼쪽으로"><span aria-hidden="true">←</span></button>

@@ -57,6 +57,7 @@ h1 { font-size: clamp(17px, 3vw, 22px); font-weight: 760; line-height: 1.15; mar
 #minimap { width: 100%; display: block; aspect-ratio: 296 / 216; margin: 5px 0 8px; }
 .map-controls { gap: 7px; }
 .map-controls button { flex: 1; font-size: 11px; padding-inline: 4px; min-height: 29px; }
+.maneuver { width: 100%; margin-top: 7px; }
 .traffic-panel {
   position: absolute; z-index: 1; top: 81px; left: 14px;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: none;
@@ -158,6 +159,7 @@ input[type=checkbox] { accent-color: #9cdbac; margin: 0 2px 0 0; }
   }
   .map-options .control-panel details { display: none; }
   .map-controls button { font-size: 14px; min-height: 44px; }
+  .maneuver { min-height: 44px; font-size: 16px; }
   .traffic-panel {
     top: calc(64px + env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
     right: max(8px, env(safe-area-inset-right));

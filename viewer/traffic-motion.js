@@ -1,4 +1,5 @@
-const GREEN_SECONDS = 17;
+const LEFT_SECONDS = 7;
+const GREEN_SECONDS = 21;
 const YELLOW_SECONDS = 3;
 const CLEARANCE_SECONDS = 4;
 const WALK_SPEED = 1.45;
@@ -70,67 +71,138 @@ export function trafficView(site) {
   };
 }
 
-export function createMotion(site) {
-  const path = roadPath(site.path);
-  const walkLength = Math.hypot(site.walk[1][0] - site.walk[0][0], site.walk[1][1] - site.walk[0][1]);
-  const crossingStart = GREEN_SECONDS + YELLOW_SECONDS + CLEARANCE_SECONDS;
-  const crossingEnd = crossingStart + walkLength / WALK_SPEED + 5;
-  const cars = [1, -1].map((direction, index) => {
-    const station = direction === 1 ? site.crossStation : path.length - site.crossStation;
-    return { direction, stop: station - site.stopOffset, clear: station + site.stopOffset,
-             distance: 2 + index * 5, speed: 0, cruise: 6.8 - index * .65 };
-  });
-  return { path, walkLength, crossingStart, crossingEnd, period: crossingEnd + CLEARANCE_SECONDS,
-           clock: 0, cars, signal: "green", walkSignal: false,
-           walkers: [0, 1].map(index => ({ index, cycle: -1, progress: 0, direction: index ? -1 : 1, active: false })) };
+function wrap(distance, length) {
+  return ((distance % length) + length) % length;
 }
 
-function approachSpeed(car, pass, dt) {
-  const remaining = Math.max(0, car.stop - car.distance);
-  const desired = pass ? car.cruise : Math.min(car.cruise, Math.sqrt(2 * 3.6 * remaining));
-  car.speed += Math.max(-5 * dt, Math.min(2.8 * dt, desired - car.speed));
-  const distance = car.distance + car.speed * dt;
-  if (!pass && distance >= car.stop) {
-    car.distance = car.stop;
-    car.speed = 0;
+export function carPose(car, distance = car.distance) {
+  const at = station => roadPose(car.path, wrap(station, car.path.length));
+  const pose = at(distance);
+  // Use a short chord for the heading so a sampled curve has no steering snaps.
+  const before = at(distance - .8), after = at(distance + .8);
+  return { ...pose, heading: Math.atan2(after.x - before.x, after.z - before.z) };
+}
+
+export function createMotion(site) {
+  const path = roadPath(site.path);
+  const cars = (site.vehicleRoutes ?? []).map((route, index) => ({
+    path: roadPath(route.path), gates: route.gates, direction: route.direction,
+    distance: 2 + index * 3, speed: 0, cruise: 7.2 - index * .55,
+  }));
+  const walkers = (site.walkRoutes ?? []).map((points, index) => {
+    const path = roadPath(index % 2 ? [...points].reverse() : points);
+    return { path, distance: 0, direction: 1, stage: "approach", cycle: -1 };
+  });
+  const walkTime = Math.max(0, ...walkers.map(({ path }) => (path.stations[2] - path.stations[1]) / WALK_SPEED));
+  const crossingStart = GREEN_SECONDS + YELLOW_SECONDS + CLEARANCE_SECONDS;
+  const crossingEnd = crossingStart + walkTime + 5;
+  return { path, crossingStart, crossingEnd, period: crossingEnd + CLEARANCE_SECONDS,
+    clock: 0, cars, walkers, signal: "red", leftSignal: false, walkSignal: false };
+}
+
+export function pedestrianPose(walker) {
+  if (walker.direction === 1) return roadPose(walker.path, walker.distance);
+  return roadPose(walker.path, walker.path.length - walker.distance, -1);
+}
+
+function nextGate(car) {
+  return car.gates.find(gate => car.distance < gate.clear) ?? car.gates[0];
+}
+
+function entered(car, gate = nextGate(car)) {
+  return car.distance > gate.stop && car.distance < gate.clear;
+}
+
+function forwardDistance(car, station) {
+  return wrap(station - car.distance, car.path.length);
+}
+
+function permitted(motion, car, gate) {
+  if (motion.walkSignal || motion.walkers.some(walker => walker.stage === "crossing")) return false;
+  if (motion.cars.some(other => other !== car && entered(other))) return false;
+  if (gate.mode === "left" || gate.mode === "uturn") return motion.leftSignal;
+  if (motion.signal !== "green") return false;
+  if (gate.mode !== "permissive") return true;
+  return motion.cars.every(other => {
+    if (other === car || other.direction === car.direction) return true;
+    const opposing = nextGate(other);
+    return !["straight", "right"].includes(opposing.mode)
+      || forwardDistance(other, opposing.stop) > Math.max(14, other.speed * 4.2);
+  });
+}
+
+function moveWalker(walker, cycle, walkSignal, timeLeft, dt) {
+  const { path, direction } = walker;
+  const near = direction === 1 ? path.stations[1] : path.stations[2];
+  const far = direction === 1 ? path.stations[2] : path.stations[1];
+  const step = WALK_SPEED * dt;
+  if (walker.stage === "approach") {
+    walker.distance = direction === 1 ? Math.min(near, walker.distance + step) : Math.max(near, walker.distance - step);
+    if (walker.distance === near) walker.stage = "wait";
+  } else if (walker.stage === "wait") {
+    if (walkSignal && walker.cycle !== cycle && timeLeft >= Math.abs(far - near) / WALK_SPEED + dt) {
+      walker.cycle = cycle;
+      walker.stage = "crossing";
+    }
+  } else if (walker.stage === "crossing") {
+    walker.distance = direction === 1 ? Math.min(far, walker.distance + step) : Math.max(far, walker.distance - step);
+    if (walker.distance === far) walker.stage = "leave";
   } else {
-    car.distance = distance;
+    const end = direction === 1 ? path.length : 0;
+    walker.distance = direction === 1 ? Math.min(end, walker.distance + step) : Math.max(end, walker.distance - step);
+    if (walker.distance === end) {
+      walker.direction *= -1;
+      walker.stage = "approach";
+    }
   }
+}
+
+// Test the two oriented vehicle footprints on both of their axes.
+function overlap(a, b) {
+  const displacement = [b.x - a.x, b.z - a.z];
+  if (Math.hypot(...displacement) > 4.9) return false;
+  const axes = angle => [[Math.sin(angle), Math.cos(angle)], [Math.cos(angle), -Math.sin(angle)]];
+  const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
+  const sides = [axes(a.heading), axes(b.heading)];
+  return sides.flat().every(axis => Math.abs(dot(displacement, axis)) <
+    sides.reduce((sum, [along, across]) => sum + 2.19 * Math.abs(dot(along, axis)) + .93 * Math.abs(dot(across, axis)), 0));
+}
+
+function moveCar(motion, car, dt) {
+  const gate = nextGate(car);
+  const remaining = entered(car, gate) || permitted(motion, car, gate)
+    ? Infinity : forwardDistance(car, gate.stop);
+  const here = carPose(car).heading;
+  const ahead = carPose(car, car.distance + 4).heading;
+  const curvature = Math.abs(Math.atan2(Math.sin(ahead - here), Math.cos(ahead - here)));
+  const desired = Math.min(car.cruise / (1 + curvature * 1.3), Math.sqrt(7.2 * remaining));
+  const speed = car.speed + Math.max(-5 * dt, Math.min(2.8 * dt, desired - car.speed));
+  const step = Math.min(remaining, speed * dt);
+  const next = remaining <= speed * dt ? gate.stop : wrap(car.distance + step, car.path.length);
+  const pose = carPose(car, next);
+  if (motion.cars.some(other => other !== car && overlap(pose, carPose(other)))) {
+    car.speed = 0;
+    return;
+  }
+  car.speed = step < speed * dt ? 0 : speed;
+  car.distance = next;
 }
 
 export function advanceMotion(motion, dt) {
   motion.clock += dt;
   const cycle = Math.floor(motion.clock / motion.period);
   const time = motion.clock - cycle * motion.period;
-  const crossingClear = motion.cars.every(car => car.distance <= car.stop || car.distance >= car.clear);
-  const inWalkWindow = time >= motion.crossingStart && time < motion.crossingEnd;
-  motion.walkSignal = inWalkWindow && crossingClear;
-  for (const walker of motion.walkers) {
-    const enoughTime = motion.crossingEnd - time >= motion.walkLength / WALK_SPEED;
-    if (motion.walkSignal && enoughTime && !walker.active && walker.cycle !== cycle
-        && time >= motion.crossingStart + walker.index * 1.1) {
-      walker.cycle = cycle;
-      walker.progress = 0;
-      walker.active = true;
-    }
-    if (!walker.active) continue;
-    walker.progress = Math.min(1, walker.progress + dt * WALK_SPEED / motion.walkLength);
-    walker.active = walker.progress < 1;
-  }
-  const crossing = motion.walkers.some(walker => walker.active);
-  motion.signal = crossing ? "red" : time < GREEN_SECONDS ? "green"
+  const occupied = motion.cars.some(car => entered(car));
+  const crossing = motion.walkers.some(walker => walker.stage === "crossing");
+  const leftPhase = motion.cars.some(car => car.gates.some(gate => ["left", "uturn"].includes(gate.mode)));
+  motion.walkSignal = motion.walkers.length > 0 && !occupied && time >= motion.crossingStart && time < motion.crossingEnd;
+  motion.leftSignal = leftPhase && time < LEFT_SECONDS && !crossing;
+  motion.signal = motion.leftSignal || crossing ? "red" : time < GREEN_SECONDS ? "green"
     : time < GREEN_SECONDS + YELLOW_SECONDS ? "yellow" : "red";
-  for (const car of motion.cars) {
-    approachSpeed(car, motion.signal === "green" || car.distance > car.stop, dt);
-    if (car.distance >= motion.path.length) {
-      car.distance = 0;
-      car.speed = Math.min(car.speed, 3);
-    }
-  }
   for (const walker of motion.walkers) {
-    if (walker.progress === 1 && walker.cycle < cycle) {
-      walker.direction *= -1;
-      walker.progress = 0;
-    }
+    moveWalker(walker, cycle, motion.walkSignal, motion.crossingEnd - time, dt);
   }
+  // Give oncoming through traffic first choice when the left turn is permissive.
+  for (const car of motion.cars.filter(car => nextGate(car).mode !== "permissive")) moveCar(motion, car, dt);
+  for (const car of motion.cars.filter(car => nextGate(car).mode === "permissive")) moveCar(motion, car, dt);
 }

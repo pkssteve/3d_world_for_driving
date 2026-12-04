@@ -2,7 +2,7 @@
 
 서울 25개 구의 GLB, 흰 차선, 노란 중앙선과 신호 시설을 한 HTML에 담습니다.
 다운로드한 HTML을 브라우저에서 열면 지도 자체는 외부 요청 없이 작동합니다.
-기본 위치는 마포구 상암동입니다. 오른쪽 지도 또는 상단 자치구 목록을 이용해
+기본 위치는 마포구 상암동의 모의 신호 지점입니다. 오른쪽 지도 또는 상단 자치구 목록을 이용해
 이동할 수 있습니다.
 
 - W, A, S, D로 수평 이동합니다.
@@ -10,6 +10,7 @@
 - Q와 E로 높이를 조절하고 Shift로 빠르게 이동합니다.
 - R을 누르면 선택한 구의 시작 위치로 돌아갑니다.
 - 휴대폰에서는 방향 버튼을 눌러 이동하고 장면을 손가락으로 밀어 시점을 돌립니다.
+- 두 손가락을 벌리거나 오므리면 확대하거나 축소합니다.
 - 상승·하강 버튼으로 높이를 바꾸고 지도 버튼에서 거리·상공 시점과 지도 레이어를 선택합니다.
 
 지도 데이터는 [서울 25개 구 빌드](../docs/seoul-25-districts.md)에서 준비합니다.
@@ -25,10 +26,11 @@ gzip 압축 해제 기능을 사용합니다.
 
 ## 서울 거리와 교통 시뮬레이션
 
-지도 메뉴의 **교차로 이동**은 선택한 구의 가까운 시험 지점으로 이동합니다.
-차량은 녹색에 통과하고 적색에 정지선에서 대기합니다. 차량이 건너는 구역을
-비운 뒤 보행자가 횡단합니다. 지도 메뉴에서 가로수나 교통 시뮬레이션을 숨길
-수 있습니다. 신호 주기, 사람과 차량은 이 뷰어의 시뮬레이션 설정입니다.
+화면 상단의 **신호 보기**는 선택한 구의 가까운 신호 지점으로 이동합니다.
+**지도 → 교통 동작 보기**에서 직진, 좌·우회전, 비보호 좌회전, 유턴 장면을
+고를 수 있습니다. 차량이 지나는 구역을 비운 뒤 보행자가 횡단합니다. 보호 회전은
+화살표 신호를 따르고 비보호 좌회전은 반대편 진입 차량에 양보합니다. 유턴을
+시연하는 구간에는 파란 궤적을 표시합니다. 이 동작과 신호 주기는 시뮬레이션 설정입니다.
 
 서울시 2026년 가로수 자료의 좌표를 공통 좌표로 바꾸어 25개 구에 배치합니다.
 수종에 따라 수관 모양과 색을 나누고 높이는 시각화를 위한 근사값을 사용합니다.
@@ -36,11 +38,23 @@ gzip 압축 해제 기능을 사용합니다.
 지상의 OSM 양방향 도로를 대조해 구성합니다.
 
     PYTHONPATH=scripts/seoul python viewer/build-streetscape.py --world path/to/seoul --trees path/to/trees.xlsx --paint path/to/surveyed-crosswalk-overlay.zip --facilities path/to/seoul-municipal-facilities.zip --crosswalk-polygons path/to/A004_A.zip --crosswalk-locations path/to/crosswalk-locations.xlsx --output path/to/streetscape
+    PYTHONPATH=scripts/seoul python viewer/build-traffic-routes.py --world path/to/seoul --sites path/to/streetscape/traffic-scenes.json --paint path/to/surveyed-crosswalk-overlay.zip --facilities path/to/seoul-municipal-facilities.zip --crosswalk-polygons path/to/A004_A.zip --crosswalk-locations path/to/crosswalk-locations.xlsx --output traffic-candidates.json
+    PYTHONPATH=scripts/seoul python viewer/align-traffic-lanes.py --world path/to/seoul --traffic traffic-candidates.json --survey path/to/seoul-lanes.zip --output traffic-aligned.json --report alignment.json
+    node viewer/verify-traffic-routes.js traffic-aligned.json traffic-verified.json traffic-report.json
     node --test viewer/traffic-motion.test.js
 
 앞선 뷰어 빌드 명령에 `--crosswalks path/to/surveyed-crosswalk-overlay.zip`,
-`--trees path/to/streetscape/seoul-street-trees.zip`, `--traffic path/to/streetscape/traffic-scenes.json`을
+`--trees path/to/streetscape/seoul-street-trees.zip`, `--traffic traffic-verified.json`을
 추가하면 교통 시나리오와 거리 레이어가 반영됩니다.
+
+중앙선과 차선은 같은 지상 도로 메시에서 검사합니다. 점선은 측량 선형
+전체에서 생성한 뒤 타일에 맞춰 잘라냅니다. 횡단보도 주변과 도로 밖의
+도색을 제외하고 노란 중앙선과 흰 차선이 겹치는 곳은 중앙선을 남깁니다.
+
+    PYTHONPATH=scripts/seoul python viewer/build-road-paint.py --world path/to/seoul --survey path/to/seoul-lanes.zip --crosswalks path/to/surveyed-crosswalk-overlay.zip --old-yellow path/to/previous-centerlines.zip --old-white path/to/previous-white-lanes.zip --output road-paint --jobs 4
+
+`road-paint/centerlines.zip`, `road-paint/white-lanes.zip`을 뷰어에 넘깁니다.
+`road-paint/marking-verification.json`에는 이전 버전과 새 메시 검사 결과가 기록됩니다.
 
 [서울시 가로수 위치](https://data.seoul.go.kr/dataList/OA-22904/S/1/datasetView.do) ·
 [서울시 횡단보도 면 자료](https://data.seoul.go.kr/dataList/OA-15554/F/1/datasetView.do) ·

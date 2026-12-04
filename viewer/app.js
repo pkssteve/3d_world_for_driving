@@ -19,6 +19,7 @@ const mapButton = el("mobile-map");
 const wantedKeys = new Set();
 const held = new Set();
 const touchHeld = new Map();
+const touchPointers = new Map();
 const entries = new Map();
 const [west, southZ, east, northZ] = sceneData.bounds;
 const tileSize = sceneData.tile_size;
@@ -26,12 +27,22 @@ const layers = { paint: el("show-paint").checked, signals: el("show-signals").ch
 const sites = sceneData.traffic ?? [];
 const traffic = trafficLayer(scene, sites);
 const trafficButton = el("traffic-focus");
+const maneuverSelect = el("maneuver");
 const trafficStatus = el("traffic-status");
 const trafficOption = el("show-traffic");
 const trafficLabels = { red: "차량 정지", yellow: "차량 황색", green: "차량 통행" };
 trafficButton.hidden = el("traffic-option").hidden = !sites.length;
 traffic.visible = trafficOption.checked;
 el("tree-option").hidden = !Object.values(sceneData.tiles).some(tile => tile.trees);
+const maneuverLabels = { straight: "직진", left: "좌회전", right: "우회전",
+  permissive: "비보호 좌회전", uturn: "유턴" };
+function showsManeuver(site, mode) {
+  return site.vehicleRoutes?.some(route => route.gates.some(gate => gate.mode === mode));
+}
+for (const [mode, label] of Object.entries(maneuverLabels)) {
+  if (sites.some(site => showsManeuver(site, mode))) maneuverSelect.add(new Option(label, mode));
+}
+maneuverSelect.hidden = maneuverSelect.options.length < 2;
 const controlledKeys = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE",
   "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight", "KeyR"
@@ -47,6 +58,7 @@ let dirty = true;
 let lastTilesUpdate = -Infinity;
 let lastTelemetry = -Infinity;
 let dragging = null;
+let pinchSpan = 0;
 
 scene.add(new THREE.HemisphereLight("#eef9fb", "#7c816a", 2.25));
 const sun = new THREE.DirectionalLight("#fff3d8", 2.0);
@@ -257,8 +269,9 @@ function updateTrafficStatus() {
     return;
   }
   const { motion } = nearest;
-  trafficStatus.dataset.signal = motion.signal;
-  trafficStatus.textContent = `모의 신호 · ${trafficLabels[motion.signal]} · ${motion.walkSignal ? "보행 횡단" : "보행 대기"}`;
+  trafficStatus.dataset.signal = motion.leftSignal ? "green" : motion.signal;
+  const vehicleSignal = motion.leftSignal ? "좌회전 화살표" : trafficLabels[motion.signal];
+  trafficStatus.textContent = `모의 신호 · ${vehicleSignal} · ${motion.walkSignal ? "보행 횡단" : "보행 대기"}`;
   viewport.dataset.signal = motion.signal;
 }
 
@@ -269,7 +282,14 @@ function aimAtTraffic(site) {
   pitch = view.pitch;
 }
 
-function centerDistrict(name) {
+function nearbyTraffic() {
+  const nearest = candidates => nearestDistrictTraffic(candidates, districtName, position.x, position.z);
+  return nearest(sites.filter(site => site.vehicleRoutes?.length && site.walkRoutes?.length))
+    ?? nearest(sites.filter(site => site.vehicleRoutes?.length || site.walkRoutes?.length))
+    ?? nearest(sites);
+}
+
+function centerDistrict(name, scenario) {
   const district = sceneData.districts.find(item => item.name === name);
   if (!district) return;
   districtName = name;
@@ -277,7 +297,7 @@ function centerDistrict(name) {
   position.set(...(name === "마포구" ? sceneData.start : district.position));
   yaw = .55;
   pitch = -.36;
-  const site = nearestDistrictTraffic(sites, districtName, position.x, position.z);
+  const site = scenario ?? nearbyTraffic();
   if (site && trafficOption.checked) aimAtTraffic(site);
   hasLoaded = false;
   loading.classList.remove("error");
@@ -316,6 +336,8 @@ function clearInput() {
   held.clear();
   for (const press of touchHeld.values()) press.button.classList.remove("is-pressed");
   touchHeld.clear();
+  touchPointers.clear();
+  pinchSpan = 0;
   dragging = null;
   viewport.classList.remove("dragging");
 }
@@ -323,14 +345,41 @@ window.addEventListener("blur", clearInput);
 document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 
 viewport.addEventListener("pointerdown", event => {
-  if (dragging || event.button !== 0) return;
+  if (event.button !== 0 || (dragging && event.pointerType !== "touch")) return;
   toggleMap(false);
   viewport.focus({ preventScroll: true });
   viewport.setPointerCapture(event.pointerId);
+  if (event.pointerType === "touch") {
+    touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (touchPointers.size >= 2) {
+      dragging = null;
+      pinchSpan = touchSpan();
+      return;
+    }
+  }
   dragging = { id: event.pointerId, x: event.clientX, y: event.clientY };
   viewport.classList.add("dragging");
 });
+
+function touchSpan() {
+  const [a, b] = touchPointers.values();
+  return Math.max(16, Math.hypot(a.x - b.x, a.y - b.y));
+}
+
 viewport.addEventListener("pointermove", event => {
+  const touch = touchPointers.get(event.pointerId);
+  if (touch) {
+    touch.x = event.clientX;
+    touch.y = event.clientY;
+    if (touchPointers.size >= 2) {
+      const span = touchSpan();
+      camera.zoom = THREE.MathUtils.clamp(camera.zoom * span / pinchSpan, .7, 4);
+      camera.updateProjectionMatrix();
+      pinchSpan = span;
+      dirty = true;
+      return;
+    }
+  }
   if (dragging?.id !== event.pointerId) return;
   const horizontalDirection = event.pointerType === "touch" ? -1 : 1;
   yaw += (event.clientX - dragging.x) * .004 * horizontalDirection;
@@ -341,8 +390,20 @@ viewport.addEventListener("pointermove", event => {
 });
 for (const type of ["pointercancel", "pointerup", "lostpointercapture"]) {
   viewport.addEventListener(type, event => {
-    if (dragging?.id !== event.pointerId) return;
+    const wasTouch = touchPointers.delete(event.pointerId);
+    if (wasTouch && touchPointers.size >= 2) {
+      pinchSpan = touchSpan();
+      return;
+    }
+    if (wasTouch && touchPointers.size === 1) {
+      const [id, point] = touchPointers.entries().next().value;
+      dragging = { id, ...point };
+      pinchSpan = 0;
+      return;
+    }
+    if (!wasTouch && dragging?.id !== event.pointerId) return;
     dragging = null;
+    pinchSpan = 0;
     viewport.classList.remove("dragging");
   });
 }
@@ -395,7 +456,7 @@ trafficOption.addEventListener("change", () => {
   dirty = true;
 });
 trafficButton.addEventListener("click", () => {
-  const site = nearestDistrictTraffic(sites, districtName, position.x, position.z);
+  const site = nearbyTraffic();
   if (!site) return;
   aimAtTraffic(site);
   trafficOption.checked = true;
@@ -405,6 +466,17 @@ trafficButton.addEventListener("click", () => {
   updateMap();
   viewport.focus({ preventScroll: true });
   dirty = true;
+});
+maneuverSelect.addEventListener("change", () => {
+  const mode = maneuverSelect.value;
+  maneuverSelect.value = "";
+  if (!mode) return;
+  const distance = site => Math.hypot(site.center[0] - position.x, site.center[1] - position.z);
+  const site = sites.filter(site => showsManeuver(site, mode)).sort((a, b) => distance(a) - distance(b))[0];
+  if (!site) return;
+  trafficOption.checked = true;
+  traffic.visible = true;
+  centerDistrict(site.district, site);
 });
 
 mapCanvas.addEventListener("click", event => {
