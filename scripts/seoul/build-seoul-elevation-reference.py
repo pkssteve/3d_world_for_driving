@@ -1,4 +1,4 @@
-"""Prepare a Copernicus GLO-30 surface-elevation reference for all Seoul districts."""
+"""Prepare a projected elevation reference for all Seoul districts."""
 
 import argparse
 import json
@@ -53,13 +53,24 @@ def main():
     parser.add_argument("--sources", type=Path, nargs=2, required=True)
     parser.add_argument("--provenance", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--dataset", choices=("glo30", "fabdem"), default="glo30")
     args = parser.parse_args()
     coverage = json.loads(args.boundaries.with_name("coverage.json").read_text(encoding="utf-8"))
     projection = coverage["projection"]
     gdal.UseExceptions()
     ogr.UseExceptions()
     args.output.mkdir(parents=True, exist_ok=False)
-    filename = args.output / "seoul-glo30-surface-elevation.tif"
+    if args.dataset == "fabdem":
+        filename = args.output / "seoul-fabdem-ground-reference.tif"
+        source_name = "FABDEM V1-2"
+        description = "Elevation reference with building and forest height effects reduced."
+        coverage_scope = description + " Road center elevations, bridges and tunnels require separate verification."
+    else:
+        filename = args.output / "seoul-glo30-surface-elevation.tif"
+        source_name = "Copernicus DEM GLO-30"
+        description = "Copernicus GLO-30 DSM. Not a bare-earth model or road grade."
+        coverage_scope = ("DSM reference surface including vegetation and roofs. "
+                          "This raster is a separate reference and has no grade or road physics verification.")
     mosaic = gdal.BuildVRT("", [str(path) for path in args.sources])
     options = gdal.WarpOptions(
         format="GTiff", dstSRS=projection, xRes=PIXEL_METRES, yRes=PIXEL_METRES,
@@ -68,8 +79,8 @@ def main():
         creationOptions=["COMPRESS=DEFLATE", "PREDICTOR=3", "TILED=YES"],
     )
     with gdal.Warp(str(filename), mosaic, options=options) as scene:
-        scene.SetMetadataItem("DESCRIPTION", "Copernicus GLO-30 DSM. Not a bare-earth model or road grade.")
-        scene.SetMetadataItem("SOURCE", "Copernicus DEM GLO-30")
+        scene.SetMetadataItem("DESCRIPTION", description)
+        scene.SetMetadataItem("SOURCE", source_name)
         scene.FlushCache()
     with gdal.Open(str(filename)) as raster:
         names, mask = rasterize_districts(args.boundaries, raster)
@@ -91,8 +102,7 @@ def main():
             "district_count": len(stats), "districts": stats, "nodata": NODATA,
             "total_valid_cells": sum(row["valid_cells"] for row in stats.values()),
             "total_missing_cells": sum(row["missing_cells"] for row in stats.values()),
-            "coverage_scope": "DSM reference surface including vegetation and roofs. "
-                              "This raster is a separate reference and has no grade or road physics verification.",
+            "coverage_scope": coverage_scope,
             "source": json.loads(args.provenance.read_text()),
         }
     write_json(args.output / "elevation-coverage.json", report)
