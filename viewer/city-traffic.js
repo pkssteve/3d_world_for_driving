@@ -296,11 +296,27 @@ function gapBetween(car, other) {
   return (VEHICLE_TYPES[car.type].length + VEHICLE_TYPES[other.type].length) / 2 + 2.4;
 }
 
+function laneConnection(lane, next) {
+  if (!lane.connections.has(next)) lane.connections.set(next, connector(lane, next));
+  return lane.connections.get(next);
+}
+
+function mergePathClear(motion, car, lane, next) {
+  const connection = laneConnection(lane, next);
+  if (connection) {
+    for (let station = 0; station < connection.length; station += 1) {
+      if (motion.space.occupied(carGeometry(car, connection, station), car)) return false;
+    }
+  }
+  return !motion.space.occupied(carGeometry(car, next.path, 0), car);
+}
+
 function enterNext(motion, car, lane, station) {
   const node = motion.edges[car.edge].to;
   const owners = motion.nodes[node];
   if (owners?.delete(car) && !owners.size) motion.nodes[node] = null;
   car.connector = null;
+  car.merging = false;
   car.edge = car.next;
   car.lane = car.nextLane;
   car.next = -1;
@@ -370,7 +386,7 @@ function moveCar(motion, lane, car, front, dt) {
   const right = car.turn > TURN_THRESHOLD && car.turn < 2.65;
   const owners = distance > 45 ? null : motion.nodes[edge.to];
   const reserved = owners && [...owners].some(other => other !== car &&
-    !(car.edge === other.edge && car.next === other.next && car.lane !== other.lane &&
+    !(car.edge === other.edge && car.next === other.next && car.lane !== other.lane && !other.merging &&
       car.nextLane !== other.nextLane && Math.abs(car.turn) < TURN_THRESHOLD && Math.abs(other.turn) < TURN_THRESHOLD));
   const outgoing = car.next >= 0 ? motion.edges[car.next] : null;
   const next = outgoing ? laneAt(outgoing,car.nextLane) : null;
@@ -378,14 +394,24 @@ function moveCar(motion, lane, car, front, dt) {
   const frontGap = front && !front.connector && front.edge === car.edge && front.lane === car.lane
     ? Math.max(0, front.station - car.station - gapBetween(car, front)) : Infinity;
   const bodyInset = VEHICLE_TYPES[car.type].length / 2 + .28;
-  const stop = signal && edge.phase >= 0 && !car.committed ? lineStation(lane) - bodyInset
+  let stop = signal && edge.phase >= 0 && !car.committed ? lineStation(lane) - bodyInset
     : lane.path.length - Math.min(1.35,bodyInset*.41);
   if (right && state === "red" && car.station >= stop-.06 && car.speed <= .035) {
     car.approachWait = (car.approachWait ?? 0)+dt;
   }
   const redRight = right && state === "red" && outgoing?.crosswalk &&
     car.approachWait >= FULL_STOP_SECONDS && !blockedCrosswalk(motion,outgoing);
-  const wait = (state !== "green" && !redRight && !car.committed) || reserved || queueBlocks;
+  let wait = (state !== "green" && !redRight && !car.committed) || reserved || queueBlocks;
+  if (outgoing && outgoing.laneCount < edge.laneCount && !car.merging) {
+    // The converging paths can sweep through a neighboring lane's end. Hold
+    // vehicles upstream and give one car at a time access to that space.
+    stop = Math.min(stop, Math.max(lane.path.length * .31, lineStation(lane) - bodyInset));
+    if (!wait && !owners?.size && car.station >= stop - .12 && frontGap > .01 &&
+        mergePathClear(motion, car, lane, next)) {
+      car.merging = true;
+      (motion.nodes[edge.to] ??= new Set()).add(car);
+    } else wait = true;
+  }
   const crossingLimit = car.rightYield?.edge === car.edge ? remainingAtRightYield(motion,car,car.station,dt) : Infinity;
   const available = Math.min(frontGap,crossingLimit,wait ? Math.max(0, stop - car.station) : Infinity);
   const cruise = edge.speed * VEHICLE_TYPES[car.type].speed;
@@ -405,8 +431,7 @@ function moveCar(motion, lane, car, front, dt) {
     else car.speed = 0;
     return;
   }
-  if (!lane.connections.has(next)) lane.connections.set(next, connector(lane, next));
-  const connection = lane.connections.get(next);
+  const connection = laneConnection(lane, next);
   let beyond = station - lane.path.length;
   if (right && outgoing.crosswalk) {
     const connectionLength=connection?.length ?? 0;
@@ -439,7 +464,7 @@ function step(motion, dt, camera) {
   for (const car of motion.fleet) {
     const home = edges[car.home];
     const desired = profiles[home.district].vehicles_per_hour[motion.period] > car.threshold;
-    if (camera && !car.connector && car.active !== desired) {
+    if (camera && !car.connector && !car.merging && car.active !== desired) {
       if (car.active && Math.hypot(car.x - camera.x, car.z - camera.z) > RETIRE_RANGE) {
         car.active = false;
         motion.space.remove(car);

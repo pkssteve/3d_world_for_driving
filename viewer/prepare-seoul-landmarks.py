@@ -283,6 +283,9 @@ def main():
                     deleted[b["tile"]].update(b["faces"])
                 chosen = [{"shape":named(identity), "height":spec["maxLevels"]*spec["floorHeight"]}
                           for identity in footprints]
+            survey = spec.get("towerSurvey")
+            if survey is not None and len(chosen) != len(survey):
+                raise ValueError(f"{id_}: expected {len(survey)} surveyed towers, found {len(chosen)}")
             if not chosen:
                 report["residential"].append({"name":item["name"],"status":"No qualifying footprint"})
                 continue
@@ -307,6 +310,9 @@ def main():
                 tower = {"offset":[round(center.x-item["position"][0],2),round(center.y-item["position"][2],2)],
                     "ring":[[round(x-center.x,2),round(z-center.y,2)] for x,z in list(q.exterior.coords)[:-1]],
                     "height":height,"yaw":round(yaw,6),"levels":levels,"size":dimensions, "ground":0}
+                if survey:
+                    tower.update(survey[order])
+                    evidence = "documented"
                 item["towers"].append(tower)
                 levels_source.append(evidence)
                 if "tile" in b:

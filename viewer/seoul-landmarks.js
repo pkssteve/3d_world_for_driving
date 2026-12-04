@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { apartmentPlaque, civicLandmark } from "./seoul-civic-landmarks.js";
+import { munjeongFacade, munjeongWalls, munjeongView } from "./munjeong-geonyeong.js";
 
 const cube = new THREE.BoxGeometry(1, 1, 1);
 const stone = finish("#aba8a0"), lightStone = finish("#dbd2bf"), roof = finish("#34504f");
@@ -255,6 +256,7 @@ const BUILDERS = {
 };
 
 function residence(group, item, heightAt) {
+  const munjeong = item.id === "munjeong-geonyeong";
   const [walls, windows, accent] = item.palette.map(color => finish(color));
   const balconies = [], panes = [], dividers = [], shells = [];
   const flora = new THREE.Group();
@@ -266,11 +268,12 @@ function residence(group, item, heightAt) {
     shape.closePath();
     const { height:h, levels } = tower;
     const ground = heightAt(originX+x,originZ+z)-heightAt(originX,originZ);
-    apartmentPlaque(group,item,tower,x,ground,z);
+    if (!munjeong) apartmentPlaque(group,item,tower,x,ground,z);
     const geometry = new THREE.ExtrudeGeometry(shape, { depth:h+1, bevelEnabled:false });
     geometry.rotateX(-Math.PI/2);
     geometry.translate(x,ground-1,z);
     shells.push(geometry);
+    if (munjeong) continue;
     const crownHeight = crowns[item.crown] ?? 1.5;
     const [w,d] = tower.size;
     const top = block(group, accent, x, ground+h+crownHeight/2, z, w*.54,crownHeight,d*.53);
@@ -312,8 +315,12 @@ function residence(group, item, heightAt) {
       }
     }
   }
-  group.add(new THREE.Mesh(mergeGeometries(shells), walls));
+  group.add(new THREE.Mesh(mergeGeometries(shells), munjeong ? munjeongWalls : walls));
   for (const geometry of shells) geometry.dispose();
+  if (munjeong) {
+    munjeongFacade(group, item.towers, (x,z) => heightAt(originX+x,originZ+z)-heightAt(originX,originZ), repeatedBlocks);
+    return;
+  }
   repeatedBlocks(flora, windows, panes);
   repeatedBlocks(flora, accent, balconies);
   repeatedBlocks(flora, accent, dividers);
@@ -337,6 +344,7 @@ export function createSeoulLandmark(item, heightAt = () => 0) {
 }
 
 export function seoulLandmarkView(item) {
+  if (item.id === "munjeong-geonyeong") return munjeongView(item);
   const [x, , z] = item.position;
   const radius = item.viewDistance ?? Math.max(105, item.size[0] * 1.95);
   const angle = item.yaw + (item.viewAngle ?? .20);

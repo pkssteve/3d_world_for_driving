@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { advanceCityTraffic, approachLeftArrow, approachSignal, continuationLane, createCityTraffic } from "./city-traffic.js";
-import { roadPath } from "./traffic-motion.js";
-import { trafficFootprint, VEHICLE_TYPES } from "./traffic-footprints.js";
+import { roadPath, roadPose } from "./traffic-motion.js";
+import { footprintIndex, trafficFootprint, VEHICLE_TYPES } from "./traffic-footprints.js";
 
 function stoppedConnector() {
   const points = [[0, -45], [0, 0], [0, 29], [0, 86]];
@@ -78,6 +78,40 @@ test("Turns land in the correct directional lane for each road convention", () =
   assert.equal(continuationLane(twoWay, oneWay, 2, -Math.PI/2),2);
   assert.equal(continuationLane(twoWay, oneWay, 0, Math.PI/2),0);
   assert.equal(continuationLane(oneWay, twoWay, 0, .02),2);
+});
+
+test("All four approach lanes clear the surveyed three-lane merge without overlapping", () => {
+  // Relative coordinates from the reported Songpa merge. Both inner lanes share
+  // the same exit lane and the inside connector crosses the adjacent lane end.
+  const data = {
+    nodes: [[0,0,-1],[9.57,12.89,-1],[54.8,77.43,-1]], signals:[],
+    profiles:[{vehicles_per_hour:[0,0,0,0]}],
+    edges:[
+      [0,1,-1,10,0,1,[[0,0],[5,14.14]],218842035,[1],4,-3.15],
+      [1,2,-1,10,0,1,[[7.19,14.98],[47.92,73.10]],1196780725,[2],3,-3.15],
+      [2,0,-1,10,0,1,[[62,80],[10,120],[-10,0]],1,[0]],
+    ],
+  };
+  const motion = createCityTraffic(data,"day");
+  for (let lane=0;lane<4;lane++){
+    const path=roadPath(data.edges[0][6]);
+    const pose=roadPose(path,4);
+    const x=pose.x+pose.dz*lane*3.15, z=pose.z-pose.dx*lane*3.15;
+    const car={seed:lane+1,type:lane===1?3:0,edge:0,home:0,lane,homeLane:lane,
+      station:4,threshold:0,active:true,speed:6,next:-1,turns:0,connector:null,x,z,heading:Math.atan2(pose.dx,pose.dz)};
+    motion.fleet.push(car);
+    motion.space.place(car,trafficFootprint(x,z,pose.dx,pose.dz,VEHICLE_TYPES[car.type]));
+  }
+  for(let tick=0;tick<80;tick++){
+    advanceCityTraffic(motion,.20);
+    const index=footprintIndex();
+    for (const car of motion.fleet) {
+      assert.equal(index.occupied(car.footprint,car),false);
+      index.place(car,car.footprint);
+    }
+  }
+  assert.ok(motion.fleet.every(car=>car.edge!==0));
+  assert.equal(motion.nodes[1],null);
 });
 
 test("Korean signal sequence separates through green from the protected arrow", () => {
