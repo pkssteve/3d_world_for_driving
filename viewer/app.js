@@ -8,6 +8,7 @@ import { attachCityOverview, cityViewPose, DETAIL_ALTITUDE } from "./city-overvi
 import { lotteTowerView, lotteWorldTower } from "./lotte-world-tower.js";
 import { decodeRelief, placeOnTerrain, terrainLayer } from "./ground-relief.js";
 import { createSeoulLandmark, retainSkylineDetail, seoulLandmarkView } from "./seoul-landmarks.js";
+import { parseMapCoordinates } from "./coordinates.js";
 import { transitLayer } from "./transit-layer.js";
 
 const el = id => document.getElementById(id);
@@ -407,8 +408,7 @@ select.value = districtName;
 function updateMap() {
   const x = mapX(position.x);
   const y = mapY(position.z);
-  const match = sceneData.districts.find(district => map.isPointInPath(districtPaths.get(district.name), x, y, "evenodd"));
-  headingDistrict = match?.name ?? "서울시 경계";
+  headingDistrict = districtAtPixel(x, y) ?? "서울시 경계";
   map.clearRect(0, 0, width, height);
   map.fillStyle = "#1a2c29";
   map.fillRect(0, 0, width, height);
@@ -439,6 +439,13 @@ function updateMap() {
   viewport.dataset.yaw = yaw.toFixed(3);
   viewport.dataset.pitch = pitch.toFixed(3);
   updateTrafficStatus();
+}
+
+function districtAtPixel(x, y) {
+  for (const [name, path] of districtPaths) {
+    if (map.isPointInPath(path, x, y, "evenodd")) return name;
+  }
+  return undefined;
 }
 
 function updateTrafficStatus() {
@@ -534,6 +541,27 @@ landmarkSelect.addEventListener("change", () => {
   const item = landmarks.find(entry => entry.id === landmarkSelect.value);
   if (item) centerDistrict(item.district, undefined, seoulLandmarkView(item));
   else if (landmark?.id === landmarkSelect.value) centerDistrict(landmark.district, undefined, lotteTowerView(landmark));
+});
+const coordinateInput = el("coordinate-input");
+const coordinateStatus = el("coordinate-status");
+coordinateInput.addEventListener("input", () => { coordinateStatus.textContent = ""; });
+el("coordinate-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const point = parseMapCoordinates(coordinateInput.value);
+  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.z) ||
+      (point.y !== undefined && !Number.isFinite(point.y))) {
+    coordinateStatus.textContent = "X와 Z를 숫자로 입력해 주세요.";
+    return;
+  }
+  const district = districtAtPixel(mapX(point.x), mapY(point.z));
+  if (!district) {
+    coordinateStatus.textContent = "서울 지도 범위 내 좌표를 입력해 주세요.";
+    return;
+  }
+  const height = point.y === undefined ? 3 : THREE.MathUtils.clamp(point.y - groundAt(point.x, point.z) + 2.7, 3, 12000);
+  coordinateStatus.textContent = "";
+  el("coordinate-jump").open = false;
+  centerDistrict(district, undefined, { position: [point.x, height, point.z], yaw, pitch: -.22 });
 });
 
 function isField(element) {
@@ -755,12 +783,8 @@ mapCanvas.addEventListener("click", event => {
   const rect = mapCanvas.getBoundingClientRect();
   const x = (event.clientX - rect.left) * width / rect.width;
   const y = (event.clientY - rect.top) * height / rect.height;
-  for (const [name, path] of districtPaths) {
-    if (map.isPointInPath(path, x, y, "evenodd")) {
-      centerDistrict(name);
-      break;
-    }
-  }
+  const district = districtAtPixel(x, y);
+  if (district) centerDistrict(district);
 });
 
 function tickMovement(delta, tapped = null) {

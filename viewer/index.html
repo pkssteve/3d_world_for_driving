@@ -51,6 +51,16 @@
       <select id="landmark-select" class="maneuver" aria-label="랜드마크로 이동" hidden>
         <option value="">랜드마크 선택</option>
       </select>
+      <details class="coordinate-jump" id="coordinate-jump">
+        <summary>좌표로 이동</summary>
+        <form id="coordinate-form">
+          <label for="coordinate-input">X, Y, Z 또는 X, Z</label>
+          <input id="coordinate-input" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="X 8716, Z 4185.26" required>
+          <button type="submit">이동</button>
+          <output id="coordinate-status" aria-live="polite"></output>
+        </form>
+      </details>
     </aside>
     <aside class="control-panel" aria-label="조작 및 지도 레이어">
       <details open>

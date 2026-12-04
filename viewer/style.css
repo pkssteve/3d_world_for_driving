@@ -60,6 +60,19 @@ h1 { font-size: clamp(17px, 3vw, 22px); font-weight: 760; line-height: 1.15; mar
 .map-heading, .map-controls { display: flex; align-items: center; justify-content: space-between; }
 .map-heading { font-size: 12px; }
 .map-heading span { color: var(--muted); font-size: 10px; }
+.coordinate-jump { margin-top: 8px; font-size: 12px; }
+.coordinate-jump summary { min-height: 32px; padding-block: 8px; cursor: pointer; }
+.coordinate-jump form { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; }
+.coordinate-jump label, .coordinate-jump output { grid-column: 1 / -1; color: var(--muted); }
+.coordinate-jump output:empty { display: none; }
+.coordinate-jump input {
+  min-width: 0; min-height: 34px; padding: 5px 8px; border: 1px solid var(--hairline);
+  background: var(--surface); border-radius: 7px; color: inherit; font: inherit;
+}
+@media (any-pointer: coarse) {
+  .coordinate-jump button, .coordinate-jump input { min-height: 44px; }
+  .coordinate-jump input { font-size: 16px; }
+}
 #minimap { width: 100%; display: block; aspect-ratio: 296 / 216; margin: 5px 0 8px; }
 .map-controls { gap: 7px; }
 .map-controls button { flex: 1; font-size: 11px; padding-inline: 4px; min-height: 29px; }
