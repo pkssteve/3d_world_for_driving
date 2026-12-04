@@ -658,17 +658,17 @@ Model 3 기준 차량의 질량 1,845kg과 바퀴 설정은 12회 모두 같았�
 | 원본 모래내로 | 2.183m/s² | 2.617m/s² | 0.435m/s² |
 | 내리막 −5.687% | 1.905m/s² | 2.346m/s² | 0.441m/s² |
 
-회생제동에는 모델 저장소의 신호를 그대로 사용했습니다. 차량 속도가 2m/s 이상일 때
+회생제동에는 공용 차량 환경의 페달 명령을 사용합니다. 차량 속도가 2m/s 이상일 때
 기준 종감속 명령은 0.8m/s²이며 마찰 브레이크는 0입니다. 표에는 물리 엔진에서 읽은
 실제 속도 변화를 표시했습니다. `mapo-moraenae-native-grade-regeneration.zip`에
 시험 XODR과 원본 속도 및 명령 기록을 넣었습니다.
 `bcdb7e96a51353da1feb4935fae78cc750b2acdf80c0954b0f537a03c7cc5a7f`
-[모델 저장소](https://github.com/pkssteve/auto_driving)
+[차량 환경](vehicle-simulation.md)
 
 ```bash
 python scripts/seoul/smoke-mapo-pedestrian.py --generate-only --port 2726 \
   --opendrive out/moraenae-native/Moraenae-grade-dose-world.xodr --cache out/moraenae-generate-cache
-PYTHONPATH=/path/to/auto_driving python scripts/seoul/smoke-mapo-grade-regeneration.py \
+PYTHONPATH=. python scripts/seoul/smoke-mapo-grade-regeneration.py \
   --port 2726 --cache out/moraenae-probe-cache --opendrive out/moraenae-native/Moraenae-grade-dose-world.xodr \
   --fixture out/moraenae-native/grade-dose-roads.json --report out/moraenae-native-result.json
 ```

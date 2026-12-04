@@ -65,7 +65,24 @@ python scripts/seoul/smoke-pilot.py --port 2000 --xodr out/traffic/SangamDMC.xod
 0개였습니다. Unreal에서 컴파일한 전체 FBX 장면의 통합 주행은 별도로
 검증해야 합니다. [도로 표면 검증 결과](docs/road-surface-audit.json)
 
-주행 모델과 카메라 기반 3D 재구성은 별도 저장소에서 관리합니다.
+## 차량 물리와 조작
+
+`seoul_driving_env`는 CARLA에서 수동 주행과 모델 주행에 같은 차량, 카메라,
+조향·엑셀·브레이크 적용 경로를 제공합니다. 전기모터, 회생제동,
+타이어·브레이크 열, 배터리·냉난방과 등화 상태도 이 패키지에서 계산합니다.
+CARLA 0.9.15 서버가 실행 중일 때 환경 저장소에서 다음과 같이 수동 주행을 시작합니다.
+
+```bash
+python -m pip install -e '.[carla]'
+python -m seoul_driving_env.manual --town Town04 --carla-port 2000 --output out/manual-01
+```
+
+같은 머신에서 `http://127.0.0.1:8765`를 열고 W/A/S/D 또는 화면 버튼을 사용합니다.
+운전석에서 녹화를 켜면 관측, 사람이 요청한 조작과 차량 물리 상태를 동일한
+시뮬레이션 틱에 맞춰 저장합니다. 이 콘솔은 CARLA에서 실행합니다.
+[녹화 형식과 전기차 검증](docs/vehicle-simulation.md)
+
+주행 정책, 학습용 보상과 교사, 카메라 기반 3D 재구성은 모델 저장소에서 관리합니다.
 [auto_driving](https://github.com/pkssteve/auto_driving)
 
 ## 데이터 출처

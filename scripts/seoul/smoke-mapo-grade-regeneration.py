@@ -8,7 +8,7 @@ from pathlib import Path
 from time import sleep
 
 import carla
-from avlab.longitudinal import blend_pedals
+from seoul_driving_env.longitudinal import blend_pedals
 
 from _output import write_json
 
