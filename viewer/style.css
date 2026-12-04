@@ -27,6 +27,12 @@ button:hover, button:focus-visible, select:focus-visible {
 }
 .viewport { outline: none; cursor: grab; }
 .viewport.dragging { cursor: grabbing; }
+.picked-coordinate {
+  position: absolute; right: 14px; bottom: 48px; z-index: 2; pointer-events: none;
+  padding: 8px 11px; border: 1px solid var(--hairline); border-radius: 7px;
+  color: #edf5f2; background: var(--surface); font: 12px ui-monospace, monospace;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
 .topbar {
   position: absolute; inset: 0 0 auto; min-height: 66px; display: flex; align-items: center;
   justify-content: space-between; gap: 14px; padding: 10px 20px;

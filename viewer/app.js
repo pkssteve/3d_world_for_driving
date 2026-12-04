@@ -28,6 +28,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color("#c4d9de");
 scene.fog = new THREE.Fog("#c4d9de", 1250, 5100);
 const camera = new THREE.PerspectiveCamera(62, 1, .9, 45000);
+const coordinateReadout = el("picked-coordinate");
+const coordinateRay = new THREE.Raycaster();
 const mapCanvas = el("minimap");
 const map = mapCanvas.getContext("2d");
 const select = el("district");
@@ -550,6 +552,26 @@ function clearInput() {
 window.addEventListener("blur", clearInput);
 document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 
+function showPickedCoordinate(clientX, clientY) {
+  const bounds = viewport.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  scene.updateMatrixWorld(true);
+  camera.updateMatrixWorld(true);
+  coordinateRay.setFromCamera(new THREE.Vector2(
+    (clientX-bounds.left)/bounds.width*2-1,
+    1-(clientY-bounds.top)/bounds.height*2,
+  ), camera);
+  const surfaces = [];
+  scene.traverseVisible(object => {
+    if (object.isMesh && !object.isInstancedMesh) surfaces.push(object);
+  });
+  const hit = coordinateRay.intersectObjects(surfaces,false)[0];
+  if (!hit) return;
+  const { x,y,z } = hit.point;
+  coordinateReadout.textContent = `3D 좌표 · X ${x.toFixed(2)} · Y ${y.toFixed(2)} · Z ${z.toFixed(2)}m`;
+  coordinateReadout.hidden = false;
+}
+
 viewport.addEventListener("pointerdown", event => {
   if (event.button !== 0 || (dragging && event.pointerType !== "touch")) return;
   toggleMap(false);
@@ -563,7 +585,7 @@ viewport.addEventListener("pointerdown", event => {
       return;
     }
   }
-  dragging = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  dragging = { id: event.pointerId, x: event.clientX, y: event.clientY, distance: 0 };
   viewport.classList.add("dragging");
 });
 
@@ -588,6 +610,7 @@ viewport.addEventListener("pointermove", event => {
     }
   }
   if (dragging?.id !== event.pointerId) return;
+  dragging.distance += Math.hypot(event.clientX-dragging.x,event.clientY-dragging.y);
   yaw -= (event.clientX - dragging.x) * .004;
   pitch = THREE.MathUtils.clamp(pitch + (event.clientY - dragging.y) * .0035, -1.48, 1.48);
   dragging.x = event.clientX;
@@ -603,11 +626,14 @@ for (const type of ["pointercancel", "pointerup", "lostpointercapture"]) {
     }
     if (wasTouch && touchPointers.size === 1) {
       const [id, point] = touchPointers.entries().next().value;
-      dragging = { id, ...point };
+      dragging = { id, ...point, distance: 0 };
       pinchSpan = 0;
       return;
     }
     if (!wasTouch && dragging?.id !== event.pointerId) return;
+    if (type === "pointerup" && event.pointerType === "mouse" && dragging?.distance <= 4) {
+      showPickedCoordinate(event.clientX,event.clientY);
+    }
     dragging = null;
     pinchSpan = 0;
     viewport.classList.remove("dragging");

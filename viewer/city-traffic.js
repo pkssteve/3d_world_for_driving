@@ -10,6 +10,7 @@ const FULL_RATE_RANGE = VEHICLE_RANGE + 220;
 const GAP = 7.3;
 const STEP = .20;
 const STOP_LINE_INSET = 4.6;
+const TURN_THRESHOLD = .70;
 
 export function seoulTrafficPeriod(date = new Date()) {
   const hour = Math.floor(date.getTime() / 3600000 + 9) % 24;
@@ -135,11 +136,19 @@ function loadTurns(edges, edge) {
   edge.options = edge.next.map(id => {
     const other = edges[id], b = other.startPose;
     const dot = a.dx * b.dx + a.dz * b.dz;
+    const cross = a.dx * b.dz - a.dz * b.dx;
+    const turn = Math.atan2(cross, dot);
     return { id, weight: (dot > .90 ? 6 : dot > .32 ? 2 : 1) * (other.way === edge.way ? 1.9 : 1)
-      * (.45 + other.weight), turn: Math.acos(Math.max(-1, Math.min(1, dot))) };
+      * (.45 + other.weight), turn };
   });
-  edge.weightTotal = edge.options.reduce((sum, row) => sum + row.weight, 0);
   if (!edge.options.length) throw new Error("A traffic route has no supported onward edge.");
+  edge.turnsByLane = Array.from({ length: edge.laneCount }, (_, lane) => {
+    const inner = laneFromInner(edge, lane);
+    const choices = edge.options.filter(({ turn }) => Math.abs(turn) <= TURN_THRESHOLD ||
+      (turn < 0 ? inner === 0 : inner === edge.laneCount - 1));
+    const available = choices.length ? choices : edge.options;
+    return { available, total: available.reduce((sum, row) => sum + row.weight, 0) };
+  });
 }
 
 function makeFleet(edges, profiles, period, density, space) {
@@ -193,12 +202,13 @@ export function setCityTrafficPeriod(motion, period) {
 }
 
 function chooseTurn(car, edge) {
-  let pick = random(car.seed + ++car.turns * 145819) * edge.weightTotal;
-  for (const next of edge.options) {
+  const { available, total } = edge.turnsByLane[car.lane];
+  let pick = random(car.seed + ++car.turns * 145819) * total;
+  for (const next of available) {
     pick -= next.weight;
     if (pick < 0) return next;
   }
-  return edge.options.at(-1);
+  return available.at(-1);
 }
 
 function enqueue(motion, lane, car) {
@@ -206,11 +216,15 @@ function enqueue(motion, lane, car) {
   motion.occupied.add(lane);
 }
 
-function nextLaneIndex(edge, next, lane) {
-  // A negative interval means the first path is the outside lane.
-  const fromInner = edge.laneSpacing < 0 ? edge.laneCount - 1 - lane : lane;
-  const laneFromInner = Math.min(next.laneCount - 1, fromInner);
-  return next.laneSpacing < 0 ? next.laneCount - 1 - laneFromInner : laneFromInner;
+function laneFromInner(edge, lane) {
+  return edge.laneSpacing < 0 ? edge.laneCount - 1 - lane : lane;
+}
+
+export function continuationLane(edge, next, lane, turn) {
+  // Both conventions store only lanes in the edge's direction of travel.
+  const ordinal = turn < -TURN_THRESHOLD ? 0 : turn > TURN_THRESHOLD ? next.laneCount - 1
+    : Math.min(next.laneCount - 1, laneFromInner(edge, lane));
+  return laneFromInner(next, ordinal);
 }
 
 function gapBetween(car, other) {
@@ -234,7 +248,7 @@ function enterNext(motion, car, lane, station) {
 function moveThroughJunction(car, motion, dt) {
   const next = motion.edges[car.next], lane = laneAt(next, car.nextLane);
   const cruise = next.speed * VEHICLE_TYPES[car.type].speed;
-  const limit = car.turn > .70 ? Math.min(cruise, 6.6) : cruise;
+  const limit = Math.abs(car.turn) > TURN_THRESHOLD ? Math.min(cruise, 6.6) : cruise;
   car.speed += Math.max(-4.4 * dt, Math.min(2.8 * dt, limit - car.speed));
   const distance = car.speed * dt;
   const station = car.station + distance;
@@ -261,13 +275,13 @@ function moveCar(motion, lane, car, front, dt) {
     const choice = chooseTurn(car, edge);
     car.next = choice.id;
     car.turn = choice.turn;
-    car.nextLane = nextLaneIndex(edge, motion.edges[car.next], car.lane);
+    car.nextLane = continuationLane(edge, motion.edges[car.next], car.lane, car.turn);
   }
   const green = distance > 45 || approachSignal(signal, edge.phase, motion.clock, motion.legacySignals) === "green";
   const owners = distance > 45 ? null : motion.nodes[edge.to];
   const reserved = owners && [...owners].some(other => other !== car &&
     !(car.edge === other.edge && car.next === other.next && car.lane !== other.lane &&
-      car.nextLane !== other.nextLane && car.turn < .70 && other.turn < .70));
+      car.nextLane !== other.nextLane && Math.abs(car.turn) < TURN_THRESHOLD && Math.abs(other.turn) < TURN_THRESHOLD));
   const next = car.next >= 0 ? laneAt(motion.edges[car.next], car.nextLane) : null;
   const queueBlocks = next?.queue.some(other => other.station < gapBetween(car, other) + 1.2);
   const wait = (!green && !car.committed) || reserved || queueBlocks;
@@ -278,7 +292,8 @@ function moveCar(motion, lane, car, front, dt) {
     : lane.path.length - Math.min(1.35,bodyInset*.41);
   const available = Math.min(frontGap, wait ? Math.max(0, stop - car.station) : Infinity);
   const cruise = edge.speed * VEHICLE_TYPES[car.type].speed;
-  const turnLimit = car.turn > .70 ? Math.sqrt(6.6 ** 2 + Math.max(0, distance - 3) * 6.2) : Infinity;
+  const turnLimit = Math.abs(car.turn) > TURN_THRESHOLD
+    ? Math.sqrt(6.6 ** 2 + Math.max(0, distance - 3) * 6.2) : Infinity;
   const target = Math.min(cruise, turnLimit, Math.sqrt(Math.max(0, available) * 6.4));
   car.speed += Math.max(-4.4 * dt, Math.min(2.8 * dt, target - car.speed));
   const increment = Math.min(car.speed * dt, available);

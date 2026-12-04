@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { advanceCityTraffic, createCityTraffic } from "./city-traffic.js";
+import { advanceCityTraffic, continuationLane, createCityTraffic } from "./city-traffic.js";
 import { roadPath } from "./traffic-motion.js";
 import { trafficFootprint, VEHICLE_TYPES } from "./traffic-footprints.js";
 
@@ -69,6 +69,16 @@ for (const signal of ["yellow","red"]) {
     assert.equal(car.speed,0);
   });
 }
+
+test("Turns land in the correct directional lane for each road convention", () => {
+  const twoWay = { laneCount:3, laneSpacing:3.2 };
+  const oneWay = { laneCount:3, laneSpacing:-3.2 };
+  assert.equal(continuationLane(twoWay, twoWay, 2, -Math.PI/2),0);
+  assert.equal(continuationLane(twoWay, twoWay, 0, Math.PI/2),2);
+  assert.equal(continuationLane(twoWay, oneWay, 2, -Math.PI/2),2);
+  assert.equal(continuationLane(twoWay, oneWay, 0, Math.PI/2),0);
+  assert.equal(continuationLane(oneWay, twoWay, 0, .02),2);
+});
 for (const signal of ["yellow","red"]) {
   test(`A vehicle that entered on green clears the junction on ${signal}`, () => {
     const {motion,car} = approachingSignal(signal,true);
