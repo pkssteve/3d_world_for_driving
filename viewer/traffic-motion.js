@@ -26,6 +26,50 @@ export function roadPose(path, distance, direction = 1, side = 0) {
            z: a[1] + (b[1] - a[1]) * fraction + dx * side, dx, dz };
 }
 
+export function nearestDistrictTraffic(sites, district, x, z) {
+  let nearest;
+  let distance = Infinity;
+  for (const site of sites) {
+    if (site.district !== district) continue;
+    const candidate = Math.hypot(site.center[0] - x, site.center[1] - z);
+    if (candidate >= distance) continue;
+    nearest = site;
+    distance = candidate;
+  }
+  return nearest;
+}
+
+export function signalPostPose(site, crossing, direction) {
+  const { dx, dz } = crossing;
+  const firstEndOnRight = (-dz * (site.walk[0][0] - crossing.x) +
+    dx * (site.walk[0][1] - crossing.z)) * direction > 0;
+  const [endX, endZ] = site.walk[firstEndOnRight ? 0 : 1];
+  let x = endX - dx * direction * 1.1;
+  let z = endZ - dz * direction * 1.1;
+  if (direction === 1 && Math.hypot(site.mount[0] - x, site.mount[1] - z) < 3) {
+    [x, z] = site.mount;
+  }
+  return { x, z, heading: Math.atan2(-dx * direction, -dz * direction) };
+}
+
+export function trafficView(site) {
+  const crossing = roadPose(roadPath(site.path), site.crossStation);
+  const post = signalPostPose(site, crossing, 1);
+  const toRoadX = crossing.x - post.x;
+  const toRoadZ = crossing.z - post.z;
+  const towardRoad = Math.min(.8, 4 / Math.max(1, Math.hypot(toRoadX, toRoadZ)));
+  const x = post.x + toRoadX * towardRoad - crossing.dx * 16;
+  const z = post.z + toRoadZ * towardRoad - crossing.dz * 16;
+  const targetX = post.x + toRoadX * .28;
+  const targetZ = post.z + toRoadZ * .28;
+  const height = 3.4;
+  return {
+    position: [x, height, z],
+    yaw: Math.atan2(targetX - x, z - targetZ),
+    pitch: Math.atan2(3.2 - height, Math.hypot(targetX - x, targetZ - z)),
+  };
+}
+
 export function createMotion(site) {
   const path = roadPath(site.path);
   const walkLength = Math.hypot(site.walk[1][0] - site.walk[0][0], site.walk[1][1] - site.walk[0][1]);

@@ -23,6 +23,10 @@
       <button type="button" id="home" title="선택한 구의 시작 지점으로 돌아가기">위치 초기화</button>
     </div>
   </header>
+  <div class="traffic-panel">
+    <button id="traffic-focus" class="traffic-focus" type="button" hidden>신호 보기</button>
+    <span id="traffic-status" class="traffic-status" hidden></span>
+  </div>
   <div id="map-options" class="map-options">
     <aside class="map-panel" aria-label="서울 지도">
       <div class="map-heading"><strong>서울</strong><span>▲ 북</span></div>
@@ -31,7 +35,6 @@
         <button id="street" type="button">거리 시점</button>
         <button id="air" type="button">상공 시점</button>
       </div>
-      <button id="traffic-focus" class="traffic-focus" type="button" hidden>교차로 이동</button>
     </aside>
     <aside class="control-panel" aria-label="조작 및 지도 레이어">
       <details open>
@@ -68,7 +71,6 @@
   <footer class="statusbar">
     <span class="position"><i aria-hidden="true"></i><strong id="location">상암동 · 마포구</strong><span class="height">높이 <b id="height">—</b></span></span>
     <span id="tile-status" class="tile-status">타일 불러오는 중</span>
-    <span id="traffic-status" class="traffic-status" hidden></span>
     <span class="sources"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a><span> · </span><a href="https://data.seoul.go.kr/" target="_blank" rel="noopener">서울 열린데이터광장</a></span>
   </footer>
 </main>

@@ -57,8 +57,21 @@ h1 { font-size: clamp(17px, 3vw, 22px); font-weight: 760; line-height: 1.15; mar
 #minimap { width: 100%; display: block; aspect-ratio: 296 / 216; margin: 5px 0 8px; }
 .map-controls { gap: 7px; }
 .map-controls button { flex: 1; font-size: 11px; padding-inline: 4px; min-height: 29px; }
-.traffic-focus { width: 100%; margin-top: 8px; font-weight: 670; }
-.traffic-status { color: var(--accent); }
+.traffic-panel {
+  position: absolute; z-index: 1; top: 81px; left: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: none;
+}
+.traffic-focus { pointer-events: auto; font-weight: 670; }
+.traffic-status {
+  display: flex; align-items: center; gap: 7px; padding: 7px 9px;
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: 7px; font-size: 12px;
+}
+.traffic-status::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--signal-color);
+}
+.traffic-status[data-signal="red"] { --signal-color: #ff675a; }
+.traffic-status[data-signal="yellow"] { --signal-color: #ffcd51; }
+.traffic-status[data-signal="green"] { --signal-color: #64ed8b; }
 .control-panel { bottom: 54px; left: 14px; width: 198px; font-size: 12px; }
 summary { font-weight: 670; padding: 2px; }
 .controls { display: grid; gap: 6px; margin-top: 10px; }
@@ -145,6 +158,10 @@ input[type=checkbox] { accent-color: #9cdbac; margin: 0 2px 0 0; }
   }
   .map-options .control-panel details { display: none; }
   .map-controls button { font-size: 14px; min-height: 44px; }
+  .traffic-panel {
+    top: calc(64px + env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+  }
   .traffic-focus { min-height: 44px; }
   .layers { gap: 16px; font-size: 14px; }
   .layers label { min-height: 44px; }

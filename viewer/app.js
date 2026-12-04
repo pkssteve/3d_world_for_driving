@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { roadPose, roadPath } from "./traffic-motion.js";
+import { nearestDistrictTraffic, trafficView } from "./traffic-motion.js";
 import { trafficLayer, treeLayer } from "./streetscape.js";
 
 const el = id => document.getElementById(id);
@@ -30,6 +30,7 @@ const trafficStatus = el("traffic-status");
 const trafficOption = el("show-traffic");
 const trafficLabels = { red: "차량 정지", yellow: "차량 황색", green: "차량 통행" };
 trafficButton.hidden = el("traffic-option").hidden = !sites.length;
+traffic.visible = trafficOption.checked;
 el("tree-option").hidden = !Object.values(sceneData.tiles).some(tile => tile.trees);
 const controlledKeys = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE",
@@ -251,10 +252,21 @@ function updateMap() {
 function updateTrafficStatus() {
   const nearest = traffic.closest;
   trafficStatus.hidden = !nearest || !trafficOption.checked;
-  if (trafficStatus.hidden) return;
+  if (trafficStatus.hidden) {
+    delete viewport.dataset.signal;
+    return;
+  }
   const { motion } = nearest;
-  trafficStatus.textContent = `교통 모의 · ${trafficLabels[motion.signal]}${motion.walkSignal ? " · 보행 횡단" : ""}`;
+  trafficStatus.dataset.signal = motion.signal;
+  trafficStatus.textContent = `모의 신호 · ${trafficLabels[motion.signal]} · ${motion.walkSignal ? "보행 횡단" : "보행 대기"}`;
   viewport.dataset.signal = motion.signal;
+}
+
+function aimAtTraffic(site) {
+  const view = trafficView(site);
+  position.set(...view.position);
+  yaw = view.yaw;
+  pitch = view.pitch;
 }
 
 function centerDistrict(name) {
@@ -265,6 +277,8 @@ function centerDistrict(name) {
   position.set(...(name === "마포구" ? sceneData.start : district.position));
   yaw = .55;
   pitch = -.36;
+  const site = nearestDistrictTraffic(sites, districtName, position.x, position.z);
+  if (site && trafficOption.checked) aimAtTraffic(site);
   hasLoaded = false;
   loading.classList.remove("error");
   el("loading-text").textContent = `${name} 주변 타일을 불러오는 중`;
@@ -381,14 +395,9 @@ trafficOption.addEventListener("change", () => {
   dirty = true;
 });
 trafficButton.addEventListener("click", () => {
-  const nearby = sites.filter(site => site.district === districtName);
-  if (!nearby.length) return;
-  const distance = site => Math.hypot(site.center[0] - position.x, site.center[1] - position.z);
-  const site = nearby.sort((a, b) => distance(a) - distance(b))[0];
-  const pose = roadPose(roadPath(site.path), site.crossStation - 19, 1, 2.5);
-  position.set(pose.x, 6.8, pose.z);
-  yaw = Math.atan2(site.center[0] - pose.x, pose.z - site.center[1]);
-  pitch = -.22;
+  const site = nearestDistrictTraffic(sites, districtName, position.x, position.z);
+  if (!site) return;
+  aimAtTraffic(site);
   trafficOption.checked = true;
   traffic.visible = true;
   toggleMap(false);
@@ -460,8 +469,7 @@ function main() {
   };
   new ResizeObserver(resize).observe(viewport);
   resize();
-  updateTiles();
-  updateMap();
+  centerDistrict(districtName);
   let lastFrame = performance.now();
   renderer.setAnimationLoop(now => {
     const elapsed = Math.min((now - lastFrame) / 1000, .05);

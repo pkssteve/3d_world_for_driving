@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { advanceMotion, createMotion, roadPose } from "./traffic-motion.js";
+import { advanceMotion, createMotion, roadPose, signalPostPose } from "./traffic-motion.js";
 
 const cube = new THREE.BoxGeometry(1, 1, 1);
 const cylinder = new THREE.CylinderGeometry(1, 1, 1, 10);
@@ -64,10 +64,12 @@ function trafficPost(x, z, heading) {
   const root = new THREE.Group();
   root.position.set(x, .03, z);
   root.rotation.y = heading;
-  piece(root, cylinder, pole, [.09, 4.48, .09], [0, 2.24, 0]);
-  piece(root, cube, dark, [.52, 1.15, .30], [0, 4.77, 0]);
+  const arm = 3.8;
+  piece(root, cylinder, pole, [.09, 4.89, .09], [0, 2.445, 0]);
+  piece(root, cube, pole, [arm, .105, .105], [-arm / 2, 4.89, 0]);
+  piece(root, cube, dark, [.70, 1.50, .30], [-arm, 4.89, 0]);
   const heads = Object.keys(lamps).map((color, i) =>
-    piece(root, cylinder, bright[color], [.138, .053, .138], [0, 5.11 - i * .34, .175]));
+    piece(root, cylinder, bright[color], [.20, .065, .20], [-arm, 5.35 - i * .46, .181]));
   for (const head of heads) head.rotation.x = Math.PI / 2;
   piece(root, cube, dark, [.44, .50, .25], [0, 2.64, .02]);
   const walk = piece(root, cube, bright.red, [.27, .32, .06], [0, 2.64, .18]);
@@ -87,17 +89,10 @@ function decorateIntersection(site, index) {
     root.add(actor.group);
     return actor;
   });
-  const tr = roadPose(motion.path, site.crossStation);
-  const posts = [1, -1].map((direction, i) => {
-    const firstOnRight = (-tr.dz * (site.walk[0][0] - tr.x) + tr.dx * (site.walk[0][1] - tr.z)) * direction > 0;
-    const end = site.walk[firstOnRight ? 0 : 1];
-    const x = end[0] - tr.dx * direction * 1.1;
-    const z = end[1] - tr.dz * direction * 1.1;
-    const post = trafficPost(x, z, Math.atan2(-tr.dx * direction, -tr.dz * direction));
-    if (i === 0 && Math.hypot(site.mount[0] - x, site.mount[1] - z) < 3) {
-      post.root.position.x = site.mount[0];
-      post.root.position.z = site.mount[1];
-    }
+  const crossing = roadPose(motion.path, site.crossStation);
+  const posts = [1, -1].map(direction => {
+    const { x, z, heading } = signalPostPose(site, crossing, direction);
+    const post = trafficPost(x, z, heading);
     root.add(post.root);
     return post;
   });
