@@ -1,0 +1,79 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { advanceCityTraffic, createCityTraffic } from "./city-traffic.js";
+import { roadPath } from "./traffic-motion.js";
+import { trafficFootprint, VEHICLE_TYPES } from "./traffic-footprints.js";
+
+function stoppedConnector() {
+  const points = [[0, -45], [0, 0], [0, 29], [0, 86]];
+  const data = {
+    nodes: points.map(([x,z]) => [x,z,-1]), signals: [],
+    profiles: [{ vehicles_per_hour:[0,0,0,0] }],
+    edges: [
+      [0,1,-1,13.9,0,1,[points[0],points[1]],10,[1]],
+      [1,3,-1,13.9,0,1,[points[2],points[3]],10,[2]],
+      [3,0,-1,13.9,0,1,[points[3],points[0]],11,[0]],
+    ],
+  };
+  const motion = createCityTraffic(data,"day");
+  const car = { seed:1, type:0, edge:0, home:0, lane:0, homeLane:0, station:0, threshold:0,
+    active:true, speed:0, next:1, nextLane:0, turn:0, turns:0, x:0, z:0, heading:0,
+    connector:roadPath([points[1], points[2]]) };
+  motion.nodes[1] = new Set([car]);
+  motion.fleet.push(car);
+  motion.space.place(car,trafficFootprint(0,0,0,1,VEHICLE_TYPES[0]));
+  return { motion, car };
+}
+
+test("A cleared green junction restores a stopped vehicle to road speed", () => {
+  const { motion, car } = stoppedConnector();
+  advanceCityTraffic(motion,5.01);
+  assert.equal(car.edge,1);
+  assert.equal(car.connector,null);
+  assert.ok(car.z>35);
+  assert.equal(car.speed,13.9);
+  assert.equal(motion.nodes[1],null);
+});
+
+test("Acceleration through a green junction still respects vehicle clearance", () => {
+  const { motion, car } = stoppedConnector();
+  motion.space.place({}, trafficFootprint(0,10,0,1,VEHICLE_TYPES[0]));
+  advanceCityTraffic(motion,5.01);
+  assert.ok(car.z<5.54);
+  assert.ok(car.z>4);
+  assert.equal(car.speed,0);
+});
+
+function approachingSignal(state, committed = false) {
+  const { motion, car } = stoppedConnector();
+  motion.data.nodes[1][2] = 0;
+  motion.data.signals.push([0,0,2,[],0,0,0]);
+  motion.edges[0].phase = 0;
+  motion.legacySignals = [{signal:state}];
+  motion.nodes[1] = null;
+  car.connector = null;
+  car.committed = committed;
+  car.station = committed ? 43.5 : 26;
+  car.z = car.station-45;
+  car.speed = 11;
+  motion.space.place(car,trafficFootprint(0,car.z,0,1,VEHICLE_TYPES[0]));
+  return {motion,car};
+}
+
+for (const signal of ["yellow","red"]) {
+  test(`The bumper stays behind the stop line on ${signal}`, () => {
+    const {motion,car} = approachingSignal(signal);
+    advanceCityTraffic(motion,5.01);
+    assert.equal(car.edge,0);
+    assert.ok(car.z+VEHICLE_TYPES[0].length/2 <= -4.6);
+    assert.equal(car.speed,0);
+  });
+}
+for (const signal of ["yellow","red"]) {
+  test(`A vehicle that entered on green clears the junction on ${signal}`, () => {
+    const {motion,car} = approachingSignal(signal,true);
+    advanceCityTraffic(motion,5.01);
+    assert.equal(car.edge,1);
+    assert.ok(car.z>38);
+  });
+}

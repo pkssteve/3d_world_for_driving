@@ -127,12 +127,13 @@ is the next position source. The generator estimates a head for any eligible
 unmatched inbound direction and omits unobserved junctions with two narrow street
 axes. The generated signal cycle and inferred positions are simulation data.
 
-The worker samples regional traffic demand at 18% of estimated one-lane
-occupancy. It follows directed road geometry, queues at signals and prevents two
-turns from occupying the same junction simultaneously. Seoul time selects the
-initial traffic period. Within the normal map view a period change adjusts the
-fleet outside the visible radius. The previous turn demonstration remains
-available under the maneuver menu.
+The worker samples regional traffic demand at 27% of estimated road occupancy.
+The lane enrichment step reads directional lane tags and supplies individual
+lane paths. Vehicles stop behind marked lines on yellow and red. Vehicles
+already committed on green clear the junction whenever space permits. The worker
+compares vehicle footprints before advancing and updates distant vehicles at a
+lower rate. Seoul time selects the initial traffic period and lighting. A period
+change updates the lighting and adjusts traffic counts outside the visible radius.
 
 Build the browser worker from `city-traffic-worker.js` with the same esbuild
 settings as the viewer entry point and pass the network and worker bundle as
@@ -141,7 +142,7 @@ keep the large compressed file out of the initial HTML. Only vehicles within
 320 m and signal heads within 370 m in the camera's view get rendered instances.
 CPU movement and signal state are independent of what is rendered.
 
-Run `node --test viewer/traffic-motion.test.js` and
+Run `node --test viewer/traffic-motion.test.js viewer/city-traffic.test.js` and
 `node viewer/verify-city-traffic.mjs NETWORK SCENARIOS STARTUP REPORT` to check
 all signal groups, directed edges, startup crossing, time bands, and continued
 off-screen movement. Create STARTUP with `node viewer/startup-view.mjs INDEX`.
@@ -158,8 +159,8 @@ District selection moves the camera within one shared coordinate frame. Nearby
 tiles still supply the detailed streets and buildings. The city overview mesh
 fills the rest of Seoul and its per-tile mask hides a region only once the
 corresponding detailed tile has loaded. The Seoul-wide map button fits all 25
-districts into the current screen shape. From that high viewpoint the viewer
-draws the overview alone.
+districts into the current screen shape. The high viewpoint draws the overview
+with the dedicated tall landmark models.
 
 Create the overview with
 `python viewer/build-city-overview.py SCENE overview.glb report.json`. It reuses
@@ -189,3 +190,20 @@ existing OpenStreetMap green spaces and paths.
 
 - [FABDEM V1-2 source and license](https://doi.org/10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn)
 - [Seoul park boundaries](https://data.seoul.go.kr/dataList/OA-15529/F/1/datasetView.do)
+
+### Landmarks, transit and building clearance
+
+**지도 → 랜드마크 선택** focuses the camera on a mapped public site or
+apartment complex. The models use mapped outlines and the reference links in
+`seoul-civic-profiles.json` and `seoul-apartment-profiles.json`.
+
+Run `prepare-seoul-landmarks.py --help`, `prepare-seoul-transit.py --help`
+and `trim-buildings-to-streets.py --help` for the asset builders. The transit
+builder combines the Seoul bus and subway coordinate tables with mapped subway
+entrances. The building builder compares existing roofs with ground-level road
+surfaces. Optional Overture building outlines are accepted as newline-delimited
+records containing `geometry`, `height_m`, and `subtype`.
+
+Use the resulting replacement archive for both overview and detailed tiles.
+Pass the transit and landmark files as `--transit` and `--landmarks`.
+Include `--building-infill` when deploying Overture-derived buildings.

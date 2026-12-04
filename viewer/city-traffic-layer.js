@@ -3,7 +3,7 @@ import { pedestrianSignalFacing } from "./traffic-motion.js";
 import { VEHICLE_TYPES } from "./traffic-footprints.js";
 import { pedestrianProfile } from "./pedestrian-profile.js";
 import { advanceWalkingNetwork, createWalkingNetwork, WALKING_RANGE } from "./walking-network.js";
-import { advanceCityTraffic, approachSignal, createCityTraffic, renderableTraffic, setCityTrafficPeriod,
+import { advanceCityTraffic, approachSignal, cityStopLines, createCityTraffic, renderableTraffic, setCityTrafficPeriod,
   SIGNAL_RANGE, VEHICLE_RANGE } from "./city-traffic.js";
 
 const palette = ["#dbdfdf", "#36748e", "#b8503d", "#4f5861", "#d5a750", "#949cac"].map(c => new THREE.Color(c));
@@ -82,16 +82,23 @@ export function cityTrafficLayer(scene, data, period, remote = null, heightAt = 
   const walkHousings = instances(root, box, solid("#263030"), signalCap);
   const walkBulbs = instances(root, box, new THREE.MeshBasicMaterial({ color: "#ffffff" }), signalCap);
   const bulbs = instances(root, lamp, new THREE.MeshBasicMaterial({ color: "#ffffff" }), signalCap * 3);
+  const stopPaint = instances(root, box, solid("#d5d7c7"), 1700);
   const item = new THREE.Object3D();
   const cameraMatrix = new THREE.Matrix4(), frustum = new THREE.Frustum();
   const point = new THREE.Vector3();
   const grid = new Map();
+  const markings = new Map();
   const cell = 250;
   data.signals.forEach(signal => {
     const key = `${Math.floor(signal[0] / cell)}:${Math.floor(signal[1] / cell)}`;
     if (!grid.has(key)) grid.set(key, []);
     grid.get(key).push(signal);
   });
+  for (const line of data.stopLines ?? (motion ? cityStopLines(motion) : [])) {
+    const key = `${Math.floor(line[0] / cell)}:${Math.floor(line[1] / cell)}`;
+    if (!markings.has(key)) markings.set(key, []);
+    markings.get(key).push(line);
+  }
 
   function add(mesh, x, y, z, heading, sides, tilt = 0, roll = 0) {
     item.position.set(x, y + heightAt(x, z), z);
@@ -258,6 +265,12 @@ export function cityTrafficLayer(scene, data, period, remote = null, heightAt = 
         const minX = Math.floor((position.x - SIGNAL_RANGE) / cell), maxX = Math.floor((position.x + SIGNAL_RANGE) / cell);
         const minZ = Math.floor((position.z - SIGNAL_RANGE) / cell), maxZ = Math.floor((position.z + SIGNAL_RANGE) / cell);
         for (let ix = minX; ix <= maxX; ix++) for (let iz = minZ; iz <= maxZ; iz++) {
+          for (const [x,z,heading,width] of markings.get(`${ix}:${iz}`) ?? []) {
+            if (stopPaint.count >= 1700 || !inView(x,z,0,position,SIGNAL_RANGE,4)) continue;
+            const dx = Math.cos(heading)*width*.5, dz = -Math.sin(heading)*width*.5;
+            const slope = Math.atan2(heightAt(x+dx,z+dz)-heightAt(x-dx,z-dz),width);
+            add(stopPaint,x,.078,z,heading,[width,.022,.44],0,slope);
+          }
           for (const signal of grid.get(`${ix}:${iz}`) ?? []) {
             if (!renderableTraffic(signal[0], signal[1], position, SIGNAL_RANGE + 35)) continue;
             for (const [x, z, heading, source, phase] of signal[3]) {

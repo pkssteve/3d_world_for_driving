@@ -1,5 +1,5 @@
 import { advanceWalkingNetwork, createWalkingNetwork, WALKING_RANGE } from "./walking-network.js";
-import { advanceCityTraffic, createCityTraffic, renderableTraffic, setCityTrafficPeriod, VEHICLE_RANGE } from "./city-traffic.js";
+import { advanceCityTraffic, cityStopLines, createCityTraffic, renderableTraffic, setCityTrafficPeriod, VEHICLE_RANGE } from "./city-traffic.js";
 
 let motion, walking, position, crossings, timer;
 const stride = 8, walkingStride = 6;
@@ -41,6 +41,7 @@ async function start(message) {
   walking = walkingData ? createWalkingNetwork(walkingData) : null;
   position = message.position;
   self.postMessage({ type: "ready", signals: data.signals, profiles: data.profiles,
+    stopLines: cityStopLines(motion),
     capacity: motion.fleet.length, walkingCount: walking?.walkers.length ?? 0 });
   let last = performance.now();
   timer = setInterval(() => {

@@ -15,7 +15,7 @@ from shapely import union_all
 from shapely.geometry import LineString, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "seoul"))
-from _tile_mesh import COLORS, Layer, read_glb, unique_triangles
+from _tile_mesh import COLORS, Layer, parts, read_glb, unique_triangles
 from road_width import road_width
 
 
@@ -85,7 +85,7 @@ def road_mesh(shapes):
     return np.asarray(mesh.positions).reshape(-1, 3), np.asarray(mesh.indices).reshape(-1, 3)
 
 
-def building_mesh(values, col, row, size):
+def building_mesh(values, col, row, size, road_surface):
     if values is None:
         return None
     points, faces = values
@@ -108,7 +108,7 @@ def building_mesh(values, col, row, size):
     zs = np.bincount(key, weights=xz[:, 1] * areas, minlength=144)
     highs = np.zeros(144)
     np.maximum.at(highs, key, roofs[:, 0, 1])
-    included = np.flatnonzero((size_ >= 60) | ((size_ >= 20) & (highs > 28)))
+    included = np.flatnonzero((size_ >= 38) | ((size_ >= 20) & (highs > 28)))
     if not len(included):
         return None
     mesh = Layer()
@@ -118,7 +118,14 @@ def building_mesh(values, col, row, size):
         x = max(col * size + radius, min((col + 1) * size - radius, x))
         y = max(row * size + radius, min((row + 1) * size - radius, y))
         # This overview summarizes building footprints and preserves the cell's skyline height.
-        mesh.building(box(x - radius, y - radius, x + radius, y + radius), float(highs[slot]), .04)
+        footprint = box(x - radius, y - radius, x + radius, y + radius)
+        if road_surface is not None:
+            footprint = footprint.difference(road_surface)
+        for piece in parts(footprint):
+            if piece.area >= 6.0:
+                mesh.building(piece, float(highs[slot]), .04)
+    if not mesh.indices:
+        return None
     return np.asarray(mesh.positions).reshape(-1, 3), np.asarray(mesh.indices).reshape(-1, 3)
 
 
@@ -188,8 +195,10 @@ def main():
             for layer, arrays in layers.items():
                 source[layer] += len(arrays[1])
             simplified = {layer: simplify(layer, layers[layer]) for layer in STEPS if layer in layers}
-            simplified["Road"] = road_mesh(road_shapes.get((col, row)))
-            simplified["Buildings"] = building_mesh(layers.get("Buildings"), col, row, size)
+            arterial = road_shapes.get((col, row))
+            simplified["Road"] = road_mesh(arterial)
+            clearance = union_all(arterial).buffer(.30) if arterial else None
+            simplified["Buildings"] = building_mesh(layers.get("Buildings"), col, row, size, clearance)
             for layer, mesh in simplified.items():
                 if mesh is None:
                     continue

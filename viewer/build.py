@@ -140,6 +140,8 @@ def main():
     parser.add_argument("--ground-relief", type=Path)
     parser.add_argument("--walking-network", type=Path)
     parser.add_argument("--landmarks", type=Path)
+    parser.add_argument("--transit", type=Path)
+    parser.add_argument("--building-infill", action="store_true")
     parser.add_argument("--landscape-views", type=Path)
     args = parser.parse_args()
     if args.lotte_tower and not args.base_overrides:
@@ -182,6 +184,10 @@ def main():
             index["walkingNetwork"] = "walking-network"
         if args.landmarks:
             index["landmarks"] = json.loads(args.landmarks.read_text(encoding="utf-8"))
+        if args.transit:
+            index["transit"] = "seoul-transit"
+        if args.building_infill:
+            index["buildingInfill"] = True
         metadata = json.dumps(index, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         template = template.replace("{{VIEWER_CSS}}", css).replace("{{SCENE_INDEX}}", metadata)
         template = template.replace("{{TILE_SOURCE}}", "hosted" if args.hosted else "inline")
@@ -205,7 +211,8 @@ def main():
                     stream.write(b64encode(payload))
                     stream.write(b"</script>\n")
             for name, source in (("city-traffic", args.city_traffic), ("city-overview", args.city_overview),
-                                 ("ground-relief", args.ground_relief), ("walking-network", args.walking_network)):
+                                 ("ground-relief", args.ground_relief), ("walking-network", args.walking_network),
+                                 ("seoul-transit", args.transit)):
                 if not source:
                     continue
                 payload = gzip.compress(source.read_bytes(), compresslevel=5, mtime=0)

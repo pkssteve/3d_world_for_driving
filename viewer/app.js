@@ -8,16 +8,19 @@ import { attachCityOverview, cityViewPose, DETAIL_ALTITUDE } from "./city-overvi
 import { lotteTowerView, lotteWorldTower } from "./lotte-world-tower.js";
 import { decodeRelief, placeOnTerrain, terrainLayer } from "./ground-relief.js";
 import { createSeoulLandmark, seoulLandmarkView } from "./seoul-landmarks.js";
+import { transitLayer } from "./transit-layer.js";
 
 const el = id => document.getElementById(id);
 const sceneData = JSON.parse(el("scene-index").textContent);
 const landmark = sceneData.lotteTower;
 const requestedView = new URLSearchParams(location.search).get("view");
+if (sceneData.buildingInfill) el("building-source").hidden = false;
 const landscape = sceneData.landscapeViews?.[requestedView];
 const landmarks = sceneData.landmarks ?? [];
 const selectedLandmark = landmarks.find(item => item.id === requestedView);
 const landmarkSelect = el("landmark-select");
 let relief = null;
+let updateTransit = null;
 const groundAt = (x, z) => relief?.heightAt(x, z) ?? 0;
 const viewport = el("viewport");
 const loader = new GLTFLoader();
@@ -81,10 +84,29 @@ let lastTelemetry = -Infinity;
 let dragging = null;
 let pinchSpan = 0;
 
-scene.add(new THREE.HemisphereLight("#eef9fb", "#7c816a", 2.25));
+const skyLight = new THREE.HemisphereLight("#eef9fb", "#7c816a", 2.25);
+scene.add(skyLight);
 const sun = new THREE.DirectionalLight("#fff3d8", 2.0);
 sun.position.set(-2500, 3400, -1900);
 scene.add(sun);
+const lighting = {
+  morning: ["#c7d9db", "#ffdfb4", 2.0, 2.2, 1800],
+  day: ["#c4d9de", "#fff3d8", 2.25, 2.0, 3400],
+  night: ["#33435c", "#efaa73", 1.05, 1.25, 660],
+  dawn: ["#747e98", "#ffd0a0", 1.30, 1.08, 940],
+};
+function applyLighting(period) {
+  const [sky, sunColor, ambient, direct, elevation] = lighting[period] ?? lighting.day;
+  scene.background.set(sky);
+  scene.fog.color.set(sky);
+  skyLight.intensity = ambient;
+  sun.color.set(sunColor);
+  sun.intensity = direct;
+  sun.position.y = elevation;
+  viewport.dataset.lighting = period;
+  dirty = true;
+}
+applyLighting(periodSelect.value);
 const tower = landmark ? lotteWorldTower(landmark) : null;
 if (tower) scene.add(tower);
 const landmarkGroups = new Map();
@@ -93,7 +115,9 @@ function updateLandmarks() {
   for (const item of landmarks) {
     const [x, , z] = item.position;
     const range = item.range ?? 2850;
-    const visible = (x-position.x)**2 + (z-position.z)**2 + position.y**2 <= range**2;
+    const skyline = item.model === "n-tower" || item.model === "tower-63" || item.model === "gt";
+    const visible = (skyline && cityOverviewLocked) ||
+      (x-position.x)**2 + (z-position.z)**2 + position.y**2 <= range**2;
     let group = landmarkGroups.get(item);
     if (visible && !group) {
       group = createSeoulLandmark(item, groundAt);
@@ -319,6 +343,7 @@ function pumpTiles() {
 
 function updateTiles() {
   updateLandmarks();
+  updateTransit?.(position);
   const col = Math.floor(position.x / tileSize);
   const row = Math.floor(-position.z / tileSize);
   const nearby = [];
@@ -401,6 +426,7 @@ function updateMap() {
   viewport.dataset.z = position.z.toFixed(2);
   viewport.dataset.height = position.y.toFixed(2);
   viewport.dataset.yaw = yaw.toFixed(3);
+  viewport.dataset.pitch = pitch.toFixed(3);
   updateTrafficStatus();
 }
 
@@ -679,6 +705,7 @@ maneuverSelect.addEventListener("change", () => {
 });
 
 periodSelect.addEventListener("change", () => {
+  applyLighting(periodSelect.value);
   if (!cityTraffic) return;
   cityTraffic.period = periodSelect.value;
   demoTraffic = false;
@@ -759,6 +786,14 @@ async function main() {
   else centerDistrict(districtName);
   loadCityTraffic();
   loadOverview();
+  if (sceneData.transit) {
+    decodedAsset(sceneData.transit).then(response => response.json()).then(data => {
+      updateTransit = transitLayer(scene,data,groundAt);
+      updateTransit(position);
+      viewport.dataset.transit = "ready";
+      dirty = true;
+    }).catch(error => console.error("Seoul transit could not be loaded",error));
+  }
   let lastFrame = performance.now();
   renderer.setAnimationLoop(now => {
     const elapsed = Math.min((now - lastFrame) / 1000, .05);

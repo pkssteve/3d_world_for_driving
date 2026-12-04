@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { apartmentPlaque, civicLandmark } from "./seoul-civic-landmarks.js";
 
 const cube = new THREE.BoxGeometry(1, 1, 1);
 const stone = finish("#aba8a0"), lightStone = finish("#dbd2bf"), roof = finish("#34504f");
@@ -265,6 +266,7 @@ function residence(group, item, heightAt) {
     shape.closePath();
     const { height:h, levels } = tower;
     const ground = heightAt(originX+x,originZ+z)-heightAt(originX,originZ);
+    apartmentPlaque(group,item,tower,x,ground,z);
     const geometry = new THREE.ExtrudeGeometry(shape, { depth:h+1, bevelEnabled:false });
     geometry.rotateX(-Math.PI/2);
     geometry.translate(x,ground-1,z);
@@ -321,14 +323,15 @@ function residence(group, item, heightAt) {
 
 export function createSeoulLandmark(item, heightAt = () => 0) {
   const builder = BUILDERS[item.model];
-  if (!builder && item.model !== "residential") throw new Error(`Unknown landmark model ${item.model}`);
-  const group = new THREE.Group();
+  const custom = builder || item.model === "residential" ? null : civicLandmark(item);
+  if (!builder && !custom && item.model !== "residential") throw new Error(`Unknown landmark model ${item.model}`);
+  const group = custom ?? new THREE.Group();
   group.name = item.name;
   group.position.set(...item.position);
   group.rotation.y = item.yaw;
   if (item.model === "residential") residence(group, item, heightAt);
   else if (builder === school) builder(group, item.model, item.size);
-  else builder(group, item.size);
+  else if (builder) builder(group, item.size);
   group.userData.radius = item.range ?? 2850;
   return group;
 }

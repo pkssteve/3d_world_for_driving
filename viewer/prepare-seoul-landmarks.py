@@ -14,6 +14,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 from pyproj import Transformer
 from shapely import STRtree, make_valid, union_all
+from shapely.affinity import rotate, translate
 from shapely.geometry import Point, Polygon, box, shape
 from shapely.geometry.polygon import orient
 from shapely.ops import transform
@@ -71,7 +72,7 @@ def features_of(layer):
             continue
         footprint = union_all([Polygon(t[:,(0,2)]) for t in triangles[roof]])
         if footprint.area > 9:
-            yield {"shape":footprint, "height":high, "faces":members}
+            yield {"shape":footprint, "height":high, "bottom":float(triangles[:,:,1].min()), "faces":members}
 
 
 def main():
@@ -83,6 +84,7 @@ def main():
     cli.add_argument("output", type=Path)
     cli.add_argument("overrides", type=Path)
     cli.add_argument("report", type=Path)
+    cli.add_argument("--civic", type=Path)
     args = cli.parse_args()
     scene = args.scene
     manifest = json.loads((scene/"manifest.json").read_text())
@@ -144,7 +146,7 @@ def main():
         dimensions, rotation = frame(area)
         entry = {"id":id_,"name":name,"model":model,"position":[center.x,0,center.y],
                  "yaw":rotation if yaw is None else yaw,"size":size or [*dimensions, 14],
-                 "source":citation}
+                "source":citation}
         if model == "baseball":
             entry.update(yaw=0,viewAngle=.43)
         if model == "peace-gate":
@@ -163,12 +165,52 @@ def main():
             pending.append((entry, area))
         elif model in {"underwood","gt","children-pavilion","baseball","peace-gate","floating-island"}:
             regions[id_] = area
+    if args.civic:
+        visitors = json.loads(args.civic.read_text())
+        for district_name, district_shape in districts:
+            if any(item["id"]==f"office-{district_name}" for item in visitors):
+                continue
+            target = district_name + "청"
+            known = []
+            for identity, rows in features.items():
+                if not any(row["tags"].get("name","").replace(" ","") in (target,target+"본관") for row in rows):
+                    continue
+                candidate = named(identity)
+                if candidate is not None and district_shape.buffer(100).covers(candidate.representative_point()):
+                    known.append((identity,candidate))
+            if known:
+                identity,_ = max(known,key=lambda pair:pair[1].area)
+                level = features[identity][0]["tags"].get("building:levels","")
+                h = float(level)*3.55 if level.isdigit() else 24.0
+                visitors.append({"id":f"office-{district_name}","name":target,"model":"district-office",
+                    "osm":identity,"height":h,"replace":True,"range":1180,
+                    "source":"https://www.openstreetmap.org/copyright"})
+            else:
+                report.setdefault("missing_district_offices",[]).append(district_name)
+        for spec in visitors:
+            footprint = named(spec.get("osm"))
+            center = Point(*map_coordinates(*spec["center"])) if spec.get("center") else footprint.centroid
+            has_outline = footprint is not None and footprint.area>2
+            dims,yaw = frame(footprint) if has_outline else ([38.,22.],0.)
+            size = spec.get("size", [*dims,spec.get("height",13.)])
+            if spec["model"]=="ddp":
+                yaw += pi/2
+            yaw = spec.get("yaw",yaw)
+            item = {k:v for k,v in spec.items() if k not in ("center","replace","height")}
+            item.update(position=[center.x,0,center.y],size=size,yaw=yaw)
+            recipes.append(item)
+            if spec.get("replace"):
+                w,d,_ = size
+                half = rotate(box(-w/2,-d/2,w/2,d/2),-yaw,origin=(0,0),use_radians=True)
+                regions[item["id"]] = footprint if has_outline else translate(half,center.x,center.y)
     for spec in profiles:
         geom = complex_geometry(spec)
         center = geom.centroid if geom is not None else Point(*map_coordinates(*spec["center"]))
         area = geom if geom is not None and geom.area>0 else center.buffer(spec["radius"])
         # A named apartment building is the source anchor when the site has no tagged perimeter.
         profile = {k:spec[k] for k in ("id","name","palette","crown","bay","glaze","bands","source")}
+        if spec.get("sign"):
+            profile["sign"] = spec["sign"]
         profile.update(model="residential", position=[center.x,0,center.y], yaw=spec.get("yaw", .28), towers=[])
         width = max(44., min(500., hypot(area.bounds[2]-area.bounds[0], area.bounds[3]-area.bounds[1])*.7))
         profile["size"] = [width,width,min(110, spec["maxLevels"]*3.1)]
@@ -278,11 +320,11 @@ def main():
             if model == "residential":
                 continue
             id_ = item["id"]
-            area = mask[id_]
+            area = mask.get(id_)
             removed = []
             for b in buildings[id_]:
                 poly = b["shape"]
-                if model in {"elementary","middle","coex"}:
+                if area is None or model in {"elementary","middle","coex"}:
                     continue
                 overlap = area.intersection(poly).area / poly.area
                 if overlap>.74 and area.area/poly.area<30:
