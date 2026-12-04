@@ -50,6 +50,9 @@ def drive(world, network, route, region, all_green, target_speed_kmh):
         collision = world.spawn_actor(library.find("sensor.other.collision"), carla.Transform(), attach_to=ego)
         for _ in range(8):
             world.tick()
+        initial = ego.get_location()
+        if initial.distance(pose.location) > 2.:
+            raise RuntimeError(f"Vehicle spawned away from the route: expected {xyz(pose.location)}, got {xyz(initial)}")
         collision.listen(lambda event: events.append(collision_sample(event)))
         agent = BasicAgent(ego, target_speed=target_speed_kmh, opt_dict={"sampling_resolution": 2.5}, map_inst=network)
         agent.set_global_plan(route)
