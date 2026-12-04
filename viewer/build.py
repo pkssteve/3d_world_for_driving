@@ -120,7 +120,7 @@ def main():
     parser.add_argument("--three-license", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--hosted", action="store_true", help="Write compressed assets into a sibling tiles directory.")
-    for kind in ("centerlines", "white", "signals", "crosswalks", "trees", "traffic", "city-traffic"):
+    for kind in ("centerlines", "white", "signals", "crosswalks", "trees", "traffic", "city-traffic", "city-overview"):
         parser.add_argument(f"--{kind}", type=Path)
     parser.add_argument("--city-traffic-worker", type=Path)
     args = parser.parse_args()
@@ -150,6 +150,8 @@ def main():
             index["cityTraffic"] = "city-traffic"
             if args.hosted and args.city_traffic_worker:
                 index["trafficWorker"] = True
+        if args.city_overview:
+            index["cityOverview"] = "city-overview"
         metadata = json.dumps(index, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         template = template.replace("{{VIEWER_CSS}}", css).replace("{{SCENE_INDEX}}", metadata)
         template = template.replace("{{TILE_SOURCE}}", "hosted" if args.hosted else "inline")
@@ -172,12 +174,14 @@ def main():
                     stream.write(f'<script type="application/octet-stream" id="{name}">'.encode())
                     stream.write(b64encode(payload))
                     stream.write(b"</script>\n")
-            if args.city_traffic:
-                payload = gzip.compress(args.city_traffic.read_bytes(), compresslevel=5, mtime=0)
+            for name, source in (("city-traffic", args.city_traffic), ("city-overview", args.city_overview)):
+                if not source:
+                    continue
+                payload = gzip.compress(source.read_bytes(), compresslevel=5, mtime=0)
                 if args.hosted:
-                    (tile_output / "city-traffic.bin").write_bytes(payload)
+                    (tile_output / f"{name}.bin").write_bytes(payload)
                 else:
-                    stream.write(b'<script type="application/octet-stream" id="city-traffic">')
+                    stream.write(f'<script type="application/octet-stream" id="{name}">'.encode())
                     stream.write(b64encode(payload))
                     stream.write(b"</script>\n")
             stream.write(f"<!-- Three.js license\n{license_text}\n-->\n".encode())

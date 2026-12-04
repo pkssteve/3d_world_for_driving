@@ -4,6 +4,7 @@ import { preferredDistrictTraffic, trafficView } from "./traffic-motion.js";
 import { trafficLayer, treeLayer } from "./streetscape.js";
 import { seoulTrafficPeriod } from "./city-traffic.js";
 import { cityTrafficLayer, openCityTrafficWorker } from "./city-traffic-layer.js";
+import { attachCityOverview, cityViewPose, DETAIL_ALTITUDE } from "./city-overview.js";
 
 const el = id => document.getElementById(id);
 const sceneData = JSON.parse(el("scene-index").textContent);
@@ -12,7 +13,7 @@ const loader = new GLTFLoader();
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#c4d9de");
 scene.fog = new THREE.Fog("#c4d9de", 1250, 5100);
-const camera = new THREE.PerspectiveCamera(62, 1, .9, 9000);
+const camera = new THREE.PerspectiveCamera(62, 1, .9, 45000);
 const mapCanvas = el("minimap");
 const map = mapCanvas.getContext("2d");
 const select = el("district");
@@ -34,6 +35,9 @@ const trafficStatus = el("traffic-status");
 const trafficOption = el("show-traffic");
 const periodSelect = el("traffic-period");
 let cityTraffic = null;
+let overview = null;
+let cityOverviewLocked = false;
+const overviewButton = el("city-overview");
 let demoTraffic = false;
 periodSelect.value = seoulTrafficPeriod();
 const trafficLabels = { red: "차량 정지", yellow: "차량 황색", green: "차량 통행" };
@@ -134,6 +138,34 @@ async function glb(asset) {
   return (await loader.parseAsync(data, "")).scene;
 }
 
+async function loadOverview() {
+  if (!sceneData.cityOverview) return;
+  try {
+    const group = await glb(sceneData.cityOverview);
+    overview = attachCityOverview(group);
+    for (const [key, entry] of entries) {
+      if (entry.state === "ready") overview.setDetailed(key, true);
+    }
+    scene.add(group);
+    overviewButton.hidden = false;
+    viewport.dataset.overview = String(overview.tileCount);
+    dirty = true;
+  } catch (error) {
+    viewport.dataset.overview = "unavailable";
+    console.error("Seoul overview could not be loaded", error);
+  }
+}
+
+function applyCityView() {
+  const view = cityViewPose(sceneData.bounds, camera.aspect, camera.fov);
+  position.set(...view.position);
+  yaw = view.yaw;
+  pitch = view.pitch;
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  dirty = true;
+}
+
 function syncLayers() {
   scene.traverse(object => {
     if (object.userData.overlay && object.userData.overlay !== "trees") object.visible = layers[object.userData.overlay];
@@ -168,6 +200,7 @@ function loadTile(key) {
     entry.state = "ready";
     entry.group = group;
     scene.add(group);
+    overview?.setDetailed(key, true);
     hasLoaded = true;
     loading.hidden = true;
     viewport.dataset.ready = "true";
@@ -206,10 +239,17 @@ function pumpTiles() {
     if (!entries.has(key)) loadTile(key);
   }
   const loaded = orderedTiles.filter(key => entries.get(key)?.state === "ready").length;
-  el("tile-status").textContent = `주변 타일 ${loaded} / ${orderedTiles.length}`;
+  el("tile-status").textContent = overview
+    ? `서울 전체 · 주변 상세 ${loaded} / ${orderedTiles.length}`
+    : `주변 타일 ${loaded} / ${orderedTiles.length}`;
   if (!activeLoads && !hasLoaded && orderedTiles.length &&
       orderedTiles.every(key => entries.get(key)?.state === "unavailable")) {
-    errorMessage("3D 타일을 읽지 못했습니다. HTML 파일을 다시 열어 주세요.");
+    if (overview) {
+      loading.hidden = true;
+      viewport.dataset.ready = "overview";
+    } else {
+      errorMessage("3D 타일을 읽지 못했습니다. HTML 파일을 다시 열어 주세요.");
+    }
   }
 }
 
@@ -217,10 +257,12 @@ function updateTiles() {
   const col = Math.floor(position.x / tileSize);
   const row = Math.floor(-position.z / tileSize);
   const nearby = [];
-  for (let dx = -2; dx <= 2; dx++) {
-    for (let dy = -2; dy <= 2; dy++) {
-      const key = `${col + dx}_${row + dy}`;
-      if (sceneData.tiles[key]) nearby.push([key, dx * dx + dy * dy]);
+  if (!overview || position.y < DETAIL_ALTITUDE) {
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dy = -2; dy <= 2; dy++) {
+        const key = `${col + dx}_${row + dy}`;
+        if (sceneData.tiles[key]) nearby.push([key, dx * dx + dy * dy]);
+      }
     }
   }
   orderedTiles = nearby.sort((a, b) => a[1] - b[1]).map(([key]) => key);
@@ -231,11 +273,14 @@ function updateTiles() {
       updateTrees(key, entry);
       continue;
     }
-    if (entry.group) dispose(entry.group);
+    if (entry.group) {
+      overview?.setDetailed(key, false);
+      dispose(entry.group);
+    }
     entries.delete(key);
     dirty = true;
   }
-  if (!orderedTiles.length) el("tile-status").textContent = "지도 경계 바깥";
+  if (!orderedTiles.length) el("tile-status").textContent = overview ? "서울 전체" : "지도 경계 바깥";
   else pumpTiles();
 }
 
@@ -339,6 +384,7 @@ function centerDistrict(name, scenario) {
   const district = sceneData.districts.find(item => item.name === name);
   if (!district) return;
   districtName = name;
+  cityOverviewLocked = false;
   if (!scenario) {
     demoTraffic = false;
     syncTraffic();
@@ -355,7 +401,7 @@ function centerDistrict(name, scenario) {
   loading.hidden = false;
   viewport.dataset.ready = "loading";
   updateTiles();
-  if (orderedTiles.some(key => entries.get(key)?.state === "ready")) {
+  if (overview || orderedTiles.some(key => entries.get(key)?.state === "ready")) {
     loading.hidden = true;
     viewport.dataset.ready = "true";
     hasLoaded = true;
@@ -417,6 +463,7 @@ function touchSpan() {
 }
 
 viewport.addEventListener("pointermove", event => {
+  if (dragging || touchPointers.size >= 2) cityOverviewLocked = false;
   const touch = touchPointers.get(event.pointerId);
   if (touch) {
     touch.x = event.clientX;
@@ -488,8 +535,24 @@ mapButton.addEventListener("click", () => toggleMap(mapButton.getAttribute("aria
 
 select.addEventListener("change", () => centerDistrict(select.value));
 el("home").addEventListener("click", () => centerDistrict(districtName));
+overviewButton.addEventListener("click", () => {
+  if (!overview) return;
+  cityOverviewLocked = true;
+  applyCityView();
+  updateTiles();
+  updateMap();
+  toggleMap(false);
+  viewport.focus({ preventScroll: true });
+});
 for (const [id, altitude, angle] of [["street", 4.5, -.035], ["air", 170, -.54]]) {
   el(id).addEventListener("click", () => {
+    if (position.y >= DETAIL_ALTITUDE) {
+      const district = sceneData.districts.find(item => item.name === districtName);
+      const site = nearbyTraffic();
+      if (site) aimAtTraffic(site);
+      else position.set(...district.position);
+    }
+    cityOverviewLocked = false;
     position.y = altitude;
     pitch = angle;
     toggleMap(false);
@@ -508,6 +571,7 @@ trafficOption.addEventListener("change", () => {
 trafficButton.addEventListener("click", () => {
   const site = nearbyTraffic();
   if (!site) return;
+  cityOverviewLocked = false;
   aimAtTraffic(site);
   trafficOption.checked = true;
   demoTraffic = false;
@@ -561,17 +625,20 @@ function tickMovement(delta, tapped = null) {
   if (tapped) inputs.add(tapped);
   const has = key => Number(inputs.has(key));
   const fast = held.has("ShiftLeft") || held.has("ShiftRight");
-  const speed = (13 + Math.min(position.y, 370) * .36) * (fast ? 3.25 : 1);
+  const viewSpeed = position.y < DETAIL_ALTITUDE ? 13 + Math.min(position.y, 370) * .36
+    : Math.min(position.y * .18, 6500);
+  const speed = viewSpeed * (fast ? 3.25 : 1);
   yaw += (has("ArrowRight") - has("ArrowLeft")) * delta * 1.55;
   pitch = THREE.MathUtils.clamp(pitch + (has("ArrowUp") - has("ArrowDown")) * delta * 1.22, -1.48, 1.48);
   const forward = has("KeyW") - has("KeyS");
   const side = has("KeyD") - has("KeyA");
   const movement = speed * delta / Math.max(1, Math.hypot(forward, side));
+  cityOverviewLocked = false;
   position.x += (Math.sin(yaw) * forward + Math.cos(yaw) * side) * movement;
   position.z += (-Math.cos(yaw) * forward + Math.sin(yaw) * side) * movement;
   position.x = THREE.MathUtils.clamp(position.x, west - 30, east + 30);
   position.z = THREE.MathUtils.clamp(position.z, southZ - 30, northZ + 30);
-  position.y = THREE.MathUtils.clamp(position.y + (has("KeyE") - has("KeyQ")) * speed * delta, 2.6, 1400);
+  position.y = THREE.MathUtils.clamp(position.y + (has("KeyE") - has("KeyQ")) * speed * delta, 2.6, overview ? Math.max(160000, position.y) : 1400);
   dirty = true;
 }
 
@@ -596,6 +663,7 @@ function main() {
     const box = viewport.getBoundingClientRect();
     renderer.setSize(box.width, box.height);
     camera.aspect = box.width / Math.max(1, box.height);
+    if (cityOverviewLocked) applyCityView();
     camera.updateProjectionMatrix();
     dirty = true;
   };
@@ -603,6 +671,7 @@ function main() {
   resize();
   centerDistrict(districtName);
   loadCityTraffic();
+  loadOverview();
   let lastFrame = performance.now();
   renderer.setAnimationLoop(now => {
     const elapsed = Math.min((now - lastFrame) / 1000, .05);
@@ -623,6 +692,15 @@ function main() {
       updateMap();
     }
     if (!dirty) return;
+    const far = Math.max(45000, position.y * 2.6);
+    if (camera.far !== far) {
+      camera.far = far;
+      camera.updateProjectionMatrix();
+    }
+    if (overview) {
+      scene.fog.near = Math.max(1600, position.y * 1.55);
+      scene.fog.far = Math.max(13500, position.y * 3.2);
+    }
     renderer.render(scene, camera);
     dirty = false;
   });

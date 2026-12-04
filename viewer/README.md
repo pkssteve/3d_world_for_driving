@@ -151,3 +151,18 @@ off-screen movement. Create STARTUP with `node viewer/startup-view.mjs INDEX`.
 - [Seoul C-ITS intersection positions](https://data.seoul.go.kr/dataList/OA-21674/L/1/datasetView.do)
 - [NGII high-definition road map](https://www.data.go.kr/data/15059912/fileData.do)
 - [Korea Real Estate Board apartment inventory](https://www.data.go.kr/data/15106861/fileData.do)
+
+### Continuous Seoul view
+
+District selection moves the camera within one shared coordinate frame. Nearby
+tiles still supply the detailed streets and buildings. The city overview mesh
+fills the rest of Seoul and its per-tile mask hides a region only once the
+corresponding detailed tile has loaded. The Seoul-wide map button fits all 25
+districts into the current screen shape. From that high viewpoint the viewer
+draws the overview alone.
+
+Create the overview with
+`python viewer/build-city-overview.py SCENE overview.glb report.json`. It reuses
+the tiled ground and water, combines the main OSM roads, and aggregates building
+roofs to keep district skylines visible at a distance. Compile the viewer as
+usual and pass the GLB to `viewer/build.py --city-overview`.
