@@ -318,7 +318,8 @@ viewport.addEventListener("pointerdown", event => {
 });
 viewport.addEventListener("pointermove", event => {
   if (dragging?.id !== event.pointerId) return;
-  yaw += (event.clientX - dragging.x) * .004;
+  const horizontalDirection = event.pointerType === "touch" ? -1 : 1;
+  yaw += (event.clientX - dragging.x) * .004 * horizontalDirection;
   pitch = THREE.MathUtils.clamp(pitch + (event.clientY - dragging.y) * .0035, -1.48, 1.48);
   dragging.x = event.clientX;
   dragging.y = event.clientY;
