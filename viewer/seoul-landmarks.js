@@ -335,7 +335,8 @@ export function createSeoulLandmark(item, heightAt = () => 0) {
   const group = custom ?? new THREE.Group();
   group.name = item.name;
   group.position.set(...item.position);
-  group.rotation.y = item.yaw;
+  // Residential outlines and tower offsets already use projected city axes.
+  group.rotation.y = item.model === "residential" ? 0 : item.yaw;
   if (item.model === "residential") residence(group, item, heightAt);
   else if (builder === school) builder(group, item.model, item.size);
   else if (builder) builder(group, item.size);
@@ -352,4 +353,27 @@ export function seoulLandmarkView(item) {
   const altitude = Math.max(19, (item.size[2] ?? 15) * .85 + radius * .11);
   return { position: [x+dx, altitude, z+dz], yaw: Math.atan2(-dx, dz),
     pitch: Math.atan2(.42 * (item.size[2] ?? 15)-altitude, radius) };
+}
+
+export function retainSkylineDetail(group) {
+  const finishes = new Map();
+  group.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    const original = mesh.material;
+    if (!finishes.has(original)) {
+      const material = original.clone();
+      material.onBeforeCompile = (shader, renderer) => {
+        original.onBeforeCompile(shader, renderer);
+        shader.fragmentShader = shader.fragmentShader.replace("#include <fog_fragment>", `
+          #ifdef USE_FOG
+            float skylineHaze = smoothstep(fogNear, fogFar, vFogDepth) * 0.63;
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, skylineHaze);
+          #endif
+        `);
+      };
+      material.customProgramCacheKey = () => original.customProgramCacheKey() + ":skyline";
+      finishes.set(original, material);
+    }
+    mesh.material = finishes.get(original);
+  });
 }

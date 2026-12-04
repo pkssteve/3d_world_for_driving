@@ -89,7 +89,7 @@ export function transitLayer(scene, data, heightAt) {
         const range=Math.hypot(x-position.x,z-position.z,position.y);
         if(range>440)continue;
         const y=heightAt(x,z);
-        shelter(kind,[x,y,z,a],hasShelter,rows);
+        if (hasShelter >= 0) shelter(kind,[x,y,z,a],hasShelter,rows);
         if(range<145)candidates.push({x,y,z,a,kind,name,ref,range});
       }
     for(const [style, mesh] of meshByMaterial){

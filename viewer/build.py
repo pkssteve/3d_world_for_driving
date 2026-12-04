@@ -132,7 +132,7 @@ def main():
     parser.add_argument("--three-license", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--hosted", action="store_true", help="Write compressed assets into a sibling tiles directory.")
-    for kind in ("centerlines", "white", "signals", "crosswalks", "trees", "traffic", "city-traffic", "city-overview"):
+    for kind in ("centerlines", "white", "pavement", "signals", "crosswalks", "trees", "traffic", "city-traffic", "city-overview"):
         parser.add_argument(f"--{kind}", type=Path)
     parser.add_argument("--city-traffic-worker", type=Path)
     parser.add_argument("--base-overrides", type=Path)
@@ -160,7 +160,7 @@ def main():
         raise ValueError("Bundle contains a script end tag.")
     with ExitStack() as stack:
         tiles, payloads = collect_assets(
-            args.scene, manifest, {"yellow": args.centerlines, "white": args.white, "signals": args.signals,
+            args.scene, manifest, {"yellow": args.centerlines, "white": args.white, "pavement": args.pavement, "signals": args.signals,
                                    "crosswalks": args.crosswalks, "trees": args.trees}, stack, args.base_overrides,
         )
         index = {"tiles": tiles, "districts": districts, "start": start, "bounds": bounds,

@@ -7,7 +7,7 @@ import { cityTrafficLayer, openCityTrafficWorker } from "./city-traffic-layer.js
 import { attachCityOverview, cityViewPose, DETAIL_ALTITUDE } from "./city-overview.js";
 import { lotteTowerView, lotteWorldTower } from "./lotte-world-tower.js";
 import { decodeRelief, placeOnTerrain, terrainLayer } from "./ground-relief.js";
-import { createSeoulLandmark, seoulLandmarkView } from "./seoul-landmarks.js";
+import { createSeoulLandmark, retainSkylineDetail, seoulLandmarkView } from "./seoul-landmarks.js";
 import { transitLayer } from "./transit-layer.js";
 
 const el = id => document.getElementById(id);
@@ -110,20 +110,24 @@ function applyLighting(period) {
 }
 applyLighting(periodSelect.value);
 const tower = landmark ? lotteWorldTower(landmark) : null;
-if (tower) scene.add(tower);
+if (tower) {
+  retainSkylineDetail(tower);
+  scene.add(tower);
+}
 const landmarkGroups = new Map();
 
 function updateLandmarks() {
   for (const item of landmarks) {
     const [x, , z] = item.position;
     const range = item.range ?? 2850;
-    const skyline = item.model === "n-tower" || item.model === "tower-63" || item.model === "gt";
-    const visible = (skyline && cityOverviewLocked) ||
+    const skyline = item.model === "n-tower" || item.model === "tower-63";
+    const visible = skyline || (item.model === "gt" && cityOverviewLocked) ||
       (x-position.x)**2 + (z-position.z)**2 + position.y**2 <= range**2;
     let group = landmarkGroups.get(item);
     if (visible && !group) {
       group = createSeoulLandmark(item, groundAt);
       group.position.y += groundAt(x, z);
+      if (skyline) retainSkylineDetail(group);
       scene.add(group);
       landmarkGroups.set(item, group);
     }
@@ -302,6 +306,11 @@ function loadTile(key) {
           return;
         }
         if (relief && name !== "trees") placeOnTerrain(overlay, relief);
+        if (name === "pavement") {
+          group.add(overlay);
+          dirty = true;
+          return;
+        }
         const category = name === "signals" || name === "trees" ? name : "paint";
         overlay.userData.overlay = category;
         overlay.visible = layers[category];

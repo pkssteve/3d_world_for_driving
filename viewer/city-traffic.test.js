@@ -60,6 +60,18 @@ function approachingSignal(state, committed = false) {
   return {motion,car};
 }
 
+test("A clear green approach through a narrowing never stops at the line", () => {
+  const {motion,car} = approachingSignal("green");
+  motion.edges[0].laneCount = 2;
+  let lowestSpeed = Infinity;
+  for (let tick = 0; tick < 40 && car.edge === 0; tick++) {
+    advanceCityTraffic(motion,.20);
+    lowestSpeed = Math.min(lowestSpeed,car.speed);
+  }
+  assert.equal(car.edge,1);
+  assert.ok(lowestSpeed > 10);
+});
+
 for (const signal of ["yellow","red"]) {
   test(`The bumper stays behind the stop line on ${signal}`, () => {
     const {motion,car} = approachingSignal(signal);

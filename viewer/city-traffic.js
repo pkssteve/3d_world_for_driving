@@ -404,13 +404,16 @@ function moveCar(motion, lane, car, front, dt) {
   let wait = (state !== "green" && !redRight && !car.committed) || reserved || queueBlocks;
   if (outgoing && outgoing.laneCount < edge.laneCount && !car.merging) {
     // The converging paths can sweep through a neighboring lane's end. Hold
-    // vehicles upstream and give one car at a time access to that space.
+    // vehicles upstream if the merge is occupied. An open merge can be
+    // reserved before a car needs to brake at the stop line.
     stop = Math.min(stop, Math.max(lane.path.length * .31, lineStation(lane) - bodyInset));
-    if (!wait && !owners?.size && car.station >= stop - .12 && frontGap > .01 &&
+    const untilStop = stop - car.station;
+    const requestMerge = untilStop <= Math.max(bodyInset, car.speed ** 2 / 6.4 + car.speed * dt);
+    if (requestMerge && !wait && !owners?.size && frontGap > Math.max(.01, untilStop) &&
         mergePathClear(motion, car, lane, next)) {
       car.merging = true;
       (motion.nodes[edge.to] ??= new Set()).add(car);
-    } else wait = true;
+    } else if (requestMerge || owners?.size) wait = true;
   }
   const crossingLimit = car.rightYield?.edge === car.edge ? remainingAtRightYield(motion,car,car.station,dt) : Infinity;
   const available = Math.min(frontGap,crossingLimit,wait ? Math.max(0, stop - car.station) : Infinity);

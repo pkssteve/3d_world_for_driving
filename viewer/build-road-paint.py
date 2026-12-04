@@ -70,7 +70,7 @@ def road_segments(path):
     return (STRtree(linestrings(pairs)), tangent, np.asarray(widths)), axes
 
 
-def aligned_sections(trace, network):
+def aligned_sections(trace, network, follow_curves=False):
     """Keep longitudinal segments beside the local ground-road centerline."""
     count = max(2, ceil(trace.length / 2.2))
     step = trace.length / count
@@ -87,6 +87,17 @@ def aligned_sections(trace, network):
     close = distance(at[samples], tree.geometries[edges]) <= widths[edges]
     allowed = np.zeros(count, dtype=bool)
     allowed[samples[close]] = True
+    if follow_curves:
+        # A photographed curve can turn away from either straight source link
+        # inside a junction. Fill only short, bracketed direction gaps. The
+        # rendered strip is still clipped to the paved surface and crossings.
+        gaps = np.flatnonzero(np.diff(np.r_[False, ~allowed, False]))
+        for start, stop in zip(gaps[::2], gaps[1::2], strict=True):
+            if start == 0 or stop == count or (stop-start)*step > 12.:
+                continue
+            dot = abs(tangent[start-1] @ tangent[stop])
+            if .45 < dot < .994:
+                allowed[start:stop] = True
     limits = np.flatnonzero(np.diff(np.r_[False, allowed, False]))
     return [(start * step, stop * step) for start, stop in zip(limits[::2], limits[1::2], strict=True)
             if (stop - start) * step >= 2.0]
@@ -116,6 +127,32 @@ def paint_source(path, area, projection):
         category_code=b"006", marking_styles={"001": "solid", "002": "dashed"})
     lines, styles = yellow + white, yellow_styles + white_styles
     return STRtree(lines), styles, len(yellow)
+
+
+def follow_survey_curve(trace):
+    points = np.asarray(trace.coords)
+    if len(points) < 3:
+        return trace, 0
+    edges = np.diff(points, axis=0)
+    lengths = np.linalg.norm(edges, axis=1)
+    direction = edges / np.maximum(lengths[:, None], .001)
+    dot = np.sum(direction[:-1] * direction[1:], axis=1)
+    candidates = (.78 < dot) & (dot < .998) & (np.minimum(lengths[:-1], lengths[1:]) >= .8)
+    if not candidates.any():
+        return trace, 0
+    fitted = [points[0]]
+    for i, point in enumerate(points[1:-1], 1):
+        if not candidates[i-1]:
+            fitted.append(point)
+            continue
+        # Keep the survey vertices close and preserve separate tapers and
+        # tight corner markings. Each curve stays inside its adjacent chords.
+        span = min(1.45, lengths[i-1]*.28, lengths[i]*.28)
+        start = point - direction[i-1]*span
+        end = point + direction[i]*span
+        fitted.extend((1-t)**2*start + 2*(1-t)*t*point + t*t*end for t in (0.,.25,.50,.75,1.))
+    fitted.append(points[-1])
+    return LineString(fitted), int(candidates.sum())
 
 
 def center_paint_source(source, roads, protected=frozenset(), region=None):
@@ -171,9 +208,11 @@ def protect_crossing_approaches(source, locations):
     return protections, extent
 
 
-def clipped_paint(envelope, road, forbidden, tree, white_start, painted, stats):
+def clipped_paint(envelope, road, forbidden, tree, white_start, painted, stats, preserved_yellow=None):
     shapes = {YELLOW: [], WHITE: []}
     for index in tree.query(envelope.buffer(.24), predicate="intersects"):
+        if preserved_yellow is not None and index < white_start:
+            continue
         stroke = painted(int(index))
         if stroke is None or stroke.is_empty:
             stats["unaligned_tile_line_parts"] += 1
@@ -182,7 +221,7 @@ def clipped_paint(envelope, road, forbidden, tree, white_start, painted, stats):
         clipped = local.intersection(road).difference(forbidden)
         if not clipped.is_empty:
             shapes[YELLOW if index < white_start else WHITE].append(clipped)
-    yellow = polygonal(shapes[YELLOW])
+    yellow = polygonal(shapes[YELLOW]) if preserved_yellow is None else preserved_yellow
     white = polygonal(shapes[WHITE]).difference(yellow.buffer(.24))
     return {YELLOW: yellow, WHITE: white}
 
@@ -214,10 +253,10 @@ PAINT_CONTEXT = None
 
 @lru_cache(maxsize=3600)
 def painted(index):
-    source, network = PAINT_CONTEXT
-    tree, styles, _ = source
+    source, network, refine_white = PAINT_CONTEXT
+    tree, styles, white_start = source
     trace = tree.geometries[index]
-    sections = aligned_sections(trace, network)
+    sections = aligned_sections(trace, network, refine_white and index >= white_start)
     if not sections:
         return None
     whole = REFERENCE["stripe_geometry"](trace, styles[index])
@@ -229,7 +268,7 @@ def painted(index):
 
 def build_bundle(job):
     args, bundle, rows, directory = job
-    source, _ = PAINT_CONTEXT
+    source, _, _ = PAINT_CONTEXT
     tree, _, white_start = source
     counts = Counter()
     written_paths = {colour: directory / f"{bundle}-{colour}.zip" for colour in (YELLOW, WHITE)}
@@ -255,18 +294,31 @@ def build_bundle(job):
             crossing = crossing.union(triangle_surface(base.get("Crosswalk"))).buffer(.62, quad_segs=3)
             forbidden = polygonal([crossing.buffer(.007), raised.buffer(.025),
                 *(triangle_surface(base.get(name)).buffer(.025) for name in ("Buildings", "Water", "Rail"))])
-            paint = clipped_paint(envelope, ground.buffer(-.006, join_style="mitre"),
-                forbidden, tree, white_start, painted, counts)
-            for label, geometry in paint.items():
-                if write_layer(scratch / "output.glb", written[label], member, label, geometry):
-                    counts[f"{label}_tiles"] += 1
             old = {YELLOW: triangle_surface(tile_mesh(old_yellow, member, scratch).get(YELLOW)),
                    WHITE: triangle_surface(tile_mesh(old_white, member, scratch).get(WHITE))}
+            paint = clipped_paint(envelope, ground.buffer(-.006, join_style="mitre"),
+                forbidden, tree, white_start, painted, counts, old[YELLOW] if args.refine_white_only else None)
+            for label, geometry in paint.items():
+                if label == YELLOW and args.refine_white_only:
+                    if member in old_yellow.NameToInfo:
+                        written[YELLOW].writestr(member, old_yellow.read(member))
+                        counts[f"{label}_tiles"] += 1
+                    continue
+                if write_layer(scratch / "output.glb", written[label], member, label, geometry):
+                    counts[f"{label}_tiles"] += 1
             check(old, ground, crossing, counts, "before")
             # Audit the triangles that the viewer can actually load.
             output = {colour: triangle_surface(tile_mesh(archive, member, scratch).get(colour))
                       for colour, archive in written.items()}
             check(output, ground, crossing, counts, "updated")
+            if args.refine_white_only:
+                for label, shapes in (("before", old), ("updated", output)):
+                    line = shapes[WHITE]
+                    counts[f"{label}_white_m2"] += line.area
+                    counts[f"{label}_white_outside_road_m2"] += line.difference(ground).area
+                    counts[f"{label}_white_crosswalk_m2"] += line.intersection(crossing).area
+                counts["white_added_m2"] += output[WHITE].difference(old[WHITE]).area
+                counts["white_removed_m2"] += old[WHITE].difference(output[WHITE]).area
             counts["inspected_tiles"] += 1
     print(f"{bundle}: {counts['inspected_tiles']} tiles", flush=True)
     return written_paths, counts
@@ -279,6 +331,7 @@ def main():
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--review-report", type=Path, action="append", default=[])
     p.add_argument("--reuse-paint", type=Path)
+    p.add_argument("--refine-white-only", action="store_true")
     p.add_argument("--jobs", type=int, default=1)
     args = p.parse_args()
     if args.jobs < 1:
@@ -301,11 +354,19 @@ def main():
     region = None if not args.reuse_paint else union_all([
         box(*row["bounds_m"]).buffer(3.4) for rows in by_bundle.values() for row in rows
     ])
-    source, fit_report = center_paint_source(source, axes, protected, region)
+    if args.refine_white_only:
+        tree, styles, white_start = source
+        curves = [follow_survey_curve(trace) for trace in tree.geometries[white_start:]]
+        fit_report = {"white_survey_parts": len(curves),
+                      "white_curved_parts": sum(corners > 0 for _, corners in curves),
+                      "white_refined_vertices": sum(corners for _, corners in curves)}
+        source = STRtree(list(tree.geometries[:white_start]) + [line for line, _ in curves]), styles, white_start
+    else:
+        source, fit_report = center_paint_source(source, axes, protected, region)
     fit_report["protected_centerline_parts"] = len(protected)
     fit_report["reviewed_crossing_ids"] = [row["id"] for row in regressions]
     print(json.dumps(fit_report), flush=True)
-    PAINT_CONTEXT = source, network
+    PAINT_CONTEXT = source, network, args.refine_white_only
     directory = args.output
     directory.mkdir(parents=True, exist_ok=True)
     counts = Counter()
@@ -341,7 +402,8 @@ def main():
     stats["districts_in_world" if args.reuse_paint else "districts_processed"] = len(admin)
     stats.update(fit_report)
     assert stats.get("updated_mixed_colour_overlap_m2", 0.) < .05
-    assert stats.get("updated_outside_ground_m2", 0.) < .05
+    outside = "updated_white_outside_road_m2" if args.refine_white_only else "updated_outside_ground_m2"
+    assert stats.get(outside, 0.) < .05
     (directory / "marking-verification.json").write_text(json.dumps(stats, indent=2) + "\n")
     print(json.dumps(stats), flush=True)
 
