@@ -256,12 +256,16 @@ def main():
     parser.add_argument("--carla-port", type=int, default=2000)
     parser.add_argument("--console-port", type=int, default=8765)
     parser.add_argument("--town", default="Town04")
+    parser.add_argument("--camera-every", type=int, default=4,
+                        help="Physics ticks between complete camera sets. Increase for slower renderers.")
     parser.add_argument("--ambient-c", type=float, default=20.)
     parser.add_argument("--road-c", type=float, default=24.)
     args = parser.parse_args()
+    if args.camera_every < 1:
+        parser.error("--camera-every must be at least 1")
     args.output.mkdir(parents=True, exist_ok=False)
     env = CarlaEnv(args.town, "lane", port=args.carla_port, camera=True, camera_rig=MODEL_Y_2025,
-                   camera_every=4, horizon=2400, longitudinal_control="pedals",
+                   camera_every=args.camera_every, horizon=2400, longitudinal_control="pedals",
                    electric_conditions=ElectricConditions(ambient_c=args.ambient_c, road_c=args.road_c))
     pilot = PilotState()
     try:
