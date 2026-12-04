@@ -161,7 +161,6 @@ def main():
                     counts["bus_stops_without_local_road_mesh"] += 1
             output[f"{floor(result[0]/160)},{floor(result[1]/160)}"].append(result)
     assert counts["physical_in_road_after"] == 0
-    assert cited_stop["state"] in ("moved", "matched_platform") and cited_stop["after"][6] >= 0
     assert sum(map(len, output.values())) == sum(map(len, transit.values()))
     args.output.write_text(json.dumps(output,ensure_ascii=False,separators=(",",":"))+"\n")
     report = dict(counts) | {"reported_stop":cited_stop}

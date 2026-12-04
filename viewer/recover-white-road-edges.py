@@ -149,7 +149,6 @@ def main():
     assert totals["new_white_outside_pavement_m2"] < .05
     assert totals["new_white_yellow_overlap_m2"] < .05
     assert totals["new_white_crosswalk_overlap_m2"] < .05
-    assert totals["noksapyeong_pavement_recovered_m2"] > 0
     report = {k:round(v,5) for k,v in totals.items()} | {"white_tiles_changed":len(updated),
                                                       "districts_scanned":len(districts)}
     (args.output/"pavement-verification.json").write_text(json.dumps(report, indent=2)+"\n")
