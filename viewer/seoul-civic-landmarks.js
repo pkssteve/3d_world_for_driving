@@ -349,6 +349,34 @@ function magicIsland(g,item) {
   }
   box(g,granite,0,.24,0,w*.78,.48,d*.68);
 }
+
+function historicStation(g,item) {
+  const [w,d,h]=item.size;
+  box(g,red,0,h*.44,0,w,h*.87,d);
+  windows(g,w,d,h*.84,4.75,shadow,.6);
+  for(const y of [1.3,h*.38,h*.76]) box(g,cream,0,y,0,w*1.02,.42,d*1.03);
+  roof(g,0,h*.86,0,w*1.03,d*1.04,h*.19,green);
+  box(g,red,0,h*.60,d*.37,w*.23,h*.82,d*.34);
+  dome(g,green,0,h*1.03,d*.32,w*.112,h*.42,w*.112);
+  drum(g,green,0,h*1.49,d*.32,.34,h*.18,.34,.16,10);
+  box(g,cream,0,h*.28,d*.551,w*.22,.67,.87);
+  plaque(g,"문화역서울 284",0,h*.31,d*.573,w*.19,1.14,true);
+}
+
+function railHall(g,item) {
+  const [w,d,h]=item.size;
+  const low=item.id==="suseo-station";
+  box(g,granite,0,h*.34,0,w,h*.66,d);
+  box(g,glass,0,h*.56,d*.43,w*.91,h*.59,d*.13);
+  const beams=[];
+  for(let j=0;j<=24;j++) beams.push([w*(j/24-.5)*.9,h*.57,d*.509,.28,h*.57,.19]);
+  batch(g,silver,beams);
+  box(g,paleGlass,0,h*.61,d*.26,w*.95,h*.055,d*.62).rotation.x=low?.025:.11;
+  box(g,silver,0,h*.87,d*.27,w*1.02,h*.076,d*.58).rotation.x=low?.018:.14;
+  box(g,silver,0,h*.31,d*.536,w*.92,.24,d*.13);
+  for(const side of [-1,1])box(g,cream,side*w*.34,h*.141,d*.575,.34,h*.28,.34);
+  plaque(g,item.name,0,h*.73,d*.54,Math.min(w*.34,16),2.4,true);
+}
 function cemetery(g,item) {
   const [w,d,h]=item.size;
   box(g,cream,0,.18,0,w,.36,d*.91);
@@ -410,6 +438,7 @@ const builders={
   "district-office":modern, "blue-house":blueHouse, museum, opera, statue, sports, terminal, cemetery,
   garden:scenery, canal:scenery, "stone-wall":scenery, "bridge-fountain":scenery, plaza:scenery, cathedral:scenery,
   department, adventure, "magic-island":magicIsland,
+  "historic-rail":historicStation, "rail-hall":railHall,
 };
 export function civicLandmark(item) {
   const build=builders[item.model];

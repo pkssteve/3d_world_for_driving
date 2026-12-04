@@ -139,7 +139,7 @@ def main():
     parser.add_argument("--lotte-tower", type=Path)
     parser.add_argument("--ground-relief", type=Path)
     parser.add_argument("--walking-network", type=Path)
-    parser.add_argument("--landmarks", type=Path)
+    parser.add_argument("--landmarks", type=Path, action="append")
     parser.add_argument("--transit", type=Path)
     parser.add_argument("--building-infill", action="store_true")
     parser.add_argument("--landscape-views", type=Path)
@@ -183,7 +183,8 @@ def main():
         if args.walking_network:
             index["walkingNetwork"] = "walking-network"
         if args.landmarks:
-            index["landmarks"] = json.loads(args.landmarks.read_text(encoding="utf-8"))
+            index["landmarks"] = [item for source in args.landmarks
+                                  for item in json.loads(source.read_text(encoding="utf-8"))]
         if args.transit:
             index["transit"] = "seoul-transit"
         if args.building_infill:

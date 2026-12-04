@@ -1,0 +1,102 @@
+[
+  {
+    "id": "seoul-station",
+    "name": "서울역",
+    "district": "중구",
+    "model": "rail-hall",
+    "position": [
+      7202.22,
+      0,
+      2903.62
+    ],
+    "yaw": -1.569371,
+    "size": [
+      138.12,
+      80.04,
+      28
+    ],
+    "viewDistance": 214,
+    "source": "https://www.letskorail.com/",
+    "osm": "https://www.openstreetmap.org/way/170403784"
+  },
+  {
+    "id": "culture-station-284",
+    "name": "문화역서울 284 · 구 서울역사",
+    "district": "중구",
+    "model": "historic-rail",
+    "position": [
+      7272.97,
+      0,
+      2587.35
+    ],
+    "yaw": -1.555403,
+    "size": [
+      138.49,
+      27.99,
+      15
+    ],
+    "viewDistance": 215,
+    "source": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1331102840000",
+    "osm": "https://www.openstreetmap.org/way/759569673"
+  },
+  {
+    "id": "suseo-station",
+    "name": "수서역 SRT 역사",
+    "district": "강남구",
+    "model": "rail-hall",
+    "position": [
+      19036.56,
+      0,
+      10397.17
+    ],
+    "yaw": -1.168703,
+    "size": [
+      158.06,
+      50.9,
+      13
+    ],
+    "viewDistance": 245,
+    "source": "https://www.srail.or.kr/cms/archive.do?pageId=KR0406010000",
+    "osm": "https://www.openstreetmap.org/way/863761149"
+  },
+  {
+    "id": "yongsan-station",
+    "name": "용산역",
+    "district": "용산구",
+    "model": "rail-hall",
+    "position": [
+      6665.09,
+      0,
+      5493.66
+    ],
+    "yaw": 0.741462,
+    "size": [
+      188.7,
+      80.04,
+      50
+    ],
+    "viewDistance": 292,
+    "source": "https://www.letskorail.com/",
+    "osm": "https://www.openstreetmap.org/way/210309806"
+  },
+  {
+    "id": "cheongnyangni-station",
+    "name": "청량리역",
+    "district": "동대문구",
+    "model": "rail-hall",
+    "position": [
+      14048.86,
+      0,
+      -156.22
+    ],
+    "yaw": 1.005179,
+    "size": [
+      188.7,
+      80.04,
+      30
+    ],
+    "viewDistance": 292,
+    "source": "https://www.letskorail.com/",
+    "osm": "https://www.openstreetmap.org/way/330258689"
+  }
+]
