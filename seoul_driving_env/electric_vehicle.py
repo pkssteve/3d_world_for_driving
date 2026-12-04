@@ -10,6 +10,7 @@ MOTOR_TORQUE_NM = 300.0
 MOTOR_POWER_W = 165_000.0
 GEAR_RATIO = 9.1
 WHEEL_RADIUS_M = .345
+MOTOR_FORCE_LIMIT_N = MOTOR_TORQUE_NM * GEAR_RATIO / WHEEL_RADIUS_M
 DRIVE_EFFICIENCY = .90
 REGEN_EFFICIENCY = .82
 
@@ -108,9 +109,8 @@ class ElectricVehicle:
         climate_w = min(climate_w, max(0.0, available_w - base_w))
         usable_drive_w = max(0.0, min(available_w - base_w - climate_w, 190_000 * battery_drive))
 
-        motor_limit_n = MOTOR_TORQUE_NM * GEAR_RATIO / WHEEL_RADIUS_M
         motor_power_w = min(MOTOR_POWER_W, usable_drive_w * DRIVE_EFFICIENCY)
-        drive_force_n = min(motor_limit_n, motor_power_w / max(speed, .6),
+        drive_force_n = min(MOTOR_FORCE_LIMIT_N, motor_power_w / max(speed, .6),
                             mass * G * self.tire_grip) * pedals.accelerator
         if usable_drive_w <= 0 or pedals.hand_brake:
             drive_force_n = 0.0

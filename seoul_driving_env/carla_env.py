@@ -14,7 +14,7 @@ from seoul_driving_env.camera_rig import (
     CAMERA_RIGS, DEPTH_STRIDE, IMAGE_SHAPE, MAX_DEPTH_METERS, MODEL_Y_2025,
     SINGLE_CAMERA, configure_fixed_exposure, policy_camera_names,
 )
-from seoul_driving_env.electric_vehicle import ElectricVehicle
+from seoul_driving_env.electric_vehicle import GEAR_RATIO, MOTOR_FORCE_LIMIT_N, MOTOR_TORQUE_NM, ElectricVehicle
 from seoul_driving_env.longitudinal import ACTUATION_FIELDS, CONTROL_MODES, blend_pedals, speed_control_pedals
 from seoul_driving_env.navigation import MAX_SPEED, ROUTE_ANGLE_SCALE, STOP_GAP_SCALE
 
@@ -22,6 +22,7 @@ from seoul_driving_env.navigation import MAX_SPEED, ROUTE_ANGLE_SCALE, STOP_GAP_
 SCENARIOS = ("lane", "lead", "stop", "pedestrian", "obstacle")
 DT = 0.05
 STOP_AT = 44.0
+ELECTRIC_WHEEL_BRAKE_CAPACITY_MPS2 = 12.0
 
 
 def coordinates(location):
@@ -257,6 +258,28 @@ class CarlaEnv(gym.Env):
             sun_altitude_angle=float(self.np_random.uniform(25, 75)),
         ))
 
+    def _configure_electric_drive(self):
+        physics = self.ego.get_physics_control()
+        physics.max_rpm = 14_500.
+        physics.torque_curve = [carla.Vector2D(0., MOTOR_TORQUE_NM),
+                                carla.Vector2D(physics.max_rpm, MOTOR_TORQUE_NM)]
+        physics.final_ratio = GEAR_RATIO
+        physics.forward_gears = [carla.GearPhysicsControl(ratio=1.)]
+        physics.use_gear_autobox = False
+        physics.damping_rate_zero_throttle_clutch_engaged = 0.
+        physics.damping_rate_zero_throttle_clutch_disengaged = 0.
+        wheels = physics.wheels
+        if not wheels or any(wheel.radius <= 0 for wheel in wheels):
+            raise RuntimeError("The electric vehicle requires native wheel brakes with a positive radius.")
+        # Keep the warm, cold and hot requests in the native brake's proportional range.
+        self.electric_brake_force_n = physics.mass * ELECTRIC_WHEEL_BRAKE_CAPACITY_MPS2
+        force_per_wheel = self.electric_brake_force_n / len(wheels)
+        for wheel in wheels:
+            wheel.max_brake_torque = force_per_wheel * wheel.radius * .01
+        physics.wheels = wheels
+        self.ego.apply_physics_control(physics)
+        self.drive_gearing = {"manual_gear_shift": True, "gear": 1}
+
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         self.regenerative_decel_mps2 = 0.0
@@ -272,6 +295,8 @@ class CarlaEnv(gym.Env):
                 self._keep(self.ego)
                 self.route = route
                 self._configure_vehicle()
+                if self.electric_conditions is not None:
+                    self._configure_electric_drive()
                 self.ego.apply_control(carla.VehicleControl(brake=1.0, **self.drive_gearing))
                 self.hazard = self._spawn_hazard()
                 if self.hazard is not None or self.current_scenario in ("lane", "stop"):
@@ -508,16 +533,18 @@ class CarlaEnv(gym.Env):
         regen = pedals.regenerative_decel_mps2 if forward_speed != 0 else 0.0
         native_brake = pedals.friction_brake
         native_throttle = pedals.accelerator
-        drive_force = 0.0
         friction_decel = 0.0
         electric = self.electric_vehicle
         if electric is not None:
             actuation = electric.step(pedals, forward_speed, DT)
             regen = actuation.regenerative_decel_mps2
             friction_decel = actuation.friction_decel_mps2
-            drive_force = actuation.drive_force_n
-            native_throttle = 0.0
-            native_brake = pedals.friction_brake * electric.brake_efficiency if abs(forward_speed) < .10 else 0.0
+            # The stepped EV model caps the request. CARLA supplies motor and brake force at the wheels.
+            native_throttle = min(1., actuation.drive_force_n / MOTOR_FORCE_LIMIT_N)
+            brake_force = self.ego_mass * (regen + friction_decel)
+            native_brake = min(1., brake_force / self.electric_brake_force_n)
+            if abs(forward_speed) < .10:
+                native_brake = max(native_brake, pedals.friction_brake * electric.brake_efficiency)
             self._electric_lights(actuation)
         elif self.friction_force_gain is not None:
             # Limit the combined requested force to removing the current longitudinal momentum in one tick.
@@ -531,9 +558,9 @@ class CarlaEnv(gym.Env):
             **self.drive_gearing,
         ))
         total_decel = regen + friction_decel
-        if total_decel > 0 or drive_force > 0:
+        if electric is None and total_decel > 0:
             forward = self.state["forward"]
-            force = drive_force - self.ego_mass * total_decel * float(np.sign(forward_speed))
+            force = -self.ego_mass * total_decel * float(np.sign(forward_speed))
             self.ego.add_force(carla.Vector3D(forward.x * force, forward.y * force, forward.z * force))
         self._move_hazard()
         frame = self._tick_world()
