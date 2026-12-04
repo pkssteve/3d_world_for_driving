@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { advanceMotion, carPose, createMotion, pedestrianPose } from "./traffic-motion.js";
+import { advanceMotion, carPose, createMotion, pedestrianPose, preferredDistrictTraffic } from "./traffic-motion.js";
 
 const loop = [[-1.6, -40], [-1.6, 40], [-20, 40], [-20, -40], [-1.6, -40]];
 const opposite = [[1.6, 40], [1.6, -40], [20, -40], [20, 40], [1.6, 40]];
@@ -10,6 +10,17 @@ const site = {
   walkRoutes: [[[-12, 0], [-8, 0], [8, 0], [12, 0]]],
   vehicleRoutes: [route(loop, "straight"), route(opposite, "right", -1)],
 };
+
+test("The startup selection prefers the nearest site with both vehicles and pedestrians", () => {
+  const signals = [
+    { district: "마포구", center: [2, 0], vehicleRoutes: [] },
+    { district: "마포구", center: [5, 0], vehicleRoutes: [{}] },
+    { district: "마포구", center: [15, 0], ...site },
+    { district: "성북구", center: [1, 0], ...site },
+  ];
+  assert.equal(preferredDistrictTraffic(signals, "마포구", 0, 0), signals[2]);
+  assert.equal(preferredDistrictTraffic(signals.slice(0, 2), "마포구", 0, 0), signals[1]);
+});
 
 test("Vehicles stop for red and pedestrians stay on route through repeated crossings", () => {
   const motion = createMotion(site);

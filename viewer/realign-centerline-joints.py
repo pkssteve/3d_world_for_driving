@@ -69,8 +69,8 @@ def classify(intervals):
     return (np.nan, 0 if not merged else -1)
 
 
-def measure(centers, normals, actual):
-    probes = linestrings(np.stack((centers - SCAN_WIDTH * normals, centers + SCAN_WIDTH * normals), axis=1))
+def measure(centers, normals, actual, scan_width=SCAN_WIDTH):
+    probes = linestrings(np.stack((centers - scan_width * normals, centers + scan_width * normals), axis=1))
     samples, rows = actual.query(probes, predicate="intersects")
     fragments = intersection(probes[samples], actual.geometries[rows])
     coords, fragments_index = get_coordinates(fragments, return_index=True)

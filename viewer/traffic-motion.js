@@ -40,6 +40,13 @@ export function nearestDistrictTraffic(sites, district, x, z) {
   return nearest;
 }
 
+export function preferredDistrictTraffic(sites, district, x, z) {
+  const nearest = candidates => nearestDistrictTraffic(candidates, district, x, z);
+  return nearest(sites.filter(site => site.vehicleRoutes?.length && site.walkRoutes?.length))
+    ?? nearest(sites.filter(site => site.vehicleRoutes?.length || site.walkRoutes?.length))
+    ?? nearest(sites);
+}
+
 export function signalPostPose(site, crossing, direction) {
   const { dx, dz } = crossing;
   const firstEndOnRight = (-dz * (site.walk[0][0] - crossing.x) +

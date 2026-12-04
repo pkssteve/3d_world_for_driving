@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { nearestDistrictTraffic, trafficView } from "./traffic-motion.js";
+import { preferredDistrictTraffic, trafficView } from "./traffic-motion.js";
 import { trafficLayer, treeLayer } from "./streetscape.js";
 
 const el = id => document.getElementById(id);
@@ -283,10 +283,7 @@ function aimAtTraffic(site) {
 }
 
 function nearbyTraffic() {
-  const nearest = candidates => nearestDistrictTraffic(candidates, districtName, position.x, position.z);
-  return nearest(sites.filter(site => site.vehicleRoutes?.length && site.walkRoutes?.length))
-    ?? nearest(sites.filter(site => site.vehicleRoutes?.length || site.walkRoutes?.length))
-    ?? nearest(sites);
+  return preferredDistrictTraffic(sites, districtName, position.x, position.z);
 }
 
 function centerDistrict(name, scenario) {

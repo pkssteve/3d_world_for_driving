@@ -88,6 +88,16 @@ gzip 압축 해제 기능을 사용합니다.
 `aligned-joints/joint-verification.json`에서 보정 전후 도색 단면 간 거리와
 중앙선을 다시 그린 구간을 확인할 수 있습니다.
 
+시작 화면의 도로는 배포 HTML에서 출발 교차로와 카메라를 읽어 검수합니다.
+정면 횡단보도와 뒤쪽 도로가 같은 왕복 4차로라면 측량 실선 구간을 각 방향에서
+같은 도로 축으로 대조합니다.
+
+    node viewer/startup-view.mjs dist/index.html > startup-view.json
+    PYTHONPATH=scripts/seoul python viewer/repair-startup-road.py --world path/to/seoul --view startup-view.json --survey path/to/seoul-lanes.zip --crosswalks path/to/surveyed-crosswalk-overlay.zip --yellow aligned-joints/centerlines.zip --white road-paint/white-lanes.zip --output startup-road
+
+`startup-road/startup-road-verification.json`에는 정면과 뒤쪽의 도색 단면을
+배포용 메시에서 읽은 보정 전후 값이 기록됩니다.
+
 [서울시 가로수 위치](https://data.seoul.go.kr/dataList/OA-22904/S/1/datasetView.do) ·
 [서울시 횡단보도 면 자료](https://data.seoul.go.kr/dataList/OA-15554/F/1/datasetView.do) ·
 [서울시 신호등 부착대](https://data.seoul.go.kr/dataList/OA-15546/A/1/datasetView.do)
