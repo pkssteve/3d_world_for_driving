@@ -66,6 +66,19 @@ gzip 압축 해제 기능을 사용합니다.
 `--review-report crossing-comparison.json --reuse-paint road-paint`를 추가해
 해당 접근로가 들어 있는 타일을 새 출력 폴더에서 다시 생성합니다.
 
+중앙선의 끊김은 결과 GLB에서 찾습니다. 측량 실선 안에서 도색이 비는 구간과
+같은 방향으로 이어지는 실선 끝점을 검사합니다. 양쪽에 기존 도색이 있고
+도로 면이 이어지는 구간에 도색을 추가합니다. 점선, 횡단보도, 교차로와
+차선 표시 주변은 각 표시의 위치를 대조해 제외합니다.
+
+    PYTHONPATH=scripts/seoul python viewer/repair-centerline-gaps.py --world path/to/seoul --survey path/to/seoul-lanes.zip --crosswalks path/to/surveyed-crosswalk-overlay.zip --yellow road-paint/centerlines.zip --white road-paint/white-lanes.zip --traffic traffic-verified.json --review crossing-comparison.json --output gap-repair
+
+`gap-repair/centerlines.zip`에 기존 도색과 검증된 연결을 담습니다.
+`gap-repair/gap-repair-report.json`에는 각 구간의 좌표와 렌더용 메시 검사 결과가 기록됩니다.
+읽어 들인 GLB에서 연결 검사에 실패한 후보가 있으면
+`--resume-report gap-repair/gap-repair-report.json`과 별도 출력 폴더를 지정해
+검사를 통과한 후보만 다시 생성합니다.
+
 [서울시 가로수 위치](https://data.seoul.go.kr/dataList/OA-22904/S/1/datasetView.do) ·
 [서울시 횡단보도 면 자료](https://data.seoul.go.kr/dataList/OA-15554/F/1/datasetView.do) ·
 [서울시 신호등 부착대](https://data.seoul.go.kr/dataList/OA-15546/A/1/datasetView.do)
