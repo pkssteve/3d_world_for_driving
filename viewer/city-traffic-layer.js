@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { pedestrianSignalFacing } from "./traffic-motion.js";
 import { advanceCityTraffic, approachSignal, createCityTraffic, renderableTraffic, setCityTrafficPeriod,
   SIGNAL_RANGE, VEHICLE_RANGE } from "./city-traffic.js";
 
@@ -48,7 +49,7 @@ export function openCityTrafficWorker(period, position) {
   });
 }
 
-export function cityTrafficLayer(scene, data, period, remote = null) {
+export function cityTrafficLayer(scene, data, period, remote = null, heightAt = () => 0) {
   const motion = remote ? null : createCityTraffic(data, period);
   const root = new THREE.Group();
   scene.add(root);
@@ -76,7 +77,7 @@ export function cityTrafficLayer(scene, data, period, remote = null) {
   });
 
   function add(mesh, x, y, z, heading, sides, tilt = 0, roll = 0) {
-    item.position.set(x, y, z);
+    item.position.set(x, y + heightAt(x, z), z);
     item.rotation.set(tilt, heading, roll, "YXZ");
     item.scale.set(...sides);
     item.updateMatrix();
@@ -85,7 +86,7 @@ export function cityTrafficLayer(scene, data, period, remote = null) {
 
   function inView(x, z, height, position, range, behindPad) {
     if (!renderableTraffic(x, z, position, range)) return false;
-    point.set(x, height, z);
+    point.set(x, height + heightAt(x, z), z);
     return frustum.planes.every(plane => plane.distanceToPoint(point) >= -behindPad);
   }
 
@@ -101,7 +102,8 @@ export function cityTrafficLayer(scene, data, period, remote = null) {
       else setCityTrafficPeriod(motion, value);
     },
     update(dt, camera, legacySignals) {
-      const position = camera.position;
+      const { x: camX, y: camY, z: camZ } = camera.position;
+      const position = { x: camX, y: camY - heightAt(camX, camZ), z: camZ };
       if (remote) {
         workerRefresh += dt;
         if (workerRefresh >= .10) {
@@ -181,10 +183,13 @@ export function cityTrafficLayer(scene, data, period, remote = null) {
               }
               const dx = Math.cos(heading), dz = -Math.sin(heading);
               const crossing = legacySignals?.[signal[6]];
-              if (crossing) {
-                add(walkHousings, x, 2.62, z, heading, [.45, .54, .27]);
+              const walkingDirection = pedestrianSignalFacing(x, z, crossing?.crosswalkEnds);
+              if (walkingDirection !== null) {
+                add(walkHousings, x, 2.62, z, walkingDirection, [.45, .54, .27]);
                 walkBulbs.setColorAt(walkBulbs.count, signalColors[crossing.walkSignal ? 2 : 0]);
-                add(walkBulbs, x - dz * .15, 2.62, z + dx * .15, heading, [.3, .33, .06]);
+                const px = x + Math.sin(walkingDirection) * .15;
+                const pz = z + Math.cos(walkingDirection) * .15;
+                add(walkBulbs, px, 2.62, pz, walkingDirection, [.3, .33, .06]);
               }
               const arm = 3.35, headX = x - dx * arm, headZ = z - dz * arm;
               add(poles, x, 2.43, z, heading, [.09, 4.86, .09]);

@@ -3,6 +3,7 @@ const GREEN_SECONDS = 21;
 const YELLOW_SECONDS = 3;
 const CLEARANCE_SECONDS = 4;
 const WALK_SPEED = 1.45;
+export const WALKERS_PER_ROUTE = 3;
 
 export function roadPath(points) {
   const stations = [0];
@@ -64,6 +65,14 @@ export function signalPostPose(site, crossing, direction) {
   return { x, z, heading: Math.atan2(-dx * direction, -dz * direction) };
 }
 
+export function pedestrianSignalFacing(x, z, crossing) {
+  if (!crossing || crossing.length !== 2) return null;
+  const [a, b] = crossing;
+  const range = point => Math.hypot(point[0] - x, point[1] - z);
+  const curb = range(a) > range(b) ? a : b;
+  return Math.atan2(curb[0] - x, curb[1] - z);
+}
+
 export function trafficView(site) {
   const crossing = roadPose(roadPath(site.path), site.crossStation);
   const post = signalPostPose(site, crossing, 1);
@@ -100,15 +109,21 @@ export function createMotion(site) {
     path: roadPath(route.path), gates: route.gates, direction: route.direction,
     distance: 2 + index * 3, speed: 0, cruise: 7.2 - index * .55,
   }));
-  const walkers = (site.walkRoutes ?? []).map((points, index) => {
+  const walkGroups = (site.walkRoutes ?? []).map((points, index) => {
     const path = roadPath(index % 2 ? [...points].reverse() : points);
-    return { path, distance: 0, direction: 1, stage: "approach", cycle: -1 };
+    const gap = Math.min(.78, Math.min(path.stations[1], path.length - path.stations[2]) * .43);
+    const members = Array.from({ length: WALKERS_PER_ROUTE }, (_, i) => ({
+      path, distance: (WALKERS_PER_ROUTE - 1 - i) * gap,
+      direction: 1, stage: "approach", cycle: -1, moving: false,
+    }));
+    return { members, gap };
   });
+  const walkers = walkGroups.flatMap(group => group.members);
   const walkTime = Math.max(0, ...walkers.map(({ path }) => (path.stations[2] - path.stations[1]) / WALK_SPEED));
   const crossingStart = GREEN_SECONDS + YELLOW_SECONDS + CLEARANCE_SECONDS;
   const crossingEnd = crossingStart + walkTime + 5;
-  return { path, crossingStart, crossingEnd, period: crossingEnd + CLEARANCE_SECONDS,
-    clock: 0, cars, walkers, signal: "red", leftSignal: false, walkSignal: false };
+  return { path, crosswalkEnds: site.walk, crossingStart, crossingEnd, period: crossingEnd + CLEARANCE_SECONDS,
+    clock: 0, cars, walkers, walkGroups, signal: "red", leftSignal: false, walkSignal: false };
 }
 
 export function pedestrianPose(walker) {
@@ -142,26 +157,41 @@ function permitted(motion, car, gate) {
   });
 }
 
-function moveWalker(walker, cycle, walkSignal, timeLeft, dt) {
+function moveWalker(walker, front, rank, gap, cycle, walkSignal, timeLeft, dt) {
   const { path, direction } = walker;
   const near = direction === 1 ? path.stations[1] : path.stations[2];
   const far = direction === 1 ? path.stations[2] : path.stations[1];
-  const step = WALK_SPEED * dt;
+  const previous = walker.distance;
+  const advance = target => {
+    const remaining = (target - walker.distance) * direction;
+    const spacing = front ? (front.distance - walker.distance) * direction - gap : Infinity;
+    const moved = Math.max(0, Math.min(remaining, spacing, WALK_SPEED * dt));
+    walker.distance += direction * moved;
+    return Math.abs(walker.distance - target) < 1e-6;
+  };
   if (walker.stage === "approach") {
-    walker.distance = direction === 1 ? Math.min(near, walker.distance + step) : Math.max(near, walker.distance - step);
-    if (walker.distance === near) walker.stage = "wait";
+    if (advance(near)) walker.stage = "wait";
   } else if (walker.stage === "wait") {
     if (walkSignal && walker.cycle !== cycle && timeLeft >= Math.abs(far - near) / WALK_SPEED + dt) {
       walker.cycle = cycle;
       walker.stage = "crossing";
     }
   } else if (walker.stage === "crossing") {
-    walker.distance = direction === 1 ? Math.min(far, walker.distance + step) : Math.max(far, walker.distance - step);
-    if (walker.distance === far) walker.stage = "leave";
-  } else {
+    if (advance(far)) walker.stage = "leave";
+  } else if (walker.stage === "leave") {
     const end = direction === 1 ? path.length : 0;
-    walker.distance = direction === 1 ? Math.min(end, walker.distance + step) : Math.max(end, walker.distance - step);
-    if (walker.distance === end) {
+    if (advance(end - direction * rank * gap)) walker.stage = "turn";
+  }
+  walker.moving = Math.abs(walker.distance - previous) > .0001;
+}
+
+function moveWalkGroup(group, cycle, walkSignal, timeLeft, dt) {
+  const { members, gap } = group;
+  members.forEach((walker, rank) =>
+    moveWalker(walker, members[rank - 1], rank, gap, cycle, walkSignal, timeLeft, dt));
+  if (members.every(walker => walker.stage === "turn")) {
+    members.reverse();
+    for (const walker of members) {
       walker.direction *= -1;
       walker.stage = "approach";
     }
@@ -210,8 +240,8 @@ export function advanceMotion(motion, dt) {
   motion.leftSignal = leftPhase && time < LEFT_SECONDS && !crossing;
   motion.signal = motion.leftSignal || crossing ? "red" : time < GREEN_SECONDS ? "green"
     : time < GREEN_SECONDS + YELLOW_SECONDS ? "yellow" : "red";
-  for (const walker of motion.walkers) {
-    moveWalker(walker, cycle, motion.walkSignal, motion.crossingEnd - time, dt);
+  for (const group of motion.walkGroups) {
+    moveWalkGroup(group, cycle, motion.walkSignal, motion.crossingEnd - time, dt);
   }
   // Give oncoming through traffic first choice when the left turn is permissive.
   for (const car of motion.cars.filter(car => nextGate(car).mode !== "permissive")) moveCar(motion, car, dt);

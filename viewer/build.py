@@ -137,6 +137,8 @@ def main():
     parser.add_argument("--city-traffic-worker", type=Path)
     parser.add_argument("--base-overrides", type=Path)
     parser.add_argument("--lotte-tower", type=Path)
+    parser.add_argument("--ground-relief", type=Path)
+    parser.add_argument("--landscape-views", type=Path)
     args = parser.parse_args()
     if args.lotte_tower and not args.base_overrides:
         parser.error("--lotte-tower requires the cleaned detailed tile from --base-overrides.")
@@ -170,6 +172,10 @@ def main():
             index["cityOverview"] = "city-overview"
         if args.lotte_tower:
             index["lotteTower"] = json.loads(args.lotte_tower.read_text(encoding="utf-8"))
+        if args.ground_relief:
+            index["groundRelief"] = "ground-relief"
+            if args.landscape_views:
+                index["landscapeViews"] = json.loads(args.landscape_views.read_text())["views"]
         metadata = json.dumps(index, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         template = template.replace("{{VIEWER_CSS}}", css).replace("{{SCENE_INDEX}}", metadata)
         template = template.replace("{{TILE_SOURCE}}", "hosted" if args.hosted else "inline")
@@ -192,7 +198,8 @@ def main():
                     stream.write(f'<script type="application/octet-stream" id="{name}">'.encode())
                     stream.write(b64encode(payload))
                     stream.write(b"</script>\n")
-            for name, source in (("city-traffic", args.city_traffic), ("city-overview", args.city_overview)):
+            for name, source in (("city-traffic", args.city_traffic), ("city-overview", args.city_overview),
+                                 ("ground-relief", args.ground_relief)):
                 if not source:
                     continue
                 payload = gzip.compress(source.read_bytes(), compresslevel=5, mtime=0)

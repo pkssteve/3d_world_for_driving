@@ -3,7 +3,7 @@ import { roadPath, roadPose } from "./traffic-motion.js";
 export const PERIODS = ["morning", "day", "night", "dawn"];
 export const VEHICLE_RANGE = 320;
 export const SIGNAL_RANGE = 370;
-export const FLEET_SAMPLE = .18;
+export const FLEET_SAMPLE = .18 * 1.5;
 const RETIRE_RANGE = VEHICLE_RANGE + 130;
 const GAP = 7.3;
 const STEP = .20;
@@ -72,7 +72,7 @@ function loadTurns(edges, edge) {
   if (!edge.options.length) throw new Error("A traffic route has no supported onward edge.");
 }
 
-function makeFleet(edges, profiles, period) {
+function makeFleet(edges, profiles, period, density) {
   const fleet = [];
   edges.forEach((edge, index) => {
     const { path, speed, district, weight } = edge;
@@ -80,7 +80,7 @@ function makeFleet(edges, profiles, period) {
     const profile = profiles[district].vehicles_per_hour;
     const maxFlow = Math.max(...profile);
     // Flow in vehicles/hour becomes occupancy using travel time. Densities cover one modelled lane.
-    const expected = FLEET_SAMPLE * maxFlow * weight * path.length / (3600 * speed);
+    const expected = density * maxFlow * weight * path.length / (3600 * speed);
     const capacity = Math.floor((path.length - 4) / GAP);
     const count = Math.min(capacity, Math.floor(expected + random(index + 443)));
     for (let n = 0; n < count; n++) {
@@ -95,11 +95,11 @@ function makeFleet(edges, profiles, period) {
   return fleet;
 }
 
-export function createCityTraffic(data, period = seoulTrafficPeriod()) {
+export function createCityTraffic(data, period = seoulTrafficPeriod(), density = FLEET_SAMPLE) {
   const edges = makeEdges(data);
   const selected = PERIODS.indexOf(period);
   return { data, edges, period: selected < 0 ? 1 : selected, clock: 0, accumulator: 0,
-    nodes: data.nodes.map(() => null), occupied: new Set(), fleet: makeFleet(edges, data.profiles, selected < 0 ? 1 : selected) };
+    nodes: data.nodes.map(() => null), occupied: new Set(), fleet: makeFleet(edges, data.profiles, selected < 0 ? 1 : selected, density) };
 }
 
 export function setCityTrafficPeriod(motion, period) {

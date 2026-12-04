@@ -175,3 +175,17 @@ Pass `--base-overrides detail-tile.zip` to both the overview generator and
 `viewer/build.py`, and pass `--lotte-tower landmark.json` to the viewer build.
 The same procedural tower is visible at both levels of detail. The query
 `?view=lotte-world-tower` selects its Jamsil viewpoint.
+
+### Seoul relief and parks
+
+Use `/usr/bin/python3 viewer/build-ground-relief.py DEM PARK_ZIP GRID REPORT`
+with the projected Seoul FABDEM crop and the Seoul OA-15529 park shapefile ZIP.
+The builder records the 60 m display grid, 16 m display datum and named views.
+Pass `--ground-relief GRID --landscape-views REPORT` to `viewer/build.py`.
+The underlying CARLA mesh and traffic graph stay independent of the viewer
+relief. Detailed roads are clipped to the terrain grid triangles before
+applying their elevations. Park colors use the municipal boundaries and the
+existing OpenStreetMap green spaces and paths.
+
+- [FABDEM V1-2 source and license](https://doi.org/10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn)
+- [Seoul park boundaries](https://data.seoul.go.kr/dataList/OA-15529/F/1/datasetView.do)

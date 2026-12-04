@@ -6,11 +6,15 @@ import { seoulTrafficPeriod } from "./city-traffic.js";
 import { cityTrafficLayer, openCityTrafficWorker } from "./city-traffic-layer.js";
 import { attachCityOverview, cityViewPose, DETAIL_ALTITUDE } from "./city-overview.js";
 import { lotteTowerView, lotteWorldTower } from "./lotte-world-tower.js";
+import { decodeRelief, placeOnTerrain, terrainLayer } from "./ground-relief.js";
 
 const el = id => document.getElementById(id);
 const sceneData = JSON.parse(el("scene-index").textContent);
 const landmark = sceneData.lotteTower;
 const requestedView = new URLSearchParams(location.search).get("view");
+const landscape = sceneData.landscapeViews?.[requestedView];
+let relief = null;
+const groundAt = (x, z) => relief?.heightAt(x, z) ?? 0;
 const viewport = el("viewport");
 const loader = new GLTFLoader();
 const scene = new THREE.Scene();
@@ -77,7 +81,8 @@ scene.add(new THREE.HemisphereLight("#eef9fb", "#7c816a", 2.25));
 const sun = new THREE.DirectionalLight("#fff3d8", 2.0);
 sun.position.set(-2500, 3400, -1900);
 scene.add(sun);
-if (landmark) scene.add(lotteWorldTower(landmark));
+const tower = landmark ? lotteWorldTower(landmark) : null;
+if (tower) scene.add(tower);
 
 function errorMessage(message) {
   el("loading-text").textContent = message;
@@ -124,7 +129,7 @@ async function loadCityTraffic() {
       ? await openCityTrafficWorker(periodSelect.value, { x: position.x, y: position.y, z: position.z }).catch(() => null)
       : null;
     const data = remoteResult?.data ?? await (await decodedAsset(sceneData.cityTraffic)).json();
-    cityTraffic = cityTrafficLayer(scene, data, periodSelect.value, remoteResult?.remote);
+    cityTraffic = cityTrafficLayer(scene, data, periodSelect.value, remoteResult?.remote, groundAt);
     cityTraffic.period = periodSelect.value;
     viewport.dataset.trafficEngine = remoteResult ? "worker" : "main";
     traffic.connectedCrossings = data.signals.map(signal => signal[6]).filter(index => index >= 0);
@@ -142,10 +147,34 @@ async function glb(asset) {
   return (await loader.parseAsync(data, "")).scene;
 }
 
+async function loadGround() {
+  if (!sceneData.groundRelief) return;
+  try {
+    relief = decodeRelief(await (await decodedAsset(sceneData.groundRelief)).arrayBuffer());
+    scene.add(terrainLayer(relief));
+    if (tower) tower.position.y += groundAt(tower.position.x, tower.position.z);
+    traffic.heightAt = groundAt;
+    viewport.dataset.terrain = "ready";
+    el("terrain-source").hidden = false;
+  } catch (error) {
+    relief = null;
+    viewport.dataset.terrain = "unavailable";
+    console.error("Seoul relief could not be loaded", error);
+  }
+}
+
+function landscapeView(view) {
+  const [x, z] = view.target, dx = -550, dz = 780;
+  const altitude = 280;
+  return { position: [x + dx, altitude, z + dz], yaw: Math.atan2(-dx, dz),
+    pitch: Math.atan2(groundAt(x, z) - groundAt(x + dx, z + dz) - altitude + 23, Math.hypot(dx, dz)) };
+}
+
 async function loadOverview() {
   if (!sceneData.cityOverview) return;
   try {
     const group = await glb(sceneData.cityOverview);
+    if (relief) placeOnTerrain(group, relief, true);
     overview = attachCityOverview(group);
     for (const [key, entry] of entries) {
       if (entry.state === "ready") overview.setDetailed(key, true);
@@ -200,6 +229,7 @@ function loadTile(key) {
       dispose(base);
       return;
     }
+    if (relief) placeOnTerrain(base, relief);
     group.add(base);
     entry.state = "ready";
     entry.group = group;
@@ -211,11 +241,13 @@ function loadTile(key) {
     dirty = true;
     return Promise.allSettled(Object.entries(tile).filter(([name]) => name !== "base")
       .map(async ([name, asset]) => {
-        const overlay = name === "trees" ? treeLayer(await (await decodedAsset(asset)).json()) : await glb(asset);
+        const overlay = name === "trees"
+          ? treeLayer(await (await decodedAsset(asset)).json(), groundAt) : await glb(asset);
         if (entries.get(key) !== entry) {
           dispose(overlay);
           return;
         }
+        if (relief && name !== "trees") placeOnTerrain(overlay, relief);
         const category = name === "signals" || name === "trees" ? name : "paint";
         overlay.userData.overlay = category;
         overlay.visible = layers[category];
@@ -652,7 +684,7 @@ function tickMovement(delta, tapped = null) {
   dirty = true;
 }
 
-function main() {
+async function main() {
   if (!window.DecompressionStream) {
     errorMessage("압축 타일을 읽으려면 최신 브라우저에서 열어 주세요.");
     return;
@@ -679,7 +711,9 @@ function main() {
   };
   new ResizeObserver(resize).observe(viewport);
   resize();
+  await loadGround();
   if (landmark && requestedView === landmark.id) centerDistrict(landmark.district, undefined, lotteTowerView(landmark));
+  else if (landscape) centerDistrict(landscape.district, undefined, landscapeView(landscape));
   else centerDistrict(districtName);
   loadCityTraffic();
   loadOverview();
@@ -689,8 +723,9 @@ function main() {
     lastFrame = now;
     tickMovement(elapsed);
     camera.position.copy(position);
+    camera.position.y += groundAt(position.x, position.z);
     const horizontal = Math.cos(pitch);
-    camera.lookAt(position.x + Math.sin(yaw) * horizontal, position.y + Math.sin(pitch),
+    camera.lookAt(position.x + Math.sin(yaw) * horizontal, camera.position.y + Math.sin(pitch),
                   position.z - Math.cos(yaw) * horizontal);
     dirty = traffic.update(elapsed, position) || dirty;
     if (cityTraffic) dirty = cityTraffic.update(elapsed, camera, traffic.crossingMotions) || dirty;

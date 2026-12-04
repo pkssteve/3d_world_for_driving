@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { advanceMotion, carPose, createMotion, pedestrianPose, preferredDistrictTraffic } from "./traffic-motion.js";
+import { advanceMotion, carPose, createMotion, pedestrianPose, pedestrianSignalFacing, preferredDistrictTraffic } from "./traffic-motion.js";
 
 const loop = [[-1.6, -40], [-1.6, 40], [-20, 40], [-20, -40], [-1.6, -40]];
 const opposite = [[1.6, 40], [1.6, -40], [20, -40], [20, 40], [1.6, 40]];
@@ -79,4 +79,28 @@ test("Protected turns wait for their arrow, and permissive turns yield to opposi
   opposing.distance = opposing.gates[0].clear + 1;
   advanceMotion(motion, .05);
   assert(left.distance > left.gates[0].stop);
+});
+
+test("The pedestrian signal faces the opposite waiting curb", () => {
+  const crosswalk = [[-8, 0], [8, 0]];
+  const west = pedestrianSignalFacing(-8, 1, crosswalk);
+  const east = pedestrianSignalFacing(8, -1, crosswalk);
+  assert(Math.sin(west) > .99 && Math.sin(east) < -.99);
+  assert(Math.cos(west) < 0 && Math.cos(east) > 0);
+});
+
+test("Three pedestrians complete the same crossing with a continuous queue", () => {
+  const motion = createMotion({ ...site, vehicleRoutes: [] });
+  assert.equal(motion.walkers.length, 3);
+  const cleared = new Set();
+  for (let i = 0; i < 2500; i++) {
+    advanceMotion(motion, .05);
+    const group = motion.walkGroups[0];
+    for (let j = 0; j < group.members.length; j++) {
+      const walker = group.members[j];
+      if (walker.stage === "turn" || walker.stage === "leave") cleared.add(walker);
+      if (j) assert((group.members[j - 1].distance - walker.distance) * walker.direction > group.gap - 1e-6);
+    }
+  }
+  assert.equal(cleared.size, 3);
 });
