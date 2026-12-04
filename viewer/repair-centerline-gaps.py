@@ -227,15 +227,20 @@ class TileGeometry:
         return found
 
 
-def supported_patch(candidate, tiles):
+def supported_patch(candidate, tiles, *, asphalt_seam_m2=0., preserve_crossing=False):
     stroke = PAINT["REFERENCE"]["stripe_geometry"](candidate.path, candidate.style)
     nearby = tiles.nearby(stroke)
-    ground = PAINT["polygonal"](nearby["ground"]).buffer(-.004)
-    if not ground.covers(stroke):
-        return None, "outside_road"
+    ground = PAINT["polygonal"](nearby["ground"])
+    if not ground.buffer(-.004).covers(stroke):
+        if not asphalt_seam_m2 or stroke.difference(ground).area > asphalt_seam_m2:
+            return None, "outside_road"
+        # The repair must still sit on paved triangles at a sub-centimeter seam.
+        stroke = stroke.intersection(ground)
     crossing = PAINT["polygonal"](nearby["crosswalks"] + nearby["surveyed_crosswalks"]).buffer(.64)
     if stroke.intersects(crossing):
-        return None, "crosswalk"
+        if not preserve_crossing:
+            return None, "crosswalk"
+        stroke = stroke.difference(crossing)
     if stroke.intersects(PAINT["polygonal"](nearby["white"]).buffer(.24)):
         return None, "white_lane"
     obstacles = PAINT["polygonal"]([triangle for name in ("raised", "Buildings", "Water", "Rail", "Sidewalk")
