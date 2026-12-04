@@ -1,0 +1,363 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const el = id => document.getElementById(id);
+const sceneData = JSON.parse(el("scene-index").textContent);
+const viewport = el("viewport");
+const loader = new GLTFLoader();
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#c4d9de");
+scene.fog = new THREE.Fog("#c4d9de", 1250, 5100);
+const camera = new THREE.PerspectiveCamera(62, 1, .9, 9000);
+const mapCanvas = el("minimap");
+const map = mapCanvas.getContext("2d");
+const select = el("district");
+const loading = el("loading");
+const wantedKeys = new Set();
+const held = new Set();
+const entries = new Map();
+const [west, southZ, east, northZ] = sceneData.bounds;
+const tileSize = sceneData.tile_size;
+const layers = { paint: el("show-paint").checked, signals: el("show-signals").checked };
+const controlledKeys = new Set([
+  "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE",
+  "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight", "KeyR"
+]);
+const position = new THREE.Vector3(...sceneData.start);
+let yaw = 0.55;
+let pitch = -.36;
+let districtName = "마포구";
+let headingDistrict = "마포구";
+let activeLoads = 0;
+let hasLoaded = false;
+let dirty = true;
+let lastTilesUpdate = -Infinity;
+let lastTelemetry = -Infinity;
+let dragging = null;
+
+scene.add(new THREE.HemisphereLight("#eef9fb", "#7c816a", 2.25));
+const sun = new THREE.DirectionalLight("#fff3d8", 2.0);
+sun.position.set(-2500, 3400, -1900);
+scene.add(sun);
+
+function errorMessage(message) {
+  el("loading-text").textContent = message;
+  loading.classList.add("error");
+  loading.hidden = false;
+  viewport.dataset.ready = "error";
+}
+
+function dispose(group) {
+  group.removeFromParent();
+  group.traverse(object => {
+    if (!object.isMesh) return;
+    object.geometry.dispose();
+    for (const material of [object.material].flat()) material.dispose();
+  });
+}
+
+async function glb(asset) {
+  const payload = el(asset);
+  if (!payload) throw new Error("Asset missing");
+  const compressed = Uint8Array.from(atob(payload.textContent.trim()), value => value.charCodeAt(0));
+  const decoded = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const data = await new Response(decoded).arrayBuffer();
+  return (await loader.parseAsync(data, "")).scene;
+}
+
+function syncLayers() {
+  scene.traverse(object => {
+    if (object.userData.overlay) object.visible = layers[object.userData.overlay];
+  });
+  dirty = true;
+}
+
+function loadTile(key) {
+  const tile = sceneData.tiles[key];
+  const entry = { state: "loading" };
+  entries.set(key, entry);
+  activeLoads++;
+  const group = new THREE.Group();
+  glb(tile.base).then(base => {
+    if (entries.get(key) !== entry || !wantedKeys.has(key)) {
+      dispose(base);
+      return;
+    }
+    group.add(base);
+    entry.state = "ready";
+    entry.group = group;
+    scene.add(group);
+    hasLoaded = true;
+    loading.hidden = true;
+    viewport.dataset.ready = "true";
+    dirty = true;
+    return Promise.allSettled(Object.entries(tile).filter(([name]) => name !== "base")
+      .map(async ([name, asset]) => {
+        const overlay = await glb(asset);
+        if (entries.get(key) !== entry) {
+          dispose(overlay);
+          return;
+        }
+        const category = name === "signals" ? "signals" : "paint";
+        overlay.userData.overlay = category;
+        overlay.visible = layers[category];
+        group.add(overlay);
+        dirty = true;
+      }));
+  }).catch(() => {
+    if (entries.get(key) === entry) entry.state = "unavailable";
+  }).finally(() => {
+    activeLoads--;
+    if (entries.get(key) === entry && !wantedKeys.has(key)) entries.delete(key);
+    pumpTiles();
+  });
+}
+
+let orderedTiles = [];
+function pumpTiles() {
+  for (const key of orderedTiles) {
+    if (activeLoads >= 3) break;
+    if (!entries.has(key)) loadTile(key);
+  }
+  const loaded = orderedTiles.filter(key => entries.get(key)?.state === "ready").length;
+  el("tile-status").textContent = `주변 타일 ${loaded} / ${orderedTiles.length}`;
+  if (!activeLoads && !hasLoaded && orderedTiles.length &&
+      orderedTiles.every(key => entries.get(key)?.state === "unavailable")) {
+    errorMessage("3D 타일을 읽지 못했습니다. HTML 파일을 다시 열어 주세요.");
+  }
+}
+
+function updateTiles() {
+  const col = Math.floor(position.x / tileSize);
+  const row = Math.floor(-position.z / tileSize);
+  const nearby = [];
+  for (let dx = -2; dx <= 2; dx++) {
+    for (let dy = -2; dy <= 2; dy++) {
+      const key = `${col + dx}_${row + dy}`;
+      if (sceneData.tiles[key]) nearby.push([key, dx * dx + dy * dy]);
+    }
+  }
+  orderedTiles = nearby.sort((a, b) => a[1] - b[1]).map(([key]) => key);
+  wantedKeys.clear();
+  orderedTiles.forEach(key => wantedKeys.add(key));
+  for (const [key, entry] of entries) {
+    if (wantedKeys.has(key)) continue;
+    if (entry.group) dispose(entry.group);
+    entries.delete(key);
+    dirty = true;
+  }
+  if (!orderedTiles.length) el("tile-status").textContent = "지도 경계 바깥";
+  else pumpTiles();
+}
+
+const width = mapCanvas.width;
+const height = mapCanvas.height;
+const scale = Math.min((width - 18) / (east - west), (height - 18) / (northZ - southZ));
+const offsetX = (width - (east - west) * scale) / 2;
+const offsetY = (height - (northZ - southZ) * scale) / 2;
+const mapX = x => offsetX + (x - west) * scale;
+const mapY = z => offsetY + (z - southZ) * scale;
+const districtPaths = new Map();
+for (const district of sceneData.districts) {
+  const path = new Path2D();
+  for (const ring of district.rings) {
+    ring.forEach(([x, z], index) => index ? path.lineTo(mapX(x), mapY(z)) : path.moveTo(mapX(x), mapY(z)));
+    path.closePath();
+  }
+  districtPaths.set(district.name, path);
+  select.add(new Option(district.name, district.name));
+}
+select.value = districtName;
+
+function updateMap() {
+  const x = mapX(position.x);
+  const y = mapY(position.z);
+  const match = sceneData.districts.find(district => map.isPointInPath(districtPaths.get(district.name), x, y, "evenodd"));
+  headingDistrict = match?.name ?? "서울시 경계";
+  map.clearRect(0, 0, width, height);
+  map.fillStyle = "#1a2c29";
+  map.fillRect(0, 0, width, height);
+  for (const [name, path] of districtPaths) {
+    map.fillStyle = name === headingDistrict ? "#5c9975" : "#36594b";
+    map.fill(path, "evenodd");
+    map.strokeStyle = "#91ae9c";
+    map.lineWidth = .55;
+    map.stroke(path);
+  }
+  map.save();
+  map.translate(x, y);
+  map.rotate(yaw);
+  map.fillStyle = "#effcc9";
+  map.beginPath();
+  map.moveTo(0, -7);
+  map.lineTo(5, 5);
+  map.lineTo(0, 3);
+  map.lineTo(-5, 5);
+  map.closePath();
+  map.fill();
+  map.restore();
+  el("location").textContent = headingDistrict;
+  el("height").textContent = `${Math.round(position.y)} m`;
+  viewport.dataset.x = position.x.toFixed(2);
+  viewport.dataset.z = position.z.toFixed(2);
+  viewport.dataset.height = position.y.toFixed(2);
+  viewport.dataset.yaw = yaw.toFixed(3);
+}
+
+function centerDistrict(name) {
+  const district = sceneData.districts.find(item => item.name === name);
+  if (!district) return;
+  districtName = name;
+  select.value = name;
+  position.set(...(name === "마포구" ? sceneData.start : district.position));
+  yaw = .55;
+  pitch = -.36;
+  hasLoaded = false;
+  loading.classList.remove("error");
+  el("loading-text").textContent = `${name} 주변 타일을 불러오는 중`;
+  loading.hidden = false;
+  viewport.dataset.ready = "loading";
+  updateTiles();
+  if (orderedTiles.some(key => entries.get(key)?.state === "ready")) {
+    loading.hidden = true;
+    viewport.dataset.ready = "true";
+    hasLoaded = true;
+  }
+  updateMap();
+  viewport.focus({ preventScroll: true });
+  dirty = true;
+}
+
+function isField(element) {
+  return element instanceof HTMLElement &&
+    (element.matches("input, select, button, textarea, summary, a") || element.isContentEditable);
+}
+
+window.addEventListener("keydown", event => {
+  if (!controlledKeys.has(event.code) || isField(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  if (event.code === "KeyR") {
+    if (!event.repeat) centerDistrict(districtName);
+    return;
+  }
+  held.add(event.code);
+});
+window.addEventListener("keyup", event => held.delete(event.code));
+window.addEventListener("blur", () => held.clear());
+document.addEventListener("visibilitychange", () => { if (document.hidden) held.clear(); });
+
+viewport.addEventListener("pointerdown", event => {
+  viewport.focus({ preventScroll: true });
+  viewport.setPointerCapture(event.pointerId);
+  dragging = [event.clientX, event.clientY];
+  viewport.classList.add("dragging");
+});
+viewport.addEventListener("pointermove", event => {
+  if (!dragging) return;
+  yaw += (event.clientX - dragging[0]) * .004;
+  pitch = THREE.MathUtils.clamp(pitch + (event.clientY - dragging[1]) * .0035, -1.48, 1.48);
+  dragging = [event.clientX, event.clientY];
+  dirty = true;
+});
+for (const type of ["pointercancel", "pointerup", "lostpointercapture"]) {
+  viewport.addEventListener(type, () => {
+    dragging = null;
+    viewport.classList.remove("dragging");
+  });
+}
+
+select.addEventListener("change", () => centerDistrict(select.value));
+el("home").addEventListener("click", () => centerDistrict(districtName));
+for (const [id, altitude, angle] of [["street", 4.5, -.035], ["air", 170, -.54]]) {
+  el(id).addEventListener("click", () => {
+    position.y = altitude;
+    pitch = angle;
+    viewport.focus({ preventScroll: true });
+    dirty = true;
+  });
+}
+el("show-paint").addEventListener("change", event => { layers.paint = event.target.checked; syncLayers(); });
+el("show-signals").addEventListener("change", event => { layers.signals = event.target.checked; syncLayers(); });
+
+mapCanvas.addEventListener("click", event => {
+  const rect = mapCanvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * width / rect.width;
+  const y = (event.clientY - rect.top) * height / rect.height;
+  for (const [name, path] of districtPaths) {
+    if (map.isPointInPath(path, x, y, "evenodd")) {
+      centerDistrict(name);
+      break;
+    }
+  }
+});
+
+function tickMovement(delta) {
+  if (!held.size) return;
+  const has = key => Number(held.has(key));
+  const fast = held.has("ShiftLeft") || held.has("ShiftRight");
+  const speed = (13 + Math.min(position.y, 370) * .36) * (fast ? 3.25 : 1);
+  yaw += (has("ArrowRight") - has("ArrowLeft")) * delta * 1.55;
+  pitch = THREE.MathUtils.clamp(pitch + (has("ArrowUp") - has("ArrowDown")) * delta * 1.22, -1.48, 1.48);
+  const forward = has("KeyW") - has("KeyS");
+  const side = has("KeyD") - has("KeyA");
+  const movement = speed * delta / Math.max(1, Math.hypot(forward, side));
+  position.x += (Math.sin(yaw) * forward + Math.cos(yaw) * side) * movement;
+  position.z += (-Math.cos(yaw) * forward + Math.sin(yaw) * side) * movement;
+  position.x = THREE.MathUtils.clamp(position.x, west - 30, east + 30);
+  position.z = THREE.MathUtils.clamp(position.z, southZ - 30, northZ + 30);
+  position.y = THREE.MathUtils.clamp(position.y + (has("KeyE") - has("KeyQ")) * speed * delta, 2.6, 1400);
+  dirty = true;
+}
+
+function main() {
+  if (!window.DecompressionStream) {
+    errorMessage("압축 타일을 읽으려면 최신 Chrome, Edge 또는 Firefox에서 열어 주세요.");
+    return;
+  }
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default" });
+  } catch {
+    errorMessage("WebGL을 사용할 수 없습니다. 브라우저가 그래픽 가속을 허용하는지 확인해 주세요.");
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  viewport.appendChild(renderer.domElement);
+  const resize = () => {
+    const box = viewport.getBoundingClientRect();
+    renderer.setSize(box.width, box.height);
+    camera.aspect = box.width / Math.max(1, box.height);
+    camera.updateProjectionMatrix();
+    dirty = true;
+  };
+  new ResizeObserver(resize).observe(viewport);
+  resize();
+  updateTiles();
+  updateMap();
+  let lastFrame = performance.now();
+  renderer.setAnimationLoop(now => {
+    const elapsed = Math.min((now - lastFrame) / 1000, .05);
+    lastFrame = now;
+    tickMovement(elapsed);
+    if (now - lastTilesUpdate > 135) {
+      lastTilesUpdate = now;
+      updateTiles();
+    }
+    if (now - lastTelemetry > 100 && dirty) {
+      lastTelemetry = now;
+      updateMap();
+    }
+    if (!dirty) return;
+    camera.position.copy(position);
+    const horizontal = Math.cos(pitch);
+    camera.lookAt(position.x + Math.sin(yaw) * horizontal, position.y + Math.sin(pitch),
+                  position.z - Math.cos(yaw) * horizontal);
+    renderer.render(scene, camera);
+    dirty = false;
+  });
+}
+
+main();

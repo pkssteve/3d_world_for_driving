@@ -1,0 +1,14 @@
+{
+  "name": "seoul-3d-viewer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild app.js --bundle --minify --target=es2020 --legal-comments=inline --outfile=viewer.bundle.js"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}
