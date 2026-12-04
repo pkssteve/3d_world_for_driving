@@ -50,11 +50,21 @@ gzip 압축 해제 기능을 사용합니다.
 중앙선과 차선은 같은 지상 도로 메시에서 검사합니다. 점선은 측량 선형
 전체에서 생성한 뒤 타일에 맞춰 잘라냅니다. 횡단보도 주변과 도로 밖의
 도색을 제외하고 노란 중앙선과 흰 차선이 겹치는 곳은 중앙선을 남깁니다.
+중앙선의 양쪽 접근 구간은 도색을 자르기 전에 지상 도로의 공통 선형에
+맞춥니다. 교차로에서 경로가 갈라지거나 흰 차선 자료와 충돌하는 곳은
+측량 선형을 사용합니다.
 
     PYTHONPATH=scripts/seoul python viewer/build-road-paint.py --world path/to/seoul --survey path/to/seoul-lanes.zip --crosswalks path/to/surveyed-crosswalk-overlay.zip --old-yellow path/to/previous-centerlines.zip --old-white path/to/previous-white-lanes.zip --output road-paint --jobs 4
 
 `road-paint/centerlines.zip`, `road-paint/white-lanes.zip`을 뷰어에 넘깁니다.
 `road-paint/marking-verification.json`에는 이전 버전과 새 메시 검사 결과가 기록됩니다.
+횡단보도 양쪽의 중앙선을 같은 지점에서 비교하려면 아래 명령으로 두 GLB 자료를 검사합니다.
+
+    PYTHONPATH=scripts/seoul python viewer/audit-centerline-crossings.py --world path/to/seoul --crossings traffic-verified.json --before path/to/previous-centerlines.zip --after road-paint/centerlines.zip --report crossing-comparison.json
+
+양쪽 중앙선의 연결 상태가 나빠진 지점이 있으면 빌드 명령에
+`--review-report crossing-comparison.json --reuse-paint road-paint`를 추가해
+해당 접근로가 들어 있는 타일을 새 출력 폴더에서 다시 생성합니다.
 
 [서울시 가로수 위치](https://data.seoul.go.kr/dataList/OA-22904/S/1/datasetView.do) ·
 [서울시 횡단보도 면 자료](https://data.seoul.go.kr/dataList/OA-15554/F/1/datasetView.do) ·

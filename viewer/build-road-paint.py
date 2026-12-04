@@ -15,8 +15,10 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
 from shapely import STRtree, distance, line_interpolate_point, linestrings, union_all
-from shapely.geometry import box
+from shapely.geometry import LineString, Point, box
 from shapely.ops import substring
+
+from centerline_fit import RoadAxes, fitted_centerline
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts" / "seoul"
 REFERENCE = runpy.run_path(str(SCRIPTS / "apply-mapo-surveyed-markings.py"))
@@ -30,6 +32,7 @@ GRID = .002
 
 def road_segments(path):
     segments, widths = [], []
+    modeled, limits, eligible, ids = [], [], [], []
     with ZipFile(path) as archive, archive.open("seoul-motor-ways.ndjson") as rows:
         for raw in rows:
             record = json.loads(raw)
@@ -40,11 +43,31 @@ def road_segments(path):
             points = record["xy_m"]
             pairs = [(a, b) for a, b in zip(points, points[1:]) if a != b]
             segments.extend(pairs)
-            widths.extend([PAVE["width"](tags) / 2 + .45] * len(pairs))
+            width = PAVE["width"](tags)
+            widths.extend([width / 2 + .45] * len(pairs))
+            if not pairs:
+                continue
+            # Use the same simplification as the road surface exporter.
+            axis = list(LineString(points).simplify(.35).coords)
+            pieces = [(a, b) for a, b in zip(axis, axis[1:]) if a != b]
+            lanes = tags.get("lanes")
+            symmetric_lanes = lanes in ("2", "4", "6", "8") or lanes is None and width <= 8.
+            suitable = (symmetric_lanes and tags.get("oneway", "no") in ("no", "0", "false")
+                        and tags["highway"] in ("primary", "secondary", "tertiary", "residential",
+                                                "unclassified", "living_street"))
+            modeled.extend(pieces)
+            limits.extend([min(3.1, width * .42)] * len(pieces))
+            eligible.extend([suitable] * len(pieces))
+            ids.extend([record["id"]] * len(pieces))
     pairs = np.asarray(segments)
     tangent = pairs[:, 1] - pairs[:, 0]
     tangent /= np.linalg.norm(tangent, axis=1)[:, None]
-    return STRtree(linestrings(pairs)), tangent, np.asarray(widths)
+    modeled = np.asarray(modeled)
+    directions = modeled[:, 1] - modeled[:, 0]
+    directions /= np.linalg.norm(directions, axis=1)[:, None]
+    axes = RoadAxes(STRtree(linestrings(modeled)), directions, np.array(limits),
+                    modeled, np.array(eligible), np.array(ids))
+    return (STRtree(linestrings(pairs)), tangent, np.asarray(widths)), axes
 
 
 def aligned_sections(trace, network):
@@ -95,9 +118,62 @@ def paint_source(path, area, projection):
     return STRtree(lines), styles, len(yellow)
 
 
+def center_paint_source(source, roads, protected=frozenset(), region=None):
+    tree, styles, white_start = source
+    white = STRtree(tree.geometries[white_start:])
+    in_region = None if region is None else set(tree.query(region, predicate="intersects"))
+    fitted = []
+    before, applied = [], []
+    moved = 0
+    for index, trace in enumerate(tree.geometries[:white_start]):
+        if index in protected or in_region is not None and index not in in_region:
+            fitted.append(trace)
+            continue
+        result, measurements = fitted_centerline(trace, roads, white)
+        fitted.append(result)
+        if measurements is None:
+            continue
+        original_gap, movement = measurements
+        before.append(original_gap)
+        applied.append(movement)
+        moved += 1
+    original = np.concatenate(before) if before else np.array([])
+    shifts = np.concatenate(applied) if applied else np.array([])
+    report = {"survey_centerline_parts": white_start, "adjusted_centerline_parts": moved,
+              "adjusted_samples": len(shifts), "fully_centered_samples": len(original)}
+    if len(original):
+        report["fully_centered_samples_original_offset_p95_m"] = round(float(np.quantile(original, .95)), 3)
+    if len(shifts):
+        report["adjustment_p95_m"] = round(float(np.quantile(shifts, .95)), 3)
+    return (STRtree(fitted + list(tree.geometries[white_start:])), styles, white_start), report
+
+
+def crossed_regressions(path):
+    metrics = {"crossing_side_offset_difference_m": .08, "average_absolute_center_offset_m": .08,
+               "relative_heading_difference_degrees": 2.}
+    report = json.loads(path.read_text())
+    return [row for row in report["locations"] if any(
+        row["after"][metric] > row["before"][metric] + threshold
+        for metric, threshold in metrics.items()
+    )]
+
+
+def protect_crossing_approaches(source, locations):
+    tree, _, yellow_end = source
+    protections = set()
+    for location in locations:
+        x, z = location["center"]
+        protections.update(int(index) for index in tree.query(Point(x, -z), predicate="dwithin", distance=23.)
+                           if index < yellow_end)
+    # Restore complete surveyed features and rebuild all tiles they touch.
+    # Replacing a circle cut from the output could create a new kink at its rim.
+    extent = union_all([tree.geometries[index].buffer(3.4) for index in protections])
+    return protections, extent
+
+
 def clipped_paint(envelope, road, forbidden, tree, white_start, painted, stats):
     shapes = {YELLOW: [], WHITE: []}
-    for index in tree.query(envelope, predicate="intersects"):
+    for index in tree.query(envelope.buffer(.24), predicate="intersects"):
         stroke = painted(int(index))
         if stroke is None or stroke.is_empty:
             stats["unaligned_tile_line_parts"] += 1
@@ -169,7 +245,7 @@ def build_bundle(job):
         for row in rows:
             member = row["path"]
             envelope = box(*row["bounds_m"])
-            if not len(tree.query(envelope)) and member not in old_yellow.NameToInfo and member not in old_white.NameToInfo:
+            if not len(tree.query(envelope.buffer(.24))) and member not in old_yellow.NameToInfo and member not in old_white.NameToInfo:
                 continue
             base = tile_mesh(world, member, scratch)
             ground = triangle_surface(base["Road"], .007)
@@ -177,7 +253,7 @@ def build_bundle(job):
                 lambda faces: np.max(np.abs(faces[:, :, 1] - .007), axis=1) >= .003).geometries)
             crossing = triangle_surface(tile_mesh(crossings, member, scratch).get("Crosswalk"))
             crossing = crossing.union(triangle_surface(base.get("Crosswalk"))).buffer(.62, quad_segs=3)
-            forbidden = polygonal([crossing, raised.buffer(.025),
+            forbidden = polygonal([crossing.buffer(.007), raised.buffer(.025),
                 *(triangle_surface(base.get(name)).buffer(.025) for name in ("Buildings", "Water", "Rail"))])
             paint = clipped_paint(envelope, ground.buffer(-.006, join_style="mitre"),
                 forbidden, tree, white_start, painted, counts)
@@ -201,19 +277,35 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("world", "survey", "crosswalks", "old-yellow", "old-white", "output"):
         p.add_argument("--" + key, type=Path, required=True)
+    p.add_argument("--review-report", type=Path, action="append", default=[])
+    p.add_argument("--reuse-paint", type=Path)
     p.add_argument("--jobs", type=int, default=1)
     args = p.parse_args()
     if args.jobs < 1:
         p.error("--jobs must be positive")
+    if args.reuse_paint and not args.review_report:
+        p.error("--reuse-paint requires a --review-report")
+    if args.reuse_paint and args.reuse_paint.resolve() == args.output.resolve():
+        p.error("Use separate directories for the source and reviewed paint")
     manifest = json.loads((args.world / "manifest.json").read_text())
     admin = SURVEY["ADMIN"]["districts"](args.world / "seoul-boundaries.geojson")
     source = paint_source(args.survey, polygonal(list(admin.values())), manifest["projection"])
-    network = road_segments(args.world / "seoul-motor-ways.zip")
-    PAINT_CONTEXT = source, network
+    network, axes = road_segments(args.world / "seoul-motor-ways.zip")
+    regressions = {row["id"]: row for report in args.review_report for row in crossed_regressions(report)}
+    regressions = list(regressions.values())
+    protected, patch_area = protect_crossing_approaches(source, regressions)
     by_bundle = {}
     for row in manifest["tiles"]:
-        if "Road" in row["layers"]:
+        if "Road" in row["layers"] and (not args.reuse_paint or patch_area.intersects(box(*row["bounds_m"]))):
             by_bundle.setdefault(row["bundle"], []).append(row)
+    region = None if not args.reuse_paint else union_all([
+        box(*row["bounds_m"]).buffer(3.4) for rows in by_bundle.values() for row in rows
+    ])
+    source, fit_report = center_paint_source(source, axes, protected, region)
+    fit_report["protected_centerline_parts"] = len(protected)
+    fit_report["reviewed_crossing_ids"] = [row["id"] for row in regressions]
+    print(json.dumps(fit_report), flush=True)
+    PAINT_CONTEXT = source, network
     directory = args.output
     directory.mkdir(parents=True, exist_ok=True)
     counts = Counter()
@@ -228,6 +320,14 @@ def main():
         outputs = {colour: stack.enter_context(ZipFile(directory / filename, "w",
             compression=ZIP_DEFLATED, compresslevel=5)) for colour, filename in
             ((YELLOW, "centerlines.zip"), (WHITE, "white-lanes.zip"))}
+        if args.reuse_paint:
+            rebuilt = {row["path"] for rows in by_bundle.values() for row in rows}
+            for colour, output in outputs.items():
+                with ZipFile(args.reuse_paint / Path(output.filename).name) as earlier:
+                    for member in earlier.namelist():
+                        if member not in rebuilt:
+                            output.writestr(member, earlier.read(member))
+                            counts[f"{colour}_tiles"] += 1
         for files, stats in built:
             counts.update(stats)
             for colour, package in files.items():
@@ -238,9 +338,10 @@ def main():
         with ZipFile(directory / filename) as output:
             assert output.testzip() is None and len(output.namelist()) == counts[f"{label}_tiles"]
     stats = {name: round(value, 5) if isinstance(value, float) else value for name, value in counts.items()}
-    stats["districts_processed"] = len(admin)
-    assert stats["updated_mixed_colour_overlap_m2"] < .05
-    assert stats["updated_outside_ground_m2"] < .05
+    stats["districts_in_world" if args.reuse_paint else "districts_processed"] = len(admin)
+    stats.update(fit_report)
+    assert stats.get("updated_mixed_colour_overlap_m2", 0.) < .05
+    assert stats.get("updated_outside_ground_m2", 0.) < .05
     (directory / "marking-verification.json").write_text(json.dumps(stats, indent=2) + "\n")
     print(json.dumps(stats), flush=True)
 
